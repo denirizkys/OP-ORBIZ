@@ -4,7 +4,7 @@
    ========================================================================== */
 
 export const API_URL =
-  "https://script.google.com/macros/s/AKfycbyZA5A_vGOPJrAPsVkhglODrnxotyeDWo0WA-3YSjB2WAm3OEDG1JhFwYTMAPX_Sh8e/exec";
+  "https://script.google.com/macros/s/AKfycbxW_eNzTo8RjpGsXzf0ceyOlLtS4x4zhCR9uNYiaLLDn-KqCUeqi-VKOQZNuC1eGf-t/exec";
 
 export const EARLY_OPEN_HOURS = 0.25;
 
