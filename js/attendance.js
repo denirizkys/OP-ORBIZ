@@ -6,6 +6,18 @@ let isWithinOfficeRadius = false;
 let userLocationText = "Mendeteksi posisi...";
 let mapsLocationUrl = "";
 
+function getActiveUserRole() {
+  const u =
+    (typeof currentUser !== "undefined" && currentUser) ||
+    (typeof window !== "undefined" && window.currentUser) ||
+    null;
+  return String((u && u.role) || "").trim().toUpperCase();
+}
+
+function isPicUser() {
+  return getActiveUserRole() === "PIC";
+}
+
 function openAttendanceModal() {
   document.getElementById("attendanceModal").style.display = "flex";
   document.getElementById("attAlert").style.display = "none";
@@ -23,25 +35,42 @@ function closeAttendanceModal() {
 
 function checkOfficeRadius() {
   const locInput = document.getElementById("attLocation");
+  const isPic = isPicUser();
+
   if (!navigator.geolocation) {
     isWithinOfficeRadius = false;
-    locInput.value = "GPS tidak didukung browser";
+    userLocationText = isPic ? "PIC Luar Kantor (GPS tidak didukung browser)" : "GPS tidak didukung browser";
+    locInput.value = isPic ? "PIC Luar Kantor (No GPS)" : "GPS tidak didukung browser";
+    locInput.style.color = isPic ? "#fbbf24" : "#f87171";
     return;
   }
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const d = calculateDistance(pos.coords.latitude, pos.coords.longitude, OFFICE_LAT, OFFICE_LON);
+      const distMeters = Math.round(d);
       mapsLocationUrl = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
       isWithinOfficeRadius = d <= MAX_RADIUS_METERS;
-      userLocationText = `${isWithinOfficeRadius ? "On Site - Dalam Kantor" : "Di Luar Kantor"} (${Math.round(d)}m) - ${mapsLocationUrl}`;
-      locInput.value = `${isWithinOfficeRadius ? "On Site" : "Di Luar Kantor"} (${Math.round(d)}m)`;
-      locInput.style.color = isWithinOfficeRadius ? "#38bdf8" : "#f87171";
+
+      if (isWithinOfficeRadius) {
+        userLocationText = `On Site - Dalam Kantor (${distMeters}m) - ${mapsLocationUrl}`;
+        locInput.value = `On Site (${distMeters}m)`;
+        locInput.style.color = "#38bdf8";
+      } else if (isPic) {
+        userLocationText = `PIC Luar Kantor (${distMeters}m) - ${mapsLocationUrl}`;
+        locInput.value = `PIC Luar Kantor (${distMeters}m)`;
+        locInput.style.color = "#fbbf24";
+      } else {
+        userLocationText = `Di Luar Kantor (${distMeters}m) - ${mapsLocationUrl}`;
+        locInput.value = `Di Luar Kantor (${distMeters}m)`;
+        locInput.style.color = "#f87171";
+      }
     },
     () => {
       isWithinOfficeRadius = false;
-      locInput.value = "GPS Gagal / Ditolak";
-      locInput.style.color = "#f87171";
+      userLocationText = isPic ? "PIC Luar Kantor (GPS Gagal / Ditolak)" : "GPS Gagal / Ditolak";
+      locInput.value = isPic ? "PIC Luar Kantor (GPS Gagal)" : "GPS Gagal / Ditolak";
+      locInput.style.color = isPic ? "#fbbf24" : "#f87171";
     }
   );
 }
@@ -126,12 +155,20 @@ function takeSnapshot() {
 
 async function submitAttendanceData(e) {
   e.preventDefault();
-  if (!isWithinOfficeRadius) {
+  const isPic = isPicUser();
+
+  if (!isWithinOfficeRadius && !isPic) {
     return await showCenterToast("Absensi ditolak! Wajib On Site dalam radius 50m.", "Lokasi Di Luar Radius", "error");
   }
   if (!capturedBase64) {
     return await showCenterToast("Wajib ambil foto bukti terlebih dahulu!", "Foto Belum Diambil", "error");
   }
+
+  const activeRole = getActiveUserRole() || "OPERATOR";
+  const lokasiPayload =
+    !isWithinOfficeRadius && isPic && !String(userLocationText).toLowerCase().includes("pic luar kantor")
+      ? `PIC Luar Kantor${mapsLocationUrl ? " - " + mapsLocationUrl : ""}`
+      : userLocationText;
 
   const btn = document.getElementById("btnSubAtt");
   btn.disabled = true;
@@ -142,10 +179,10 @@ async function submitAttendanceData(e) {
       body: JSON.stringify({
         action: "submitAttendance",
         nama: currentUser.name,
-        role: currentUser.role,
+        role: activeRole,
         statusAbsen: document.getElementById("attStatus").value,
         foto: capturedBase64,
-        lokasi: userLocationText
+        lokasi: lokasiPayload
       })
     });
     const json = await res.json();
@@ -227,7 +264,7 @@ async function submitCorrectionData(e) {
 async function loadPendingCorrections() {
   const tbody = document.getElementById("approvalTableBody");
   if (!tbody) return;
-  const isPic = String((currentUser && currentUser.role) || "").toUpperCase() === "PIC";
+  const isPic = isPicUser();
   const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "getPendingCorrections" }) });
   const json = await res.json();
 
@@ -258,7 +295,7 @@ async function loadPendingCorrections() {
 }
 
 async function approveCorr(rowIdx) {
-  if (String((currentUser && currentUser.role) || "").toUpperCase() !== "PIC") {
+  if (!isPicUser()) {
     return showCenterToast("Hanya PIC yang dapat menyetujui koreksi absen.", "Akses Dibatasi", "error");
   }
   const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "approveCorrection", rowIdx }) });
@@ -268,7 +305,7 @@ async function approveCorr(rowIdx) {
 }
 
 async function rejectCorr(rowIdx) {
-  if (String((currentUser && currentUser.role) || "").toUpperCase() !== "PIC") {
+  if (!isPicUser()) {
     return showCenterToast("Hanya PIC yang dapat menolak koreksi absen.", "Akses Dibatasi", "error");
   }
   const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "rejectCorrection", rowIdx }) });

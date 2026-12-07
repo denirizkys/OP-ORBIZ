@@ -46,6 +46,42 @@ import {
 const SIDEBAR_STORAGE_KEY = "orbiz_sidebar_collapsed";
 
 /* ==========================================================================
+   ROLE & GEOFENCE HELPERS (PIC ALLOWED OUTSIDE OFFICE RADIUS)
+   ========================================================================== */
+
+export function isPicRole(user = store.currentUser) {
+  return String((user && user.role) || "").trim().toUpperCase() === "PIC";
+}
+
+export function canPerformAttendance(isWithinOfficeRadius, user = store.currentUser) {
+  if (isPicRole(user)) return true;
+  return Boolean(isWithinOfficeRadius);
+}
+
+export function buildAttendanceLocationPayload(lat, lon, isWithinOfficeRadius, user = store.currentUser) {
+  const hasCoords =
+    typeof lat === "number" &&
+    typeof lon === "number" &&
+    !Number.isNaN(lat) &&
+    !Number.isNaN(lon);
+  const mapsUrl = hasCoords ? `https://www.google.com/maps?q=${lat},${lon}` : "";
+
+  if (isWithinOfficeRadius) {
+    return mapsUrl ? `On Site - Dalam Kantor - ${mapsUrl}` : "On Site - Dalam Kantor";
+  }
+
+  if (isPicRole(user)) {
+    return mapsUrl
+      ? `PIC Luar Kantor - Di Luar Radius - ${mapsUrl}`
+      : "PIC Luar Kantor - Di Luar Radius";
+  }
+
+  return mapsUrl
+    ? `Luar Kantor - Di Luar Radius - ${mapsUrl}`
+    : "Luar Kantor - Di Luar Radius";
+}
+
+/* ==========================================================================
    CUSTOM DARK GLASS CYAN SELECT
    ========================================================================== */
 
@@ -280,21 +316,27 @@ export async function loadKpiDashboard() {
       let todayEarnedStd = 0;
       let todayEarnedBonus = 0;
 
+      const LATE_FEATURE_ENABLED = false; // TODO: ubah ke true untuk mengaktifkan kembali fitur telat
+
       if (!json.todayAbsen || !json.todayAbsen.checkIn) {
         quests.push({
           state: "pending",
           icon: "⬜",
           title: "On-Time Check-In Shift",
-          sub: "Belum Check-In • Auto 5 Zona (Kalong ≤00:05 | Early ≤06:05 | Pagi ≤08:05 | Sore ≤15:05 | Late ≤18:05)",
+          sub: LATE_FEATURE_ENABLED
+            ? "Belum Check-In • Auto 5 Zona (Kalong ≤00:05 | Early ≤06:05 | Pagi ≤08:05 | Sore ≤15:05 | Late ≤18:05)"
+            : "Belum Check-In • Auto 5 Zona (Fitur telat dinonaktifkan sementara)",
           badge: "BELUM"
         });
-      } else if (json.todayAbsen.isOnTime) {
+      } else if (!LATE_FEATURE_ENABLED || json.todayAbsen.isOnTime) {
         todayEarnedStd += 50;
         quests.push({
           state: "done",
           icon: "✅",
           title: "On-Time Check-In Shift",
-          sub: `${json.todayAbsen.shiftLabel} • Masuk pukul ${json.todayAbsen.checkIn} (Tepat Waktu)`,
+          sub: LATE_FEATURE_ENABLED
+            ? `${json.todayAbsen.shiftLabel} • Masuk pukul ${json.todayAbsen.checkIn} (Tepat Waktu)`
+            : `${json.todayAbsen.shiftLabel} • Masuk pukul ${json.todayAbsen.checkIn} (Tercatat normal)`,
           badge: "ON TIME"
         });
       } else {
@@ -800,6 +842,9 @@ Object.assign(window, {
   OFFICE_LAT,
   OFFICE_LON,
   MAX_RADIUS_METERS,
+  isPicRole,
+  canPerformAttendance,
+  buildAttendanceLocationPayload,
   postApi,
   parseSlotHours,
   renderAvatarHtml,
