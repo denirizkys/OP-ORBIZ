@@ -1,0 +1,528 @@
+/* ==========================================================================
+   ORBIZ OPERATOR BANDUNG — STUDIO HUB
+   Operate Mode Responsive Shell & Bento Grid Layout
+   - Desktop (>= 1024px): Collapsible left sidebar + wide workspace (1360px)
+     + 2-3 column bento grid
+   - Mobile (< 1024px): Compact top bar + thumb-friendly bottom nav bar
+     + 1 column layout without horizontal overflow
+   ========================================================================== */
+
+/* Login Surface */
+#loginSection {
+  width: min(100% - 32px, 420px);
+  margin: clamp(32px, 8vh, 84px) auto;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  padding: 32px 28px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Main Workspace Container (Wide Operate Default) */
+.container,
+.app-content {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* App Shell Wrapper */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   MOBILE TOP BAR & BOTTOM NAVIGATION (< 1024px Default)
+   ========================================================================== */
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: rgba(10, 15, 28, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-topbar-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Collapsible Desktop Sidebar (Hidden on < 1024px) */
+.app-sidebar {
+  display: none;
+}
+
+/* Main Content Area */
+.app-main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 16px 14px calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 20px);
+}
+
+/* Fixed Bottom Navigation Bar (< 1024px, One-Handed Ergonomics) */
+.app-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-bottom-nav);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  min-height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+  background: rgba(10, 15, 28, 0.96);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-nav-item:hover,
+.bottom-nav-item.active {
+  color: var(--accent-primary);
+  background: var(--accent-subtle);
+}
+
+.bottom-nav-item svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.bottom-nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   MASTHEAD, SECTION HEADERS & BENTO GRID (MOBILE-FIRST 1 COLUMN)
+   ========================================================================== */
+.agency-masthead {
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-glass);
+}
+
+.agency-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.agency-hero-title h1 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.agency-hero-title h1 span {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.agency-operator-chip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.bento-section-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bento-section-label::before {
+  content: "//";
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+  align-items: start;
+}
+
+.bento-card {
+  min-width: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-glass);
+  position: relative;
+  z-index: 1;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+}
+
+.bento-card.dropdown-active,
+.bento-card:has(.orbiz-select-wrap.open) {
+  z-index: var(--z-card-active);
+}
+
+.bento-highlight {
+  background: var(--card-highlight-bg);
+  border-color: var(--card-highlight-border);
+}
+
+.bento-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.bento-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--accent-primary);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.bento-header h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.bento-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.btn-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 440px) {
+  .btn-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Safe Horizontal Containment for Data Tables */
+.table-viewport-box {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 340px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  background: var(--surface-input);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   DESKTOP OPERATE SHELL (>= 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    transition: grid-template-columns 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .app-shell.sidebar-collapsed,
+  .app-shell[data-sidebar="collapsed"] {
+    grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+  }
+
+  /* Hide Mobile Chrome on Desktop */
+  .app-topbar,
+  .app-bottom-nav {
+    display: none;
+  }
+
+  /* Sticky Collapsible Left Sidebar */
+  .app-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    z-index: var(--z-sidebar);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 14px;
+    background: var(--surface-sidebar);
+    border-right: 1px solid var(--border-subtle);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 4px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .sidebar-brand-text {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-white);
+    white-space: nowrap;
+  }
+
+  .sidebar-toggle-btn {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .sidebar-toggle-btn:hover {
+    color: var(--text-white);
+    border-color: var(--border-strong);
+    background: var(--accent-subtle);
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .sidebar-nav-section {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 10px 4px;
+    white-space: nowrap;
+  }
+
+  .sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .sidebar-nav-item svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-white);
+  }
+
+  .sidebar-nav-item.active {
+    background: var(--accent-subtle);
+    color: var(--accent-badge-text);
+    border-color: var(--border-strong);
+  }
+
+  .sidebar-footer {
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Collapsed Sidebar State */
+  .app-shell.sidebar-collapsed .app-sidebar,
+  .app-shell[data-sidebar="collapsed"] .app-sidebar {
+    padding: 20px 10px;
+    align-items: center;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-header,
+  .app-shell[data-sidebar="collapsed"] .sidebar-header {
+    justify-content: center;
+    padding: 0 0 14px;
+    width: 100%;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-brand,
+  .app-shell.sidebar-collapsed .sidebar-nav-section,
+  .app-shell.sidebar-collapsed .sidebar-nav-label,
+  .app-shell.sidebar-collapsed .sidebar-footer-meta,
+  .app-shell[data-sidebar="collapsed"] .sidebar-brand,
+  .app-shell[data-sidebar="collapsed"] .sidebar-nav-section,
+  .app-shell[data-sidebar="collapsed"] .sidebar-nav-label,
+  .app-shell[data-sidebar="collapsed"] .sidebar-footer-meta {
+    display: none;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-nav,
+  .app-shell[data-sidebar="collapsed"] .sidebar-nav {
+    width: 100%;
+    align-items: center;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-nav-item,
+  .app-shell[data-sidebar="collapsed"] .sidebar-nav-item {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  /* Wide Desktop Workspace Padding */
+  .app-main {
+    padding: 24px 28px 40px;
+  }
+
+  .agency-masthead {
+    padding: 24px;
+  }
+
+  .agency-hero-title h1 {
+    font-size: 25px;
+  }
+
+  /* 2-Column Bento Grid on Desktop (>= 1024px) */
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .bento-span-2,
+  .bento-span-full {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 3-Column Bento Grid on Wide Desktops (>= 1280px) */
+@media (min-width: 1280px) {
+  .bento-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .bento-span-2 {
+    grid-column: span 2;
+  }
+
+  .bento-span-full {
+    grid-column: 1 / -1;
+  }
+}

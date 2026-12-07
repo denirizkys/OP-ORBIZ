@@ -1,0 +1,190 @@
+/* ==========================================================================
+   ORBIZ OPERATOR BANDUNG — STUDIO HUB
+   Design Tokens, Reset & Base Typography
+   ========================================================================== */
+
+:root,
+[data-theme="cyan"] {
+  /* Typography */
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Surfaces & Canvas */
+  --canvas: #070a12;
+  --canvas-glow: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.14) 0%, rgba(7, 10, 18, 0) 70%);
+  --surface-sidebar: #0a0f1c;
+  --surface-glass: rgba(14, 20, 32, 0.84);
+  --surface-elevated: #0f172a;
+  --surface-hover: #1e293b;
+  --surface-input: #090e18;
+
+  /* Text Hierarchy */
+  --text-white: #ffffff;
+  --text-light: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Brand & Accent */
+  --accent-primary: #38bdf8;
+  --accent-primary-hover: #7dd3fc;
+  --text-on-primary: #070a12;
+  --accent-subtle: rgba(56, 189, 248, 0.12);
+  --accent-badge-text: #7dd3fc;
+
+  /* Borders & Highlights */
+  --border-subtle: rgba(56, 189, 248, 0.12);
+  --border-strong: rgba(56, 189, 248, 0.24);
+  --border-glow: rgba(56, 189, 248, 0.42);
+  --card-highlight-bg: linear-gradient(135deg, rgba(217, 88, 41, 0.14) 0%, rgba(56, 189, 248, 0.08) 100%), var(--surface-glass);
+  --card-highlight-border: rgba(234, 88, 12, 0.35);
+
+  /* Semantic Status */
+  --danger: #991b1b;
+  --danger-hover: #b91c1c;
+  --success: #16a34a;
+  --warning: #f59e0b;
+
+  /* Radii & Elevation */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-glass: 0 12px 35px -10px rgba(0, 0, 0, 0.75), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent-primary);
+
+  /* Layout Shell Dimensions (Operate Mode) */
+  --sidebar-width: 264px;
+  --sidebar-collapsed-width: 76px;
+  --topbar-height: 60px;
+  --bottom-nav-height: 64px;
+  --content-max-width: 1360px;
+
+  /* Layering */
+  --z-card-active: 80;
+  --z-topbar: 200;
+  --z-sidebar: 220;
+  --z-bottom-nav: 240;
+  --z-modal: 1000;
+  --z-toast: 9999;
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--canvas);
+  background-image: var(--canvas-glow);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: var(--text-white);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.28);
+  color: var(--text-white);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Custom Scrollbar (Dark Glass) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.28) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.28);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.48);
+}
+
+/* Base Typography & Utility Helpers */
+.tabular-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
