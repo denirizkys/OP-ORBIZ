@@ -6,11 +6,14 @@ let isWithinOfficeRadius = false;
 let userLocationText = "Mendeteksi posisi...";
 let mapsLocationUrl = "";
 
+function getActiveUserObj() {
+  if (typeof currentUser !== "undefined" && currentUser) return currentUser;
+  if (typeof window !== "undefined" && window.currentUser) return window.currentUser;
+  return null;
+}
+
 function getActiveUserRole() {
-  const u =
-    (typeof currentUser !== "undefined" && currentUser) ||
-    (typeof window !== "undefined" && window.currentUser) ||
-    null;
+  const u = getActiveUserObj();
   return String((u && u.role) || "").trim().toUpperCase();
 }
 
@@ -135,7 +138,6 @@ function captureMediumFormatUnder1MB(videoEl, canvasEl) {
   const vh = videoEl.videoHeight || 960;
   const targetAspect = 4 / 5;
 
-  // Kelonggaran agar area wajah & bahu tidak terlalu nge-crop
   const reliefFactor = 1.18;
   let sw = Math.min(vw, Math.round(vh * targetAspect * reliefFactor));
   let sh = Math.min(vh, Math.round(sw / targetAspect));
@@ -156,7 +158,6 @@ function captureMediumFormatUnder1MB(videoEl, canvasEl) {
 
   const ctx = canvasEl.getContext("2d");
   ctx.save();
-  // Samakan orientasi horizontal dengan tampilan preview
   ctx.translate(outW, 0);
   ctx.scale(-1, 1);
   ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, outW, outH);
@@ -206,6 +207,11 @@ function takeSnapshot() {
 
 async function submitAttendanceData(e) {
   e.preventDefault();
+  const activeUser = getActiveUserObj();
+  if (!activeUser || !activeUser.name) {
+    return await showCenterToast("Sesi user tidak ditemukan. Silakan login ulang.", "Sesi Berakhir", "error");
+  }
+
   const isPic = isPicUser();
 
   if (!isWithinOfficeRadius && !isPic) {
@@ -229,7 +235,7 @@ async function submitAttendanceData(e) {
       method: "POST",
       body: JSON.stringify({
         action: "submitAttendance",
-        nama: currentUser.name,
+        nama: activeUser.name,
         role: activeRole,
         statusAbsen: document.getElementById("attStatus").value,
         foto: capturedBase64,
@@ -238,8 +244,19 @@ async function submitAttendanceData(e) {
     });
     const json = await res.json();
     await showCenterToast(json.message, json.success ? "Presensi Berhasil" : "Presensi Gagal", json.success ? "success" : "error");
-    if (json.success) closeAttendanceModal();
-    if (typeof loadKpiDashboard === "function") loadKpiDashboard();
+    if (json.success) {
+      if (typeof window.syncAbsenCardForUser === "function") {
+        window.syncAbsenCardForUser({
+          userName: activeUser.name,
+          todayAbsen: json.todayAbsen || null,
+          recentAbsen: json.recentAbsen || (window.kpiCache && window.kpiCache.recentAbsen) || []
+        });
+      }
+      closeAttendanceModal();
+    }
+    if (typeof loadKpiDashboard === "function") {
+      await loadKpiDashboard();
+    }
   } finally {
     btn.disabled = false;
     btn.innerText = "Kirim Presensi";
@@ -308,6 +325,10 @@ function takeCorrSnapshot() {
 
 async function submitCorrectionData(e) {
   e.preventDefault();
+  const activeUser = getActiveUserObj();
+  if (!activeUser || !activeUser.name) {
+    return await showCenterToast("Sesi user tidak ditemukan. Silakan login ulang.", "Sesi Berakhir", "error");
+  }
   if (!corrCapturedBase64) {
     return await showCenterToast("Wajib ambil foto bukti terlebih dahulu!", "Foto Belum Diambil", "error");
   }
@@ -316,7 +337,7 @@ async function submitCorrectionData(e) {
     method: "POST",
     body: JSON.stringify({
       action: "submitCorrection",
-      nama: currentUser.name,
+      nama: activeUser.name,
       tanggalRequest: document.getElementById("corrTanggal").value,
       jenisKoreksi: document.getElementById("corrJenis").value,
       jamRequest: document.getElementById("corrJam").value,

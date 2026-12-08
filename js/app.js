@@ -209,7 +209,7 @@ document.addEventListener("click", function () {
 });
 
 /* ==========================================================================
-   ALERT DOCK & KPI DASHBOARD (XP, 5 SHIFT ZONES, QUESTS, MVP, LEADERBOARD)
+   ALERT DOCK & KPI DASHBOARD
    ========================================================================== */
 
 export function renderDynamicAlertDock(json, role) {
@@ -266,6 +266,7 @@ export async function loadKpiDashboard() {
   try {
     const json = await postApi("getKpiDashboard", { name: user.name });
     if (!json.success) return;
+    json.userName = user.name;
     setKpiCache(json);
 
     let userChanged = false;
@@ -505,6 +506,8 @@ export async function loadKpiDashboard() {
           xp
         });
       }
+    } else if (typeof window.syncAbsenCardForUser === "function") {
+      window.syncAbsenCardForUser(json);
     }
 
     if (json.todayAbsen) {
@@ -843,7 +846,17 @@ Object.assign(window, {
   showCenterToast,
   showCenterConfirm,
   handleLogin,
-  initUserWorkspace,
+  initUserWorkspace: () => {
+    setKpiCache(null);
+    if (typeof window.syncAbsenCardForUser === "function") {
+      window.syncAbsenCardForUser({
+        userName: store.currentUser && store.currentUser.name,
+        todayAbsen: null,
+        recentAbsen: []
+      });
+    }
+    return initUserWorkspace();
+  },
   handleLogout,
   openProfileModal,
   closeProfileModal,
@@ -895,7 +908,7 @@ function bootstrapApp() {
 
   const restored = restoreSession();
   if (restored) {
-    initUserWorkspace();
+    window.initUserWorkspace();
   }
 
   const hc = document.getElementById("runHostCustom");

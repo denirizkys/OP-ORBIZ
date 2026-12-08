@@ -117,23 +117,198 @@
       font-weight: 600;
     }
 
-    /* Foto bukti Check In & Check Out di panel Absen */
-    .absen-photo-thumb {
-      width: 56px;
-      height: 56px;
-      border-radius: 10px;
+    /* Panel Kehadiran & Riwayat — Referensi 2 Kolom Sejajar */
+    #viewAbsenPanel .absen-hero-card {
+      background: linear-gradient(135deg, #6868f5 0%, #5b5be6 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 18px 14px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 12px 28px rgba(104, 104, 245, 0.24);
+    }
+    #viewAbsenPanel .absen-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    #viewAbsenPanel .absen-slot-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 12px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      text-align: left;
+    }
+    #viewAbsenPanel .absen-photo-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
       object-fit: cover;
-      margin: 8px auto 2px;
+      margin: 0 0 2px 0;
       display: none;
-      border: 2px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+      border: 1.5px solid #e2e8f0;
+      background: #f1f5f9;
       cursor: pointer;
     }
-    .absen-photo-empty {
-      font-size: 10.5px;
-      opacity: 0.82;
-      margin-top: 6px;
+    #viewAbsenPanel .absen-photo-empty {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #eef2f6;
+      border: 1px solid #cbd5e1;
+      color: transparent;
+      font-size: 0;
+      margin: 0 0 2px 0;
       display: block;
+    }
+    #viewAbsenPanel .absen-slot-time {
+      font-family: var(--font-mono, monospace);
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    #viewAbsenPanel .absen-record-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 999px;
+      background: #0284c7;
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.32);
+      margin: 14px auto 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Riwayat 3 Hari Terakhir */
+    .absen-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .absen-history-sub {
+      font-size: 11.5px;
+      color: var(--text-muted, #64748b);
+      margin-top: 1px;
+    }
+    .absen-history-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .absen-day-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .absen-day-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary, #475569);
+      margin-bottom: 8px;
+    }
+    .absen-day-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .absen-slot-card {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .absen-slot-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid #e2e8f0;
+      background: #f1f5f9;
+      cursor: pointer;
+    }
+    .absen-slot-avatar-placeholder {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: #eef2f6;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+    }
+    .absen-slot-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .absen-slot-clock {
+      font-family: var(--font-mono, monospace);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-white, #0f172a);
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+    .absen-slot-clock.is-empty {
+      color: #334155;
+      font-weight: 700;
+    }
+    .absen-slot-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+    .absen-status-icon {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 8.5px;
+      flex-shrink: 0;
+    }
+    .absen-status-icon.is-in {
+      background: #16a34a;
+    }
+    .absen-status-icon.is-out {
+      background: #ef4444;
     }
   </style>
 </head>
@@ -235,7 +410,7 @@
     <div class="app-main">
       <div class="app-content">
 
-        <!-- VIEW 1: HOME (Hanya sampai Tugas & Misi per Shift) -->
+        <!-- VIEW 1: HOME -->
         <div id="viewHomePanel">
           <header id="sectionOverview" class="console-greeting-card">
             <div style="min-width: 0;">
@@ -250,7 +425,6 @@
 
           <div id="dynamicAlertDock"></div>
 
-          <!-- 3 PASTEL KPI CARDS -->
           <section class="kpi-pastel-grid" aria-label="Ringkasan Harian">
             <div class="kpi-pastel-card is-lavender">
               <div class="kpi-top-row">
@@ -286,7 +460,6 @@
             </div>
           </section>
 
-          <!-- TODAY'S GOAL BANNER (COMPACT) -->
           <section class="today-goal-card" aria-label="Target Shift Hari Ini">
             <div class="today-goal-top">
               <div>
@@ -308,7 +481,6 @@
             <div id="shiftAutoScaleInfo" style="display: none;"></div>
           </section>
 
-          <!-- DAILY SHIFT MISSIONS -->
           <div id="rpgQuestDeck">
             <div class="bento-section-label">
               <span>Tugas &amp; Misi per Shift</span>
@@ -318,7 +490,7 @@
           </div>
         </div>
 
-        <!-- VIEW 2: SIARAN / LIVE (Rundown & Shift, Running Live, Role Modules, PIC) -->
+        <!-- VIEW 2: SIARAN / LIVE -->
         <div id="viewSiaranPanel" class="is-hidden">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
             <div>
@@ -444,7 +616,6 @@
             </section>
           </div>
 
-          <!-- PIC APPROVAL SECTION -->
           <div id="picApprovalSection" style="display: none;">
             <div class="bento-section-label">PIC Control &amp; Audit</div>
             <div class="bento-grid">
@@ -513,7 +684,7 @@
           </div>
         </div>
 
-        <!-- VIEW 3: ANALYTICS (Diagram Progress Bulanan + Leaderboard Crew + MVP) -->
+        <!-- VIEW 3: ANALYTICS -->
         <div id="viewAnalyticsPanel" class="is-hidden">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
             <div>
@@ -575,7 +746,7 @@
           </div>
         </div>
 
-        <!-- VIEW 4: LOGBOOK (Menu Khusus di Taskbar) -->
+        <!-- VIEW 4: LOGBOOK -->
         <div id="viewLogbookPanel" class="is-hidden">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
             <div>
@@ -615,43 +786,52 @@
           </div>
 
           <section class="absen-hero-card">
-            <div style="font-size: 12px; opacity: 0.9;">ORBIZ BANDUNG &bull; <span id="absenDateLabel">Selasa, 08 Desember 2026</span></div>
+            <div style="font-size: 12px; opacity: 0.9;">ORBIZ BANDUNG &bull; <span id="absenDateLabel">Rabu, 09 Desember 2026</span></div>
             <h2 id="absenOperatorName" style="font-family: var(--font-display); font-size: 20px; font-weight: 800; margin-top: 2px;">OPERATOR</h2>
 
             <div class="absen-slots-grid">
               <div class="absen-slot-box">
-                <div style="font-size: 11px; opacity: 0.9;">Check In</div>
-                <div id="absenCheckInTime" class="absen-slot-time">--:--</div>
                 <img id="absenCheckInPhoto" class="absen-photo-thumb" alt="Foto Check In" onclick="if(this.src) openMediaLightbox(this.src, 'Foto Check In')">
-                <span id="absenCheckInPhotoEmpty" class="absen-photo-empty">Belum ada foto</span>
+                <span id="absenCheckInPhotoEmpty" class="absen-photo-empty"></span>
+                <div id="absenCheckInTime" class="absen-slot-time">--:--</div>
+                <span class="absen-slot-status">
+                  <span class="absen-status-icon is-in">&#8627;</span>
+                  <span>Check In</span>
+                </span>
               </div>
               <div class="absen-slot-box">
-                <div style="font-size: 11px; opacity: 0.9;">Check Out</div>
-                <div id="absenCheckOutTime" class="absen-slot-time">--:--</div>
                 <img id="absenCheckOutPhoto" class="absen-photo-thumb" alt="Foto Check Out" onclick="if(this.src) openMediaLightbox(this.src, 'Foto Check Out')">
-                <span id="absenCheckOutPhotoEmpty" class="absen-photo-empty">Belum ada foto</span>
+                <span id="absenCheckOutPhotoEmpty" class="absen-photo-empty"></span>
+                <div id="absenCheckOutTime" class="absen-slot-time">--:--</div>
+                <span class="absen-slot-status">
+                  <span class="absen-status-icon is-out">&#8629;</span>
+                  <span>Check Out</span>
+                </span>
               </div>
             </div>
 
             <button type="button" class="absen-record-btn" onclick="openAttendanceModal()">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span>REKAM</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Rekam</span>
             </button>
           </section>
 
           <section class="bento-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
-              <h3 style="font-size: 16px;">Riwayat Kehadiran</h3>
+            <div class="absen-history-head">
+              <div>
+                <h3 style="font-size: 16px;">Riwayat</h3>
+                <p id="absenHistoryHint" class="absen-history-sub">3 hari terakhir</p>
+              </div>
               <button type="button" class="btn-export-pill" onclick="openCorrectionModal()">+ Koreksi Absen</button>
             </div>
-            <p id="absenHistoryHint" style="font-size: 12px; color: var(--text-muted);">Data presensi tersinkronisasi dengan log kehadiran &amp; logbook shift.</p>
+            <div id="absenThreeDayHistory" class="absen-history-stack"></div>
           </section>
         </div>
 
       </div>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION (Home | Siaran | ABSEN | Analytics | Logbook) -->
+    <!-- MOBILE BOTTOM NAVIGATION -->
     <nav class="app-bottom-nav" aria-label="Navigasi Utama">
       <button type="button" class="bottom-nav-item active" data-nav-tab="home" onclick="switchConsoleView('home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -683,7 +863,7 @@
 
   </div>
 
-  <!-- MODAL PROFIL (Diakses lewat klik foto profil) -->
+  <!-- MODAL PROFIL -->
   <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -1219,6 +1399,123 @@
       return { current: fallbackCurrent, target: Math.max(1, fallbackTarget) };
     }
 
+    function formatIndoTodayFull() {
+      const d = new Date();
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      return `${hari[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function formatIndoDateFromIso(isoStr) {
+      const m = String(isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(isoStr || '');
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      return `${hari[dt.getDay()]}, ${m[3]} ${bulan[dt.getMonth()]} ${m[1]}`;
+    }
+
+    function getLastThreeIsoDates() {
+      const out = [];
+      for (let offset = 1; offset <= 3; offset++) {
+        const d = new Date();
+        d.setDate(d.getDate() - offset);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        out.push(`${y}-${m}-${day}`);
+      }
+      return out;
+    }
+
+    function normalizeHmDisplay(rawTime) {
+      const s = String(rawTime || '').trim();
+      if (!s || s === '--:--' || s === '-') return '';
+      const m = s.match(/^(\d{1,2}):(\d{2})/);
+      if (!m) return s;
+      return `${String(Number(m[1])).padStart(2, '0')}:${m[2]}`;
+    }
+
+    function renderThreeDayAbsenHistory(historyItems) {
+      const container = document.getElementById('absenThreeDayHistory');
+      const hintEl = document.getElementById('absenHistoryHint');
+      if (!container) return;
+
+      const mapByDate = new Map();
+      (Array.isArray(historyItems) ? historyItems : []).forEach((row) => {
+        const key = String(row.tanggal || row.date || '').slice(0, 10);
+        if (key) mapByDate.set(key, row);
+      });
+
+      const dates = getLastThreeIsoDates();
+      const rows = dates.map((isoKey) => {
+        const found = mapByDate.get(isoKey) || {};
+        return {
+          isoKey,
+          label: formatIndoDateFromIso(isoKey),
+          checkIn: normalizeHmDisplay(found.checkIn || found.jamMasuk || ''),
+          checkOut: normalizeHmDisplay(found.checkOut || found.jamPulang || ''),
+          checkInPhoto: found.checkInPhoto || found.fotoCheckIn || '',
+          checkOutPhoto: found.checkOutPhoto || found.fotoCheckOut || ''
+        };
+      });
+
+      const activeDays = rows.filter((r) => r.checkIn || r.checkOut).length;
+      if (hintEl) {
+        hintEl.textContent = `${activeDays} kehadiran tercatat (3 hari terakhir)`;
+      }
+
+      const emptyAvatarSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`;
+      const clockSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>`;
+
+      container.innerHTML = rows.map((item) => {
+        const inTime = item.checkIn ? `${item.checkIn} WIB` : '--:--';
+        const outTime = item.checkOut ? `${item.checkOut} WIB` : '--:--';
+
+        const inThumb = item.checkInPhoto
+          ? `<img src="${item.checkInPhoto}" alt="Check In ${item.label}" class="absen-slot-avatar" onclick="openMediaLightbox('${item.checkInPhoto}', 'Check In • ${item.label}')">`
+          : `<div class="absen-slot-avatar-placeholder">${emptyAvatarSvg}</div>`;
+
+        const outThumb = item.checkOutPhoto
+          ? `<img src="${item.checkOutPhoto}" alt="Check Out ${item.label}" class="absen-slot-avatar" onclick="openMediaLightbox('${item.checkOutPhoto}', 'Check Out • ${item.label}')">`
+          : `<div class="absen-slot-avatar-placeholder">${emptyAvatarSvg}</div>`;
+
+        return `
+          <div class="absen-day-card">
+            <div class="absen-day-title">${clockSvg}<span>${item.label}</span></div>
+            <div class="absen-day-row">
+              <div class="absen-slot-card">
+                ${inThumb}
+                <div class="absen-slot-meta">
+                  <span class="absen-slot-clock ${item.checkIn ? '' : 'is-empty'}">${inTime}</span>
+                  <span class="absen-slot-status">
+                    <span class="absen-status-icon is-in">&#8627;</span>
+                    <span>Check In</span>
+                  </span>
+                </div>
+              </div>
+              <div class="absen-slot-card">
+                ${outThumb}
+                <div class="absen-slot-meta">
+                  <span class="absen-slot-clock ${item.checkOut ? '' : 'is-empty'}">${outTime}</span>
+                  <span class="absen-slot-status">
+                    <span class="absen-status-icon is-out">&#8629;</span>
+                    <span>Check Out</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderConsoleMissions() {
       const box = document.getElementById('dailyQuestContainer');
       if (!box) return;
@@ -1303,6 +1600,90 @@
       `;
     }
 
+    function syncAbsenCardForUser(json) {
+      const nameEl = document.getElementById('absenOperatorName');
+      const dateEl = document.getElementById('absenDateLabel');
+      const activeName = (json && json.userName) || (window.currentUser && window.currentUser.name) || 'OPERATOR';
+      if (nameEl) {
+        nameEl.textContent = String(activeName).toUpperCase();
+      }
+      if (dateEl) {
+        dateEl.textContent = formatIndoTodayFull();
+      }
+
+      const inEl = document.getElementById('absenCheckInTime');
+      const outEl = document.getElementById('absenCheckOutTime');
+      const inPhotoEl = document.getElementById('absenCheckInPhoto');
+      const inEmptyEl = document.getElementById('absenCheckInPhotoEmpty');
+      const outPhotoEl = document.getElementById('absenCheckOutPhoto');
+      const outEmptyEl = document.getElementById('absenCheckOutPhotoEmpty');
+      const kpiFocusEl = document.getElementById('kpiFocusTimeVal');
+      const kpiAbsenEl = document.getElementById('kpiAttendanceVal');
+
+      const todayData = json && json.todayAbsen ? json.todayAbsen : null;
+      if (todayData) {
+        const inHm = normalizeHmDisplay(todayData.checkIn || todayData.jamMasuk || '');
+        const outHm = normalizeHmDisplay(todayData.checkOut || todayData.jamPulang || '');
+
+        if (kpiFocusEl && todayData.durasiValid !== undefined && todayData.durasiValid !== null) {
+          kpiFocusEl.textContent = `${todayData.durasiValid}h`;
+        }
+        if (kpiAbsenEl) {
+          kpiAbsenEl.textContent = inHm ? '100%' : '--%';
+        }
+        if (inEl) inEl.textContent = inHm ? `${inHm} WIB` : '--:--';
+        if (outEl) outEl.textContent = outHm ? `${outHm} WIB` : '--:--';
+
+        const checkInPhoto = todayData.checkInPhoto || todayData.fotoCheckIn || todayData.checkInPhotoUrl || '';
+        const checkOutPhoto = todayData.checkOutPhoto || todayData.fotoCheckOut || todayData.checkOutPhotoUrl || '';
+
+        if (inPhotoEl && inEmptyEl) {
+          if (checkInPhoto) {
+            inPhotoEl.src = checkInPhoto;
+            inPhotoEl.style.display = 'block';
+            inEmptyEl.style.display = 'none';
+          } else {
+            inPhotoEl.removeAttribute('src');
+            inPhotoEl.style.display = 'none';
+            inEmptyEl.style.display = 'block';
+          }
+        }
+
+        if (outPhotoEl && outEmptyEl) {
+          if (checkOutPhoto) {
+            outPhotoEl.src = checkOutPhoto;
+            outPhotoEl.style.display = 'block';
+            outEmptyEl.style.display = 'none';
+          } else {
+            outPhotoEl.removeAttribute('src');
+            outPhotoEl.style.display = 'none';
+            outEmptyEl.style.display = 'block';
+          }
+        }
+      } else {
+        if (inEl) inEl.textContent = '--:--';
+        if (outEl) outEl.textContent = '--:--';
+        if (inPhotoEl && inEmptyEl) {
+          inPhotoEl.removeAttribute('src');
+          inPhotoEl.style.display = 'none';
+          inEmptyEl.style.display = 'block';
+        }
+        if (outPhotoEl && outEmptyEl) {
+          outPhotoEl.removeAttribute('src');
+          outPhotoEl.style.display = 'none';
+          outEmptyEl.style.display = 'block';
+        }
+      }
+
+      const historyRows =
+        (json && (json.recentAbsen || json.absenHistory || json.attendanceHistory)) ||
+        (window.kpiCache && window.kpiCache.recentAbsen) ||
+        [];
+      renderThreeDayAbsenHistory(historyRows);
+    }
+
+    window.syncAbsenCardForUser = syncAbsenCardForUser;
+
     function switchConsoleView(tabName, scrollTargetId) {
       const shell = document.getElementById('dashboardSection');
       const homePanel = document.getElementById('viewHomePanel');
@@ -1316,10 +1697,11 @@
       });
 
       if (tabName === 'absen') {
-        const nameEl = document.getElementById('absenOperatorName');
-        if (nameEl && window.currentUser && window.currentUser.name) {
-          nameEl.textContent = String(window.currentUser.name).toUpperCase();
-        }
+        syncAbsenCardForUser(window.kpiCache || {
+          userName: (window.currentUser && window.currentUser.name) || 'OPERATOR',
+          todayAbsen: null,
+          recentAbsen: []
+        });
         shell?.classList.add('hide-bottom-nav');
         homePanel?.classList.add('is-hidden');
         siaranPanel?.classList.add('is-hidden');
@@ -1379,74 +1761,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function syncAbsenCardForUser(json) {
-      const nameEl = document.getElementById('absenOperatorName');
-      const activeName = (window.currentUser && window.currentUser.name) || (json && json.userName) || 'OPERATOR';
-      if (nameEl) {
-        nameEl.textContent = String(activeName).toUpperCase();
-      }
-
-      const inEl = document.getElementById('absenCheckInTime');
-      const outEl = document.getElementById('absenCheckOutTime');
-      const inPhotoEl = document.getElementById('absenCheckInPhoto');
-      const inEmptyEl = document.getElementById('absenCheckInPhotoEmpty');
-      const outPhotoEl = document.getElementById('absenCheckOutPhoto');
-      const outEmptyEl = document.getElementById('absenCheckOutPhotoEmpty');
-      const kpiFocusEl = document.getElementById('kpiFocusTimeVal');
-      const kpiAbsenEl = document.getElementById('kpiAttendanceVal');
-
-      if (json && json.todayAbsen) {
-        if (kpiFocusEl && json.todayAbsen.durasiValid) {
-          kpiFocusEl.textContent = `${json.todayAbsen.durasiValid}h`;
-        }
-        if (kpiAbsenEl) {
-          kpiAbsenEl.textContent = json.todayAbsen.checkIn ? '100%' : '--%';
-        }
-        if (inEl) inEl.textContent = json.todayAbsen.checkIn || '--:--';
-        if (outEl) outEl.textContent = json.todayAbsen.checkOut || '--:--';
-
-        const checkInPhoto = json.todayAbsen.checkInPhoto || json.todayAbsen.fotoCheckIn || json.todayAbsen.checkInPhotoUrl || '';
-        const checkOutPhoto = json.todayAbsen.checkOutPhoto || json.todayAbsen.fotoCheckOut || json.todayAbsen.checkOutPhotoUrl || '';
-
-        if (inPhotoEl && inEmptyEl) {
-          if (checkInPhoto) {
-            inPhotoEl.src = checkInPhoto;
-            inPhotoEl.style.display = 'block';
-            inEmptyEl.style.display = 'none';
-          } else {
-            inPhotoEl.removeAttribute('src');
-            inPhotoEl.style.display = 'none';
-            inEmptyEl.style.display = 'block';
-          }
-        }
-
-        if (outPhotoEl && outEmptyEl) {
-          if (checkOutPhoto) {
-            outPhotoEl.src = checkOutPhoto;
-            outPhotoEl.style.display = 'block';
-            outEmptyEl.style.display = 'none';
-          } else {
-            outPhotoEl.removeAttribute('src');
-            outPhotoEl.style.display = 'none';
-            outEmptyEl.style.display = 'block';
-          }
-        }
-      } else {
-        if (inEl) inEl.textContent = '--:--';
-        if (outEl) outEl.textContent = '--:--';
-        if (inPhotoEl && inEmptyEl) {
-          inPhotoEl.removeAttribute('src');
-          inPhotoEl.style.display = 'none';
-          inEmptyEl.style.display = 'block';
-        }
-        if (outPhotoEl && outEmptyEl) {
-          outPhotoEl.removeAttribute('src');
-          outPhotoEl.style.display = 'none';
-          outEmptyEl.style.display = 'block';
-        }
-      }
-    }
-
     window.syncLiveKpiToConsole = function ({ json, role, quests, totalToday, xp }) {
       syncAbsenCardForUser(json);
 
@@ -1483,6 +1797,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       renderConsoleMissions();
       renderMonthlyAreaChart(7);
+      renderThreeDayAbsenHistory([]);
     });
   </script>
 
