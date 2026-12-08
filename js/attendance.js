@@ -18,9 +18,47 @@ function isPicUser() {
   return getActiveUserRole() === "PIC";
 }
 
+function setViewfinderState(wrapEl, isActive) {
+  if (!wrapEl) return;
+  wrapEl.classList.toggle("is-active", Boolean(isActive));
+  wrapEl.classList.toggle("is-idle", !isActive);
+}
+
+function resetViewfinderUI({ modalSelector, videoId, imgId, placeholderId, snapBtnId }) {
+  const wrap = document.querySelector(`${modalSelector} .viewfinder-wrap`);
+  setViewfinderState(wrap, false);
+
+  const videoEl = document.getElementById(videoId);
+  const imgEl = document.getElementById(imgId);
+  const placeholderEl = document.getElementById(placeholderId);
+  const snapBtnEl = document.getElementById(snapBtnId);
+
+  if (videoEl) {
+    videoEl.srcObject = null;
+    videoEl.style.display = "none";
+  }
+  if (imgEl) {
+    imgEl.removeAttribute("src");
+    imgEl.style.display = "none";
+  }
+  if (placeholderEl) {
+    placeholderEl.style.display = "block";
+  }
+  if (snapBtnEl) {
+    snapBtnEl.style.display = "none";
+  }
+}
+
 function openAttendanceModal() {
   document.getElementById("attendanceModal").style.display = "flex";
   document.getElementById("attAlert").style.display = "none";
+  resetViewfinderUI({
+    modalSelector: "#attendanceModal",
+    videoId: "cameraPreview",
+    imgId: "capturedImage",
+    placeholderId: "camPlaceholder",
+    snapBtnId: "snapBtn"
+  });
   checkOfficeRadius();
 }
 
@@ -31,6 +69,13 @@ function closeAttendanceModal() {
     videoStream = null;
   }
   capturedBase64 = null;
+  resetViewfinderUI({
+    modalSelector: "#attendanceModal",
+    videoId: "cameraPreview",
+    imgId: "capturedImage",
+    placeholderId: "camPlaceholder",
+    snapBtnId: "snapBtn"
+  });
 }
 
 function checkOfficeRadius() {
@@ -86,36 +131,39 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
 }
 
 function captureMediumFormatUnder1MB(videoEl, canvasEl) {
-  const vw = videoEl.videoWidth || 640;
-  const vh = videoEl.videoHeight || 480;
+  const vw = videoEl.videoWidth || 1280;
+  const vh = videoEl.videoHeight || 960;
   const targetAspect = 4 / 5;
-  let sx = 0;
-  let sy = 0;
-  let sw = vw;
-  let sh = vh;
 
-  if (vw / vh > targetAspect) {
-    sw = Math.round(vh * targetAspect);
-    sx = Math.round((vw - sw) / 2);
+  // Kelonggaran agar area wajah & bahu tidak terlalu nge-crop
+  const reliefFactor = 1.18;
+  let sw = Math.min(vw, Math.round(vh * targetAspect * reliefFactor));
+  let sh = Math.min(vh, Math.round(sw / targetAspect));
+
+  if (sw / sh > targetAspect) {
+    sw = Math.round(sh * targetAspect);
   } else {
-    sh = Math.round(vw / targetAspect);
-    sy = Math.round((vh - sh) / 2);
+    sh = Math.round(sw / targetAspect);
   }
 
-  const outW = Math.min(720, sw);
+  const sx = Math.max(0, Math.round((vw - sw) / 2));
+  const sy = Math.max(0, Math.min(vh - sh, Math.round((vh - sh) * 0.25)));
+
+  const outW = Math.min(800, sw);
   const outH = Math.round(outW / targetAspect);
   canvasEl.width = outW;
   canvasEl.height = outH;
 
   const ctx = canvasEl.getContext("2d");
   ctx.save();
+  // Samakan orientasi horizontal dengan tampilan preview
   ctx.translate(outW, 0);
   ctx.scale(-1, 1);
   ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, outW, outH);
   ctx.restore();
 
   const MAX_BYTES = 900 * 1024;
-  let quality = 0.82;
+  let quality = 0.85;
   let dataUrl = canvasEl.toDataURL("image/jpeg", quality);
   while (Math.ceil((dataUrl.length - 22) * 0.75) > MAX_BYTES && quality > 0.35) {
     quality -= 0.08;
@@ -128,8 +176,10 @@ async function startCamera() {
   try {
     if (videoStream) videoStream.getTracks().forEach((t) => t.stop());
     videoStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 1080 }, height: { ideal: 1350 } }
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
     });
+    setViewfinderState(document.querySelector("#attendanceModal .viewfinder-wrap"), true);
     const v = document.getElementById("cameraPreview");
     v.srcObject = videoStream;
     v.style.display = "block";
@@ -149,6 +199,7 @@ function takeSnapshot() {
   img.src = capturedBase64;
   img.style.display = "block";
   v.style.display = "none";
+  setViewfinderState(document.querySelector("#attendanceModal .viewfinder-wrap"), true);
   document.getElementById("snapBtn").style.display = "none";
   if (videoStream) videoStream.getTracks().forEach((t) => t.stop());
 }
@@ -198,6 +249,13 @@ async function submitAttendanceData(e) {
 function openCorrectionModal() {
   document.getElementById("correctionModal").style.display = "flex";
   document.getElementById("corrTanggal").valueAsDate = new Date();
+  resetViewfinderUI({
+    modalSelector: "#correctionModal",
+    videoId: "corrCamPreview",
+    imgId: "corrCapturedImg",
+    placeholderId: "corrCamPlaceholder",
+    snapBtnId: "corrSnapBtn"
+  });
 }
 
 function closeCorrectionModal() {
@@ -207,14 +265,23 @@ function closeCorrectionModal() {
     corrVideoStream = null;
   }
   corrCapturedBase64 = null;
+  resetViewfinderUI({
+    modalSelector: "#correctionModal",
+    videoId: "corrCamPreview",
+    imgId: "corrCapturedImg",
+    placeholderId: "corrCamPlaceholder",
+    snapBtnId: "corrSnapBtn"
+  });
 }
 
 async function startCorrCamera() {
   try {
     if (corrVideoStream) corrVideoStream.getTracks().forEach((t) => t.stop());
     corrVideoStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 1080 }, height: { ideal: 1350 } }
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
     });
+    setViewfinderState(document.querySelector("#correctionModal .viewfinder-wrap"), true);
     const v = document.getElementById("corrCamPreview");
     v.srcObject = corrVideoStream;
     v.style.display = "block";
@@ -234,6 +301,7 @@ function takeCorrSnapshot() {
   img.src = corrCapturedBase64;
   img.style.display = "block";
   v.style.display = "none";
+  setViewfinderState(document.querySelector("#correctionModal .viewfinder-wrap"), true);
   document.getElementById("corrSnapBtn").style.display = "none";
   if (corrVideoStream) corrVideoStream.getTracks().forEach((t) => t.stop());
 }

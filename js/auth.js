@@ -184,7 +184,6 @@ export function initUserWorkspace() {
   if (cardMon) cardMon.style.display = role === "MONITORING" ? "block" : "none";
   if (cardSched) cardSched.style.display = role === "PIC" || role === "MOD" ? "block" : "none";
 
-  // Sync sidebar & mobile nav role visibility
   document.querySelectorAll("[data-roles]").forEach((el) => {
     const allowed = String(el.getAttribute("data-roles") || "")
       .split(",")
@@ -337,17 +336,28 @@ export function triggerMediaPicker(mediaType) {
   inp.click();
 }
 
-export function openMediaLightbox(mediaType) {
+export function openMediaLightbox(mediaTypeOrSrc, customTitle) {
   const user = store.currentUser;
-  if (!user) return;
   closeAllMediaMenus();
 
-  const url = mediaType === "banner" ? user.bannerUrl : user.photoUrl;
+  let url = "";
+  let title = customTitle || "Preview";
+
+  if (mediaTypeOrSrc === "banner" || mediaTypeOrSrc === "avatar") {
+    if (!user) return;
+    url = mediaTypeOrSrc === "banner" ? user.bannerUrl : user.photoUrl;
+    title =
+      mediaTypeOrSrc === "banner"
+        ? `Banner Profil — ${user.name}`
+        : `Foto Profil — ${user.name}`;
+  } else {
+    url = String(mediaTypeOrSrc || "");
+  }
+
   if (!url) return;
 
   const hiResUrl = url.replace(/=s\d+(-c)?$/, "=s1000");
-  document.getElementById("lightboxTitle").innerText =
-    mediaType === "banner" ? `Banner Profil — ${user.name}` : `Foto Profil — ${user.name}`;
+  document.getElementById("lightboxTitle").innerText = title;
   document.getElementById("lightboxPreviewImg").src = hiResUrl;
   document.getElementById("mediaLightboxModal").style.display = "flex";
 }
@@ -373,6 +383,7 @@ export function onSelectMediaFile(input, mediaType) {
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
+  input.value = "";
 }
 
 function getCropViewportRect(stageW, stageH, mediaType) {
