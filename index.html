@@ -3,27 +3,150 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ORBIZ OPERATOR BANDUNG — STUDIO HUB</title>
+  <title>ORBIZ OPERATOR BANDUNG — OPERATOR CONSOLE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <style>
+    .today-goal-card {
+      padding: 14px 16px !important;
+      border-radius: 18px !important;
+      margin-bottom: 14px !important;
+    }
+    .today-goal-eyebrow {
+      font-size: 11px !important;
+      margin-bottom: 2px !important;
+    }
+    .today-goal-heading {
+      font-size: 18px !important;
+      line-height: 1.2 !important;
+    }
+    .today-goal-copy {
+      font-size: 12px !important;
+      margin-top: 2px !important;
+    }
+    .today-goal-chevron {
+      width: 32px !important;
+      height: 32px !important;
+    }
+    .today-goal-bar-wrap {
+      margin-top: 10px !important;
+      gap: 10px !important;
+    }
+    .today-goal-track {
+      height: 6px !important;
+    }
+    .today-goal-pct {
+      font-size: 12px !important;
+    }
+
+    /* Fix custom select dropdown inside modals & panels */
+    .orbiz-select-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .native-select-hidden {
+      display: none !important;
+    }
+    .orbiz-select-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      background: #ffffff;
+      color: var(--text-white, #0f172a);
+      font-family: var(--font-sans, inherit);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .orbiz-select-arrow {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--text-muted, #64748b);
+      transition: transform 0.18s ease;
+    }
+    .orbiz-select-wrap.open .orbiz-select-arrow {
+      transform: rotate(180deg);
+    }
+    .orbiz-select-menu {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 1500;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .orbiz-select-wrap.open .orbiz-select-menu {
+      display: block;
+    }
+    .orbiz-select-wrap.drop-up .orbiz-select-menu {
+      top: auto;
+      bottom: calc(100% + 6px);
+    }
+    .orbiz-select-option {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-white, #0f172a);
+      cursor: pointer;
+    }
+    .orbiz-select-option:hover,
+    .orbiz-select-option.selected {
+      background: rgba(79, 70, 229, 0.1);
+      color: #4f46e5;
+      font-weight: 600;
+    }
+
+    /* Foto bukti Check In & Check Out di panel Absen */
+    .absen-photo-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      margin: 8px auto 2px;
+      display: none;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+    }
+    .absen-photo-empty {
+      font-size: 10.5px;
+      opacity: 0.82;
+      margin-top: 6px;
+      display: block;
+    }
+  </style>
 </head>
 <body>
 
   <div id="loginSection">
     <div style="margin-bottom: 20px;">
-      <div class="dot-matrix" style="margin-bottom: 10px;">
-        <span class="dot-unit"></span><span class="dot-unit"></span><span class="dot-unit"></span><span class="dot-unit"></span>
-        <span class="dot-label" style="color: var(--text-muted);">STUDIO.ORBIZ</span>
+      <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+        <img src="assets/ORBIZ-LOGO.png" alt="Logo Orbiz" style="width: 20px; height: 20px; object-fit: contain; display: block;">
+        <span style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-muted);">ORBIZ BANDUNG</span>
       </div>
-      <h2 style="font-family: var(--font-display); font-size: 22px; font-weight: 500;">Operator Console</h2>
-      <p style="font-size: 13px; color: var(--text-muted);">Autentikasi sesi &amp; KPI operasional Bandung</p>
+      <h2 style="font-family: var(--font-display); font-size: 22px; font-weight: 800;">Bandung- Operator Console</h2>
+      <p style="font-size: 13px; color: var(--text-muted);">Masuk ke konsol tugas shift, presensi &amp; monitoring Bandung</p>
     </div>
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="form-group">
@@ -41,46 +164,42 @@
 
   <div id="dashboardSection" class="app-shell is-hidden" data-sidebar="expanded">
 
-    <!-- DESKTOP LEFT NAVIGATION SIDEBAR (>= 1024px) -->
+    <!-- DESKTOP LEFT SIDEBAR -->
     <aside class="app-sidebar" aria-label="Navigasi Studio">
       <div class="sidebar-header">
         <div class="sidebar-brand">
-          <div class="dot-matrix" aria-hidden="true">
-            <span class="dot-unit"></span><span class="dot-unit"></span><span class="dot-unit"></span>
-          </div>
-          <span class="sidebar-brand-text">STUDIO.ORBIZ</span>
+          <img src="assets/ORBIZ-LOGO.png" alt="Logo Orbiz" aria-hidden="true" style="width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; display: block;">
+          <span class="sidebar-brand-text">OPERATOR CONSOLE</span>
         </div>
-        <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Ciutkan / Lebarkan Sidebar" aria-label="Toggle Sidebar" aria-expanded="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar" aria-expanded="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </button>
       </div>
 
       <nav class="sidebar-nav">
-        <div class="sidebar-nav-section">Workspace</div>
-        <button type="button" class="sidebar-nav-item active" data-nav-target="sectionOverview">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span class="sidebar-nav-label">Overview &amp; Quests</span>
+        <div class="sidebar-nav-section">Utama</div>
+        <button type="button" class="sidebar-nav-item active" data-nav-tab="home" onclick="switchConsoleView('home')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span class="sidebar-nav-label">Home</span>
         </button>
-        <button type="button" class="sidebar-nav-item" data-nav-target="sectionOperations">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span class="sidebar-nav-label">Operasional Siaran</span>
+        <button type="button" class="sidebar-nav-item" data-nav-tab="absen" onclick="switchConsoleView('absen')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 11c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3Z"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/></svg>
+          <span class="sidebar-nav-label">Absen</span>
         </button>
-        <button type="button" class="sidebar-nav-item" data-nav-target="sharedScheduleUploadCard" data-roles="PIC,MOD">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span class="sidebar-nav-label">Jadwal Live</span>
+        <button type="button" class="sidebar-nav-item" data-nav-tab="siaran" onclick="switchConsoleView('siaran')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span class="sidebar-nav-label">Siaran</span>
         </button>
-
-        <div class="sidebar-nav-section">Performa &amp; Audit</div>
-        <button type="button" class="sidebar-nav-item" data-nav-target="sectionLeaderboard">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-          <span class="sidebar-nav-label">Leaderboard &amp; MVP</span>
+        <button type="button" class="sidebar-nav-item" data-nav-tab="analytics" onclick="switchConsoleView('analytics')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+          <span class="sidebar-nav-label">Analytics</span>
         </button>
-        <button type="button" class="sidebar-nav-item" data-nav-target="sectionLogbook">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <button type="button" class="sidebar-nav-item" data-nav-tab="logbook" onclick="switchConsoleView('logbook')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span class="sidebar-nav-label">Logbook</span>
         </button>
-        <button type="button" class="sidebar-nav-item" data-nav-target="picApprovalSection" data-roles="PIC">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <button type="button" class="sidebar-nav-item" data-roles="PIC" onclick="switchConsoleView('siaran', 'picApprovalSection')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span class="sidebar-nav-label">PIC Console</span>
         </button>
       </nav>
@@ -89,216 +208,133 @@
         <button type="button" class="sidebar-nav-item" onclick="openProfileModal()">
           <span id="sidebarAvatarContainer"></span>
           <span class="sidebar-footer-meta" style="min-width: 0; text-align: left;">
-            <span id="sidebarUserName" style="display: block; font-size: 13px; font-weight: 600; color: var(--text-white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Operator</span>
+            <span id="sidebarUserName" style="display: block; font-size: 13px; font-weight: 700; color: var(--text-white);">Operator</span>
             <span id="sidebarUserRole" style="display: block; font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary);">OPERATOR</span>
           </span>
         </button>
-        <button type="button" class="sidebar-nav-item" onclick="handleLogout()" style="color: #fca5a5;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span class="sidebar-nav-label">Exit Session</span>
+        <button type="button" class="sidebar-nav-item" onclick="handleLogout()" style="color: #dc2626;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="sidebar-nav-label">Keluar</span>
         </button>
       </div>
     </aside>
 
-    <!-- MOBILE COMPACT TOP BAR (< 1024px) -->
-    <header class="app-topbar">
+    <!-- MOBILE TOP BAR -->
+    <header id="mobileTopbar" class="app-topbar">
       <div class="app-topbar-brand">
-        <div class="dot-matrix" aria-hidden="true">
-          <span class="dot-unit"></span><span class="dot-unit"></span><span class="dot-unit"></span>
-        </div>
-        <span class="app-topbar-title">ORBIZ BANDUNG</span>
+        <img src="assets/ORBIZ-LOGO.png" alt="Logo Orbiz" aria-hidden="true" style="width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; display: block;">
+        <span class="app-topbar-title">OPERATOR CONSOLE</span>
       </div>
       <div class="app-topbar-actions">
-        <button type="button" class="btn-masthead-logout" style="padding: 3px 8px; gap: 6px; border-color: var(--border-strong);" onclick="openProfileModal()" aria-label="Buka Profil">
-          <span id="topbarAvatarContainer"></span>
-          <span style="color: var(--accent-badge-text);">Profil</span>
-        </button>
-        <button type="button" class="btn-masthead-logout" onclick="handleLogout()">Exit</button>
+        <span id="topbarAvatarContainer" onclick="openProfileModal()" style="cursor: pointer;" title="Buka Profil"></span>
+        <button type="button" class="btn-masthead-logout" onclick="handleLogout()">Keluar</button>
       </div>
     </header>
 
-    <!-- MAIN WORKSPACE -->
+    <!-- MAIN CONTENT -->
     <div class="app-main">
       <div class="app-content">
 
-        <header id="sectionOverview" class="agency-masthead">
-          <div class="agency-meta-bar">
-            <div class="dot-matrix">
-              <span class="dot-unit"></span><span class="dot-unit"></span><span class="dot-unit"></span><span class="dot-unit"></span>
-              <span class="dot-label" style="color: var(--text-white);">ORBIZ BANDUNG</span>
-            </div>
-            <div style="display: flex; gap: 6px;">
-              <button class="btn-masthead-logout" style="color: var(--accent-badge-text); border-color: var(--border-strong);" onclick="openProfileModal()">Profil &amp; Foto</button>
-              <button class="btn-masthead-logout" onclick="handleLogout()">Exit Session</button>
-            </div>
-          </div>
-          <div class="agency-hero-title">
-            <h1>Operator <span>Bandung</span> Crew</h1>
-          </div>
-          <div class="agency-operator-chip">
-            <div class="operator-profile-trigger" onclick="openProfileModal()" title="Klik untuk atur foto profil &amp; lihat statistik">
-              <div id="headerAvatarContainer"></div>
-              <div class="operator-profile">
-                <h2 id="welcomeText">Halo, Operator!</h2>
-                <span id="roleBadgeText" style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary); text-transform: uppercase;">ROLE: OPERATOR</span>
+        <!-- VIEW 1: HOME (Hanya sampai Tugas & Misi per Shift) -->
+        <div id="viewHomePanel">
+          <header id="sectionOverview" class="console-greeting-card">
+            <div style="min-width: 0;">
+              <p class="console-greeting-sub">Operator Bandung Crew</p>
+              <h1 id="welcomeText" class="console-greeting-title">Halo, Operator!</h1>
+              <div class="console-role-line">
+                <span id="roleBadgeText">ROLE: OPERATOR</span> &bull; <span id="xpHeaderBadge" class="tabular-num">0 POIN</span>
               </div>
             </div>
-            <div class="telemetry-badge">
-              <span class="telemetry-pulse"></span>
-              <span id="xpHeaderBadge">0 POIN</span>
-            </div>
-          </div>
-        </header>
+            <div id="headerAvatarContainer" onclick="openProfileModal()" style="cursor: pointer;" title="Buka Profil"></div>
+          </header>
 
-        <div id="dynamicAlertDock"></div>
+          <div id="dynamicAlertDock"></div>
 
-        <main>
-          <div id="rpgQuestDeck" style="display: none;">
-            <div class="bento-section-label">Daily Quests &amp; KPI (250 XP Standard + Max 50 XP Bonus)</div>
-            <section class="bento-card" style="margin-bottom: 18px; border-color: rgba(56, 189, 248, 0.35);">
-              <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
-                <span id="rpgLevelText" style="font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--accent-primary);">LEVEL 1</span>
-                <span id="rpgXpText" class="tabular-num" style="font-size: 12px; color: var(--text-secondary);">0 / 500 XP ke Level berikutnya</span>
+          <!-- 3 PASTEL KPI CARDS -->
+          <section class="kpi-pastel-grid" aria-label="Ringkasan Harian">
+            <div class="kpi-pastel-card is-lavender">
+              <div class="kpi-top-row">
+                <span class="kpi-icon-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                </span>
+                <span id="kpiTasksDoneVal" class="kpi-metric-value tabular-num">6</span>
               </div>
-              <div class="xp-track"><div id="rpgXpFill" class="xp-fill" style="width: 0%;"></div></div>
-              <div id="shiftAutoScaleInfo" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-bottom: 10px;"></div>
-              <div id="dailyQuestContainer"></div>
-            </section>
+              <div class="kpi-card-title">Misi Selesai</div>
+              <div class="kpi-card-sub">Shift Tasks</div>
+            </div>
+
+            <div class="kpi-pastel-card is-sky">
+              <div class="kpi-top-row">
+                <span class="kpi-icon-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </span>
+                <span id="kpiFocusTimeVal" class="kpi-metric-value tabular-num">6h 24m</span>
+              </div>
+              <div class="kpi-card-title">Focus Time</div>
+              <div class="kpi-card-sub">Active Shift</div>
+            </div>
+
+            <div class="kpi-pastel-card is-peach">
+              <div class="kpi-top-row">
+                <span class="kpi-icon-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2c3 4 6 6.5 6 11a6 6 0 1 1-12 0c0-3 2-5.5 6-11Z"/></svg>
+                </span>
+                <span id="kpiAttendanceVal" class="kpi-metric-value tabular-num">96%</span>
+              </div>
+              <div class="kpi-card-title">Presensi</div>
+              <div class="kpi-card-sub">Attendance Rate</div>
+            </div>
+          </section>
+
+          <!-- TODAY'S GOAL BANNER (COMPACT) -->
+          <section class="today-goal-card" aria-label="Target Shift Hari Ini">
+            <div class="today-goal-top">
+              <div>
+                <div class="today-goal-eyebrow">Today's Goal &bull; <span id="rpgLevelText">LEVEL 1</span></div>
+                <div class="today-goal-heading">Keep Going!</div>
+                <p id="rpgXpText" class="today-goal-copy">Target penyelesaian misi shift hari ini berjalan aktif.</p>
+              </div>
+              <button type="button" class="today-goal-chevron" onclick="switchConsoleView('analytics')" aria-label="Lihat Analytics Bulanan">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <div class="today-goal-bar-wrap">
+              <div class="today-goal-track">
+                <div id="todayGoalFill" class="today-goal-fill" style="width: 70%;"></div>
+              </div>
+              <span id="todayGoalPercent" class="today-goal-pct">70%</span>
+            </div>
+            <div id="rpgXpFill" style="display: none;"></div>
+            <div id="shiftAutoScaleInfo" style="display: none;"></div>
+          </section>
+
+          <!-- DAILY SHIFT MISSIONS -->
+          <div id="rpgQuestDeck">
+            <div class="bento-section-label">
+              <span>Tugas &amp; Misi per Shift</span>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); font-weight: 600;">HARIAN</span>
+            </div>
+            <div id="dailyQuestContainer" class="mission-stack"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: SIARAN / LIVE (Rundown & Shift, Running Live, Role Modules, PIC) -->
+        <div id="viewSiaranPanel" class="is-hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+            <div>
+              <p class="console-greeting-sub">Eksekusi Siaran &amp; Studio</p>
+              <h2 class="console-greeting-title" style="font-size: 22px;">Siaran &amp; Live</h2>
+            </div>
+            <button type="button" class="btn btn-wire" onclick="switchConsoleView('home')">Kembali ke Home</button>
           </div>
 
-          <div id="sectionOperations" class="bento-section-label">Operasional Siaran</div>
           <div class="bento-grid">
-
-            <section class="bento-card bento-highlight">
-              <div class="bento-header">
-                <div>
-                  <div class="bento-tag">5 Zona Shift &bull; Max 8 Jam Normal</div>
-                  <h3>Presensi &amp; Koreksi</h3>
-                  <p id="todayAbsenSummary" class="bento-desc">Check-in, Check-out &amp; Attendance Correction.</p>
-                </div>
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-vermilion" onclick="openAttendanceModal()">Isi Presensi</button>
-                <button class="btn btn-wire" onclick="openCorrectionModal()">Koreksi Absen</button>
-              </div>
-            </section>
-
-            <section id="cardRoleOperator" class="bento-card" style="display: none;">
-              <div class="bento-header">
-                <div>
-                  <div class="bento-tag">Rasio 1:5 &bull; Schedule-Driven Auto-Lock</div>
-                  <h3>Running Live</h3>
-                  <p class="bento-desc">Check-In di awal sesi LIVE, atau catat jika harus backup host di tengah sesi.</p>
-                </div>
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-stark-white" onclick="openRunningModal()">Input Sesi Siaran</button>
-                <button class="btn btn-wire" onclick="openBackupHostModal()">🎙️ Log Backup Host</button>
-              </div>
-            </section>
-
-            <section id="cardRoleMOD" class="bento-card bento-span-2" style="display: none;">
-              <div class="bento-header">
-                <div>
-                  <div class="bento-tag">Performance, SKU, Host &amp; Facility</div>
-                  <h3>MOD Control Hub</h3>
-                  <p class="bento-desc">Input Data Performance, Audit SKU OOS/Error, Report Host &amp; Inspeksi Fasilitas Kantor.</p>
-                </div>
-              </div>
-
-              <!-- INTERACTIVE WALLET STACK CARD MENU (MOD REPLACEMENT) -->
-              <div class="wallet-stack-holder" onclick="this.classList.toggle('expanded')">
-                <div class="wallet-header-bar">
-                  <span class="wallet-status-global">⚡ Shift Aktif: 3 Modul Siap</span>
-                  <span style="font-size: 10px; color: var(--accent-primary);">[ KLIK / HOVER UNTUK BUKA ]</span>
-                </div>
-                <div class="wallet-cards-container">
-
-                  <!-- Card 1: Live Readiness -->
-                  <div class="wallet-card-item wallet-card-1" onclick="event.stopPropagation(); openModModal()">
-                    <div class="wallet-card-content">
-                      <div class="wallet-card-icon">🟢</div>
-                      <div>
-                        <div class="wallet-card-title">Live Readiness &amp; Studio</div>
-                        <div class="wallet-card-subtitle">Kesiapan studio, perangkat &amp; setup siaran</div>
-                      </div>
-                    </div>
-                    <div class="wallet-card-action-badge">Buka Modul &rarr;</div>
-                  </div>
-
-                  <!-- Card 2: Isi GMV & Brand Log -->
-                  <div class="wallet-card-item wallet-card-2" onclick="event.stopPropagation(); openModModal()">
-                    <div class="wallet-card-content">
-                      <div class="wallet-card-icon">🏷️</div>
-                      <div>
-                        <div class="wallet-card-title">Isi GMV &amp; Brand Ownership</div>
-                        <div class="wallet-card-subtitle">Log brand, platform &amp; rentang sesi harian</div>
-                      </div>
-                    </div>
-                    <div class="wallet-card-action-badge">Input GMV &rarr;</div>
-                  </div>
-
-                  <!-- Card 3: Audit SKU & Handover -->
-                  <div class="wallet-card-item wallet-card-3" onclick="event.stopPropagation(); openModModal()">
-                    <div class="wallet-card-content">
-                      <div class="wallet-card-icon">⚠️</div>
-                      <div>
-                        <div class="wallet-card-title">Audit SKU, Host &amp; Handover</div>
-                        <div class="wallet-card-subtitle">Pengecekan OOS/Error, report host &amp; transisi shift</div>
-                      </div>
-                    </div>
-                    <div class="wallet-card-action-badge">MOD Report &rarr;</div>
-                  </div>
-
-                </div>
-                <div class="wallet-footer-hint">🏢 Hub Kontrol MOD &bull; Klik di mana saja untuk ekspansi tumpukan kartu</div>
-              </div>
-
-              <div class="btn-row" style="margin-top: 14px;">
-                <button class="btn btn-stark-white" onclick="openModModal()">MOD Shift Report</button>
-                <button class="btn btn-wire" onclick="openFacilityModal()">🏢 Facility Report</button>
-              </div>
-            </section>
-
-            <section id="cardRoleMonitoring" class="bento-card" style="display: none;">
-              <div class="bento-header">
-                <div>
-                  <div class="bento-tag">1-Tap QC Patrol &bull; Local SR Custodian &bull; Host QC</div>
-                  <h3>Monitoring Live Hub</h3>
-                  <p class="bento-desc">Patroli kualitas live 2 detik, QC Host (+Evidence), &amp; verifikasi arsip rekaman PC lokal.</p>
-                </div>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button class="btn btn-vermilion" style="width: 100%;" onclick="openQcPatrolModal()">⚡ 1-Tap Patroli QC Live</button>
-                <div class="btn-row">
-                  <button class="btn btn-wire" onclick="openHostReportModal()">🎯 Host QC Report</button>
-                  <button class="btn btn-stark-white" onclick="openMonitoringModal()">💾 Archive Shift Log</button>
-                </div>
-              </div>
-            </section>
-
-            <section id="sharedScheduleUploadCard" class="bento-card bento-span-2" style="display: none; border-color: rgba(56, 189, 248, 0.4);">
-              <div class="bento-tag">Schedule-Driven Mission Engine</div>
-              <h3 style="font-size: 16px; margin-bottom: 6px;">Upload Jadwal Live (.xlsx / .csv)</h3>
-              <p class="bento-desc" style="margin-bottom: 12px;">Upload jadwal harian atau mingguan (H-1 sebelum malam). Target misi semua role otomatis menyesuaikan kepadatan jadwal.</p>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                <input type="file" id="picExcelInput" accept=".xlsx,.xls,.csv" style="font-size: 12px; color: var(--text-secondary); flex: 1; min-width: 180px;">
-                <button id="btnImportJadwal" class="btn btn-vermilion" onclick="handleUploadJadwalExcel()">Import Jadwal</button>
-                <button id="btnClearJadwal" class="btn btn-danger" onclick="handleClearJadwal()">Hapus Jadwal</button>
-              </div>
-              <label style="display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11.5px; color: var(--text-muted); cursor: pointer;">
-                <input type="checkbox" id="replaceJadwalCheck" style="width: auto;">
-                <span>Ganti / timpa otomatis jadwal lama yang sedang ter-import saat upload</span>
-              </label>
-              <div id="importedScheduleSummary" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-secondary);"></div>
-            </section>
-
             <section class="bento-card">
               <div class="bento-header">
                 <div>
-                  <div class="bento-tag">Diliat Jadwalnya Barudak</div>
+                  <div class="bento-tag">Referensi Jadwal</div>
                   <h3>Rundown &amp; Shift</h3>
-                  <p class="bento-desc">Jadwal Shift dan Jadwal Live.</p>
+                  <p id="todayAbsenSummary" class="bento-desc">Akses sheet shift dan portal enabler.</p>
                 </div>
               </div>
               <div class="btn-row">
@@ -307,22 +343,216 @@
               </div>
             </section>
 
-            <!-- MONTHLY MVP HALL OF FAME -->
-            <section id="monthlyMvpCard" class="bento-card mvp-hall-card bento-span-full" style="display: none;">
-              <div class="bento-header" style="margin-bottom: 4px;">
+            <section id="cardRoleOperator" class="bento-card" style="display: none;">
+              <div class="bento-header">
                 <div>
-                  <div class="bento-tag" style="color: #fbbf24;">🏆 HALL OF FAME &bull; REIGNING MONTHLY MVP</div>
-                  <h3 id="mvpPeriodTitle" style="font-size: 18px;">MVP Bulan Lalu</h3>
-                  <p class="bento-desc">Peraih poin tertinggi sebelum reset bulanan otomatis.</p>
+                  <div class="bento-tag">Rasio 1:5 &bull; Live Session</div>
+                  <h3>Running Live</h3>
+                  <p class="bento-desc">Catat sesi LIVE berjalan atau backup host.</p>
                 </div>
               </div>
-              <div id="mvpPodiumContainer" class="mvp-podium-grid"></div>
+              <div class="btn-row">
+                <button class="btn btn-vermilion" onclick="openRunningModal()">Input Sesi Siaran</button>
+                <button class="btn btn-wire" onclick="openBackupHostModal()">Log Backup Host</button>
+              </div>
             </section>
 
-            <section id="sectionLeaderboard" class="bento-card bento-span-2">
+            <section id="cardRoleMOD" class="bento-card bento-span-2" style="display: none;">
+              <div class="bento-header">
+                <div>
+                  <div class="bento-tag">Performance, SKU, Host &amp; Handover</div>
+                  <h3>MOD Control Hub</h3>
+                  <p class="bento-desc">Kelola GMV brand log, audit SKU, report host &amp; handover shift.</p>
+                </div>
+              </div>
+              <div class="wallet-stack-holder" onclick="this.classList.toggle('expanded')">
+                <div class="wallet-header-bar">
+                  <span class="wallet-status-global">Shift Aktif: 3 Modul</span>
+                  <span>[ Klik untuk buka tumpukan ]</span>
+                </div>
+                <div class="wallet-cards-container">
+                  <div class="wallet-card-item wallet-card-1" onclick="event.stopPropagation(); openModModal()">
+                    <div class="wallet-card-content">
+                      <div class="wallet-card-icon">01</div>
+                      <div>
+                        <div class="wallet-card-title">Live Readiness &amp; Studio</div>
+                        <div class="wallet-card-subtitle">Kesiapan studio &amp; perangkat</div>
+                      </div>
+                    </div>
+                    <div class="wallet-card-action-badge">Buka &rarr;</div>
+                  </div>
+                  <div class="wallet-card-item wallet-card-2" onclick="event.stopPropagation(); openModModal()">
+                    <div class="wallet-card-content">
+                      <div class="wallet-card-icon">02</div>
+                      <div>
+                        <div class="wallet-card-title">Isi GMV &amp; Brand Ownership</div>
+                        <div class="wallet-card-subtitle">Brand, platform &amp; rentang sesi</div>
+                      </div>
+                    </div>
+                    <div class="wallet-card-action-badge">Input &rarr;</div>
+                  </div>
+                  <div class="wallet-card-item wallet-card-3" onclick="event.stopPropagation(); openModModal()">
+                    <div class="wallet-card-content">
+                      <div class="wallet-card-icon">03</div>
+                      <div>
+                        <div class="wallet-card-title">Audit SKU &amp; Handover</div>
+                        <div class="wallet-card-subtitle">SKU OOS/Error &amp; handover lintas shift</div>
+                      </div>
+                    </div>
+                    <div class="wallet-card-action-badge">Report &rarr;</div>
+                  </div>
+                </div>
+                <div class="wallet-footer-hint">Klik kartu untuk ekspansi &bull; MOD Report</div>
+              </div>
+              <div class="btn-row" style="margin-top: 14px;">
+                <button class="btn btn-stark-white" onclick="openModModal()">MOD Shift Report</button>
+                <button class="btn btn-wire" onclick="openFacilityModal()">Facility Report</button>
+              </div>
+            </section>
+
+            <section id="cardRoleMonitoring" class="bento-card" style="display: none;">
+              <div class="bento-header">
+                <div>
+                  <div class="bento-tag">1-Tap QC &bull; Host QC &bull; Archive</div>
+                  <h3>Monitoring Live Hub</h3>
+                  <p class="bento-desc">Patroli live, QC host &amp; verifikasi rekaman lokal.</p>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button class="btn btn-vermilion" style="width: 100%;" onclick="openQcPatrolModal()">1-Tap Patroli QC Live</button>
+                <div class="btn-row">
+                  <button class="btn btn-wire" onclick="openHostReportModal()">Host QC Report</button>
+                  <button class="btn btn-stark-white" onclick="openMonitoringModal()">Archive Shift Log</button>
+                </div>
+              </div>
+            </section>
+
+            <section id="sharedScheduleUploadCard" class="bento-card bento-span-2" style="display: none;">
+              <div class="bento-tag">Schedule-Driven Mission Engine</div>
+              <h3 style="font-size: 16px; margin-bottom: 6px;">Upload Jadwal Live (.xlsx / .csv)</h3>
+              <p class="bento-desc" style="margin-bottom: 12px;">Target misi otomatis menyesuaikan kepadatan jadwal yang di-import.</p>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <input type="file" id="picExcelInput" accept=".xlsx,.xls,.csv" style="font-size: 12px; flex: 1; min-width: 180px;">
+                <button id="btnImportJadwal" class="btn btn-vermilion" onclick="handleUploadJadwalExcel()">Import Jadwal</button>
+                <button id="btnClearJadwal" class="btn btn-danger" onclick="handleClearJadwal()">Hapus Jadwal</button>
+              </div>
+              <label style="display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--text-muted);">
+                <input type="checkbox" id="replaceJadwalCheck" style="width: auto;">
+                <span>Timpa otomatis jadwal lama saat upload</span>
+              </label>
+              <div id="importedScheduleSummary" style="margin-top: 10px; font-size: 12px; color: var(--text-secondary);"></div>
+            </section>
+          </div>
+
+          <!-- PIC APPROVAL SECTION -->
+          <div id="picApprovalSection" style="display: none;">
+            <div class="bento-section-label">PIC Control &amp; Audit</div>
+            <div class="bento-grid">
+              <section class="bento-card bento-span-2">
+                <div class="bento-tag">Season Governance</div>
+                <h3 style="font-size: 16px; margin-bottom: 10px;">Reset Poin XP Kru</h3>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                  <select id="picResetNameSelect" style="flex: 1; min-width: 180px;"></select>
+                  <button id="btnPicResetName" class="btn btn-danger" onclick="handleResetRolePoints('name')">Reset Kru</button>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <select id="picResetRoleSelect" style="flex: 1; min-width: 180px;">
+                    <option value="">-- Pilih Target Role --</option>
+                    <option value="ALL">Reset SEMUA KRU</option>
+                    <option value="OPERATOR">Reset Role OPERATOR</option>
+                    <option value="MOD">Reset Role MOD</option>
+                    <option value="MONITORING">Reset Role MONITORING</option>
+                  </select>
+                  <button id="btnPicResetRole" class="btn btn-danger" onclick="handleResetRolePoints('role')">Reset Role</button>
+                </div>
+              </section>
+
+              <section class="bento-card">
+                <div class="bento-tag">Audit Glitch</div>
+                <h3 style="font-size: 16px; margin-bottom: 10px;">Catat Glitch / Komplain</h3>
+                <div class="form-group"><input type="text" id="glitchBrand" placeholder="Nama Brand"></div>
+                <div class="form-group"><input type="text" id="glitchSesi" placeholder="Jam Sesi"></div>
+                <div class="form-group"><select id="glitchOperatorSelect"><option value="">-- Operator Terkait --</option></select></div>
+                <div class="form-group">
+                  <select id="glitchKategori">
+                    <option value="Human Error">Human Error</option>
+                    <option value="Force Majeure">Force Majeure</option>
+                    <option value="Side Host">Side Host</option>
+                  </select>
+                </div>
+                <div class="form-group"><input type="text" id="glitchKeterangan" placeholder="Detail kejadian"></div>
+                <button class="btn btn-danger" style="width: 100%;" onclick="submitGlitchData()">Simpan Audit Glitch</button>
+              </section>
+
+              <section class="bento-card bento-span-2">
+                <div class="logbook-deck-header">
+                  <h3 style="font-size: 16px;">Approval Jam Over (&gt; 8 Jam)</h3>
+                  <button onclick="loadKpiDashboard()" class="btn-export-pill">Muat Ulang</button>
+                </div>
+                <div class="table-viewport-box">
+                  <table>
+                    <thead><tr><th>Nama</th><th>Tanggal</th><th>Durasi Raw</th><th>Aksi</th></tr></thead>
+                    <tbody id="overtimeTableBody"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="bento-card bento-span-full">
+                <div class="logbook-deck-header">
+                  <h3 style="font-size: 16px;">Koreksi Absen</h3>
+                  <button onclick="loadPendingCorrections()" class="btn-export-pill">Muat Ulang</button>
+                </div>
+                <div class="table-viewport-box">
+                  <table>
+                    <thead><tr><th>Nama</th><th>Tanggal</th><th>Jenis</th><th>Jam</th><th>Alasan</th><th>Bukti</th><th>Aksi</th></tr></thead>
+                    <tbody id="approvalTableBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: ANALYTICS (Diagram Progress Bulanan + Leaderboard Crew + MVP) -->
+        <div id="viewAnalyticsPanel" class="is-hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+            <div>
+              <p class="console-greeting-sub">Rekap Penyelesaian Tugas Harian &amp; Peringkat</p>
+              <h2 class="console-greeting-title" style="font-size: 22px;">Analytics &amp; Leaderboard</h2>
+            </div>
+            <button type="button" class="btn btn-wire" onclick="switchConsoleView('home')">Kembali ke Home</button>
+          </div>
+
+          <div class="bento-grid">
+            <section class="bento-card bento-span-full">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+                <div>
+                  <div id="monthlyAvgValue" class="tabular-num" style="font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--accent-primary);">94.2%</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">Rata-rata harian dari akumulasi penyelesaian tugas day-by-day</div>
+                </div>
+                <span id="monthlySelectedBadge" class="tabular-num" style="font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-badge-text); font-weight: 700;">Hari ke-8: 96%</span>
+              </div>
+
+              <svg id="monthlyAreaChart" viewBox="0 0 600 150" style="width: 100%; height: 150px; display: block; overflow: visible;"></svg>
+              <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+                <span>D1</span><span>D5</span><span>D10</span><span>D15</span><span>D20</span><span>D25</span><span>D30</span>
+              </div>
+            </section>
+
+            <section id="monthlyMvpCard" class="bento-card bento-span-full" style="display: none;">
+              <div class="bento-header">
+                <div>
+                  <div class="bento-tag">Hall of Fame</div>
+                  <h3 id="mvpPeriodTitle">MVP Bulan Lalu</h3>
+                </div>
+              </div>
+              <div id="mvpPodiumContainer" class="points-summary-grid"></div>
+            </section>
+
+            <section id="sectionLeaderboard" class="bento-card bento-span-full">
               <div class="logbook-deck-header">
                 <div>
-                  <div class="bento-tag">Equalized 250–300 XP &bull; Auto-Reset Bulanan</div>
+                  <div class="bento-tag">Peringkat Kru</div>
                   <h3 style="font-size: 16px;">Leaderboard Crew</h3>
                 </div>
                 <button onclick="loadKpiDashboard()" class="btn-export-pill">Refresh</button>
@@ -335,268 +565,176 @@
                       <th>Nama Kru</th>
                       <th>Role</th>
                       <th>Aktivitas</th>
-                      <th style="text-align: right;">Total Poin (XP)</th>
+                      <th style="text-align: right;">Total Poin</th>
                     </tr>
                   </thead>
                   <tbody id="leaderboardTableBody"></tbody>
                 </table>
               </div>
             </section>
-
-            <section id="sectionLogbook" class="bento-card">
-              <div class="logbook-deck-header">
-                <div>
-                  <div class="bento-tag">Riwayat &bull; Logbook Operasional</div>
-                  <h3 style="font-size: 16px;">Logbook</h3>
-                </div>
-                <div style="display: flex; gap: 6px;">
-                  <button onclick="downloadLogbook('pdf')" class="btn-export-pill">PDF</button>
-                  <button onclick="downloadLogbook('excel')" class="btn-export-pill">Excel</button>
-                </div>
-              </div>
-              <div class="table-viewport-box">
-                <table>
-                  <thead>
-                    <tr><th>Tanggal</th><th>Tugas / Brand</th><th>Jam</th><th>Durasi</th></tr>
-                  </thead>
-                  <tbody id="logbookTableBody"></tbody>
-                </table>
-              </div>
-            </section>
-
           </div>
-        </main>
+        </div>
 
-        <div id="picApprovalSection" style="display: none; margin-top: 14px;">
-          <div class="bento-section-label">PIC Control &amp; Audit Console</div>
-          <div class="bento-grid">
-
-            <section class="bento-card bento-span-2" style="border-color: rgba(56, 189, 248, 0.45);">
-              <div class="bento-tag">Season &amp; Leaderboard Governance</div>
-              <h3 style="font-size: 16px; margin-bottom: 6px;">Reset Poin XP Kru</h3>
-              <p class="bento-desc" style="margin-bottom: 14px;">Pisah kontrol reset per individu atau massal per role. Semua poin sebelum reset otomatis diarsipkan ke <code>Season_Archive</code>.</p>
-
-              <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div style="padding: 12px; border-radius: var(--radius-md); background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(56, 189, 248, 0.22);">
-                  <label style="display: block; font-size: 11px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-primary); margin-bottom: 8px;">1. Reset By Name (Per Kru)</label>
-                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <select id="picResetNameSelect" style="flex: 1; min-width: 210px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-input); color: #fff; font-size: 13px;">
-                      <option value="">-- Memuat Daftar Kru... --</option>
-                    </select>
-                    <button id="btnPicResetName" class="btn btn-danger" onclick="handleResetRolePoints('name')">Reset Kru ke 0</button>
-                  </div>
-                </div>
-
-                <div style="padding: 12px; border-radius: var(--radius-md); background: rgba(127, 29, 29, 0.16); border: 1px solid rgba(239, 68, 68, 0.32);">
-                  <label style="display: block; font-size: 11px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: #fca5a5; margin-bottom: 8px;">2. Reset By Role (Massal)</label>
-                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <select id="picResetRoleSelect" style="flex: 1; min-width: 210px; padding: 10px 12px; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: var(--radius-sm); background: var(--surface-input); color: #fff; font-size: 13px;">
-                      <option value="">-- Pilih Target Role --</option>
-                      <option value="ALL">⚠️ Reset SEMUA KRU (Semua Role)</option>
-                      <option value="OPERATOR">⚠️ Reset Role OPERATOR</option>
-                      <option value="MOD">⚠️ Reset Role MOD</option>
-                      <option value="MONITORING">⚠️ Reset Role MONITORING</option>
-                    </select>
-                    <button id="btnPicResetRole" class="btn btn-danger" onclick="handleResetRolePoints('role')">Reset Role ke 0</button>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section class="bento-card">
-              <div class="bento-tag">Inspeksi Gedung &amp; Studio</div>
-              <h3 style="font-size: 16px; margin-bottom: 6px;">Facility Inspection Bandung</h3>
-              <p class="bento-desc" style="margin-bottom: 12px;">Laporkan kerusakan studio/WC/ruang host langsung ke sheet Facility Inspection.</p>
-              <button class="btn btn-stark-white" style="width: 100%;" onclick="openFacilityModal()">🏢 Input Facility Inspection / Kerusakan</button>
-            </section>
-
-            <section class="bento-card" style="border-color: rgba(239, 68, 68, 0.4);">
-              <div class="bento-tag">Root Cause Audit</div>
-              <h3 style="font-size: 16px; margin-bottom: 10px;">Catat Audit Glitch / Komplain</h3>
-              <div class="form-group">
-                <input type="text" id="glitchBrand" placeholder="Nama Brand (misal: Astra Otoshop)">
-              </div>
-              <div class="form-group">
-                <input type="text" id="glitchSesi" placeholder="Jam Sesi (misal: 19:00 - 21:00)">
-              </div>
-              <div class="form-group">
-                <select id="glitchOperatorSelect"><option value="">-- Pilih Operator Terkait (Opsional) --</option></select>
-              </div>
-              <div class="form-group">
-                <select id="glitchKategori">
-                  <option value="Human Error">Human Error (Internal - Potong Bonus Clean Broadcast)</option>
-                  <option value="Force Majeure">Force Majeure (Listrik/Internet/Platform Down - Aman)</option>
-                  <option value="Side Host">Side Host (Talent/Host - Aman)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <input type="text" id="glitchKeterangan" placeholder="Detail kejadian...">
-              </div>
-              <button class="btn btn-danger" style="width: 100%;" onclick="submitGlitchData()">Simpan Audit Glitch</button>
-            </section>
-
-            <section class="bento-card bento-span-2" style="border-color: rgba(234, 88, 12, 0.4);">
-              <div class="logbook-deck-header">
-                <h3 style="font-size: 16px;">Approval Jam Over (&gt; 8 Jam)</h3>
-                <button onclick="loadKpiDashboard()" class="btn-export-pill">Muat Ulang</button>
-              </div>
-              <div class="table-viewport-box">
-                <table>
-                  <thead><tr><th>Nama</th><th>Tanggal</th><th>Durasi Raw</th><th>Aksi</th></tr></thead>
-                  <tbody id="overtimeTableBody"></tbody>
-                </table>
-              </div>
-            </section>
-
-            <section class="bento-card bento-span-full" style="border-color: rgba(234, 88, 12, 0.4);">
-              <div class="logbook-deck-header">
-                <h3 style="font-size: 16px;">Koreksi Absen</h3>
-                <button onclick="loadPendingCorrections()" class="btn-export-pill">Muat Ulang</button>
-              </div>
-              <div class="table-viewport-box">
-                <table>
-                  <thead><tr><th>Nama</th><th>Tanggal</th><th>Jenis</th><th>Jam</th><th>Alasan</th><th>Bukti</th><th>Aksi</th></tr></thead>
-                  <tbody id="approvalTableBody"></tbody>
-                </table>
-              </div>
-            </section>
-
+        <!-- VIEW 4: LOGBOOK (Menu Khusus di Taskbar) -->
+        <div id="viewLogbookPanel" class="is-hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+            <div>
+              <p class="console-greeting-sub">Riwayat Aktivitas &amp; Laporan</p>
+              <h2 class="console-greeting-title" style="font-size: 22px;">Logbook</h2>
+            </div>
+            <button type="button" class="btn btn-wire" onclick="switchConsoleView('home')">Kembali ke Home</button>
           </div>
+
+          <section id="sectionLogbook" class="bento-card">
+            <div class="logbook-deck-header">
+              <div>
+                <div class="bento-tag">Riwayat</div>
+                <h3 style="font-size: 16px;">Logbook Kru</h3>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" onclick="downloadLogbook('pdf')" class="btn-export-pill">PDF</button>
+                <button type="button" onclick="downloadLogbook('excel')" class="btn-export-pill">Excel</button>
+              </div>
+            </div>
+            <div class="table-viewport-box">
+              <table>
+                <thead>
+                  <tr><th>Tanggal</th><th>Tugas / Brand</th><th>Jam</th><th>Durasi</th></tr>
+                </thead>
+                <tbody id="logbookTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- VIEW 5: ABSEN / KEHADIRAN FULLSCREEN -->
+        <div id="viewAbsenPanel" class="is-hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+            <button type="button" class="btn btn-wire" onclick="switchConsoleView('home')">&larr; Kembali ke Home</button>
+            <span style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-muted);">KEHADIRAN OPERATOR</span>
+          </div>
+
+          <section class="absen-hero-card">
+            <div style="font-size: 12px; opacity: 0.9;">ORBIZ BANDUNG &bull; <span id="absenDateLabel">Selasa, 08 Desember 2026</span></div>
+            <h2 id="absenOperatorName" style="font-family: var(--font-display); font-size: 20px; font-weight: 800; margin-top: 2px;">OPERATOR</h2>
+
+            <div class="absen-slots-grid">
+              <div class="absen-slot-box">
+                <div style="font-size: 11px; opacity: 0.9;">Check In</div>
+                <div id="absenCheckInTime" class="absen-slot-time">--:--</div>
+                <img id="absenCheckInPhoto" class="absen-photo-thumb" alt="Foto Check In" onclick="if(this.src) openMediaLightbox(this.src, 'Foto Check In')">
+                <span id="absenCheckInPhotoEmpty" class="absen-photo-empty">Belum ada foto</span>
+              </div>
+              <div class="absen-slot-box">
+                <div style="font-size: 11px; opacity: 0.9;">Check Out</div>
+                <div id="absenCheckOutTime" class="absen-slot-time">--:--</div>
+                <img id="absenCheckOutPhoto" class="absen-photo-thumb" alt="Foto Check Out" onclick="if(this.src) openMediaLightbox(this.src, 'Foto Check Out')">
+                <span id="absenCheckOutPhotoEmpty" class="absen-photo-empty">Belum ada foto</span>
+              </div>
+            </div>
+
+            <button type="button" class="absen-record-btn" onclick="openAttendanceModal()">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>REKAM</span>
+            </button>
+          </section>
+
+          <section class="bento-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+              <h3 style="font-size: 16px;">Riwayat Kehadiran</h3>
+              <button type="button" class="btn-export-pill" onclick="openCorrectionModal()">+ Koreksi Absen</button>
+            </div>
+            <p id="absenHistoryHint" style="font-size: 12px; color: var(--text-muted);">Data presensi tersinkronisasi dengan log kehadiran &amp; logbook shift.</p>
+          </section>
         </div>
 
       </div>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION BAR (< 1024px) -->
-    <nav class="app-bottom-nav" aria-label="Navigasi Cepat">
-      <button type="button" class="bottom-nav-item active" data-nav-target="sectionOverview">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    <!-- MOBILE BOTTOM NAVIGATION (Home | Siaran | ABSEN | Analytics | Logbook) -->
+    <nav class="app-bottom-nav" aria-label="Navigasi Utama">
+      <button type="button" class="bottom-nav-item active" data-nav-tab="home" onclick="switchConsoleView('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span class="bottom-nav-label">Home</span>
       </button>
-      <button type="button" class="bottom-nav-item" data-nav-target="sectionOperations">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+
+      <button type="button" class="bottom-nav-item" data-nav-tab="siaran" onclick="switchConsoleView('siaran')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         <span class="bottom-nav-label">Siaran</span>
       </button>
-      <button type="button" class="bottom-nav-item" data-nav-target="sectionLeaderboard">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-        <span class="bottom-nav-label">Rank</span>
+
+      <div class="bottom-nav-absen-wrap">
+        <button type="button" class="btn-nav-absen" onclick="switchConsoleView('absen')" aria-label="Buka Menu Absen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 11c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3Z"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+          <span>ABSEN</span>
+        </button>
+      </div>
+
+      <button type="button" class="bottom-nav-item" data-nav-tab="analytics" onclick="switchConsoleView('analytics')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+        <span class="bottom-nav-label">Analytics</span>
       </button>
-      <button type="button" class="bottom-nav-item" data-nav-target="sectionLogbook">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+
+      <button type="button" class="bottom-nav-item" data-nav-tab="logbook" onclick="switchConsoleView('logbook')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span class="bottom-nav-label">Logbook</span>
-      </button>
-      <button type="button" class="bottom-nav-item" onclick="openProfileModal()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span class="bottom-nav-label">Profil</span>
       </button>
     </nav>
 
   </div>
 
-  <!-- MODAL PROFIL USER & BANNER -->
+  <!-- MODAL PROFIL (Diakses lewat klik foto profil) -->
   <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
-    <div class="modal-box" style="max-width: 450px;">
+    <div class="modal-box">
       <div class="modal-title-bar">
-        <h3>Profil Kru &amp; Personalisasi</h3>
+        <h3>Profil Kru</h3>
         <button type="button" class="btn-close-x" onclick="closeProfileModal()">&times;</button>
       </div>
       <div id="profAlert" class="inline-alert"></div>
-
       <input type="file" id="profAvatarFileInput" accept="image/*" style="display: none;" onchange="onSelectMediaFile(this, 'avatar')">
       <input type="file" id="profBannerFileInput" accept="image/*" style="display: none;" onchange="onSelectMediaFile(this, 'banner')">
-
-      <div class="profile-hero-wrap" onclick="closeAllMediaMenus(event)">
+      <div class="profile-hero-wrap">
         <div class="profile-banner-box" id="profBannerBox">
-          <div class="profile-banner-grid-fx"></div>
           <img id="profBannerImg" src="" alt="Banner Profil" style="display: none;">
-          <button type="button" class="btn-banner-menu" onclick="toggleMediaMenu(event, 'bannerMenuPopover')" title="Opsi Foto Banner">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            Banner
-          </button>
-          <div id="bannerMenuPopover" class="media-action-popover" style="top: 42px; right: 10px;">
-            <button type="button" class="media-action-item" onclick="triggerMediaPicker('banner')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              Ganti Banner
-            </button>
-            <button type="button" id="btnViewBannerItem" class="media-action-item" onclick="openMediaLightbox('banner')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              Lihat Banner
-            </button>
-          </div>
         </div>
-
         <div class="profile-avatar-anchor">
           <div id="profPreviewAvatar"></div>
-          <button type="button" class="btn-avatar-menu" onclick="toggleMediaMenu(event, 'avatarMenuPopover')" title="Opsi Foto Profil">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </button>
-          <div id="avatarMenuPopover" class="media-action-popover" style="top: 88px; left: 50%; transform: translateX(-50%);">
-            <button type="button" class="media-action-item" onclick="triggerMediaPicker('avatar')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              Ganti Foto Profil
-            </button>
-            <button type="button" id="btnViewAvatarItem" class="media-action-item" onclick="openMediaLightbox('avatar')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              Lihat Foto
-            </button>
-          </div>
         </div>
-
-        <div style="text-align: center; padding: 0 14px;">
-          <h4 id="profUserName" style="font-family: var(--font-display); font-size: 18px; font-weight: 600;">Nama Kru</h4>
-          <span id="profUserRole" class="xp-pill" style="margin-top: 4px;">ROLE</span>
-          <p style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">Klik ikon kamera pada banner atau foto profil untuk mengganti &amp; crop posisi foto.</p>
+        <div style="text-align: center; padding: 0 12px;">
+          <h4 id="profUserName" style="font-family: var(--font-display); font-size: 18px; font-weight: 700;">Nama Kru</h4>
+          <span id="profUserRole" style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary);">ROLE</span>
         </div>
       </div>
-
-      <div id="profStatsGrid" class="points-summary-grid" style="margin-bottom: 16px;"></div>
-
-      <div class="modal-submit-row" style="grid-template-columns: 1fr;">
-        <button type="button" class="btn btn-wire" onclick="closeProfileModal()">Tutup Profil</button>
+      <div id="profStatsGrid" class="points-summary-grid" style="margin-bottom: 14px;"></div>
+      <div class="modal-submit-row">
+        <button type="button" class="btn btn-wire" onclick="closeProfileModal()">Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL INTERACTIVE IMAGE CROPPER -->
+  <!-- MODAL CROPPER & LIGHTBOX -->
   <div id="imageCropperModal" class="modal-backdrop" style="z-index: 1200;">
-    <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-box">
       <div class="modal-title-bar">
-        <h3 id="cropperModalTitle">Sesuaikan Posisi &amp; Zoom Foto</h3>
+        <h3 id="cropperModalTitle">Sesuaikan Foto</h3>
         <button type="button" class="btn-close-x" onclick="closeImageCropper()">&times;</button>
       </div>
-      <p style="font-size: 12px; color: var(--text-secondary);">Geser foto untuk mengatur posisi, lalu gunakan slider atau scroll untuk zoom in / zoom out.</p>
-
-      <div class="cropper-stage-wrap" id="cropperStageWrap">
-        <canvas id="cropperCanvas"></canvas>
-      </div>
-
-      <div class="cropper-zoom-bar">
-        <button type="button" class="btn-zoom-step" onclick="nudgeCropZoom(-0.12)" title="Zoom Out">&minus;</button>
-        <input type="range" id="cropZoomSlider" min="1" max="3.5" step="0.01" value="1" oninput="setCropZoom(parseFloat(this.value))">
-        <button type="button" class="btn-zoom-step" onclick="nudgeCropZoom(0.12)" title="Zoom In">+</button>
-        <span id="cropZoomPercent" class="tabular-num" style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-badge-text); min-width: 40px; text-align: right;">100%</span>
-      </div>
-
+      <canvas id="cropperCanvas" style="width: 100%; height: 220px; border-radius: 12px; background: #0f172a; display: block; margin-bottom: 12px;"></canvas>
+      <input type="range" id="cropZoomSlider" min="1" max="3" step="0.01" value="1" oninput="setCropZoom(parseFloat(this.value))" style="width: 100%; margin-bottom: 12px;">
       <div class="modal-submit-row">
         <button type="button" class="btn btn-wire" onclick="closeImageCropper()">Batal</button>
-        <button type="button" id="btnConfirmCropUpload" class="btn btn-vermilion" onclick="confirmAndUploadCroppedMedia()">Terapkan &amp; Simpan</button>
+        <button type="button" id="btnConfirmCropUpload" class="btn btn-vermilion" onclick="confirmAndUploadCroppedMedia()">Simpan</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL LIGHTBOX LIHAT FOTO / BANNER -->
   <div id="mediaLightboxModal" class="modal-backdrop" style="z-index: 1250;" onclick="if(event.target===this) closeMediaLightbox()">
-    <div class="modal-box" style="max-width: 520px; text-align: center;">
+    <div class="modal-box" style="text-align: center;">
       <div class="modal-title-bar">
-        <h3 id="lightboxTitle">Preview Foto</h3>
+        <h3 id="lightboxTitle">Preview</h3>
         <button type="button" class="btn-close-x" onclick="closeMediaLightbox()">&times;</button>
       </div>
-      <div style="background: #05080f; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; min-height: 180px;">
-        <img id="lightboxPreviewImg" src="" alt="Preview" style="max-width: 100%; max-height: 340px; border-radius: 10px; object-fit: contain;">
-      </div>
-      <div class="modal-submit-row" style="grid-template-columns: 1fr;">
-        <button type="button" class="btn btn-wire" onclick="closeMediaLightbox()">Tutup Preview</button>
-      </div>
+      <img id="lightboxPreviewImg" src="" alt="Preview" style="max-width: 100%; max-height: 320px; border-radius: 12px;">
     </div>
   </div>
 
@@ -611,26 +749,26 @@
       <form onsubmit="submitAttendanceData(event)">
         <div class="form-group">
           <label>Status Lokasi</label>
-          <input type="text" id="attLocation" value="Mendeteksi posisi GPS..." readonly style="color: var(--text-muted); font-size: 12px;">
+          <input type="text" id="attLocation" value="Mendeteksi posisi GPS..." readonly>
         </div>
         <div class="form-group">
-          <label>Kamera Bukti Kehadiran</label>
+          <label>Foto Bukti Kehadiran</label>
           <div class="viewfinder-wrap">
             <video id="cameraPreview" autoplay playsinline></video>
-            <canvas id="snapshotCanvas" style="display:none;"></canvas>
-            <img id="capturedImage" alt="Bukti Foto" />
+            <canvas id="snapshotCanvas" style="display: none;"></canvas>
+            <img id="capturedImage" alt="Bukti Foto">
             <div id="camPlaceholder" class="viewfinder-status">Belum ada foto diambil</div>
           </div>
           <div class="camera-buttons-bar">
             <button type="button" class="btn btn-wire" style="flex: 1;" onclick="startCamera()">Buka Kamera</button>
-            <button type="button" id="snapBtn" class="btn btn-vermilion" style="flex: 1; display:none;" onclick="takeSnapshot()">Ambil Foto</button>
+            <button type="button" id="snapBtn" class="btn btn-vermilion" style="flex: 1; display: none;" onclick="takeSnapshot()">Ambil Foto</button>
           </div>
         </div>
         <div class="form-group">
           <label for="attStatus">Status Presensi</label>
           <select id="attStatus" required>
-            <option value="Check In">Check In (Masuk Shift — Auto 5 Zona)</option>
-            <option value="Check Out">Check Out (Pulang Shift — Max 8j Normal)</option>
+            <option value="Check In">Check In (Masuk Shift)</option>
+            <option value="Check Out">Check Out (Pulang Shift)</option>
           </select>
         </div>
         <div class="modal-submit-row">
@@ -651,35 +789,35 @@
       <div id="corrAlert" class="inline-alert"></div>
       <form id="correctionForm" onsubmit="submitCorrectionData(event)">
         <div class="form-group">
-          <label for="corrTanggal">Tanggal yang Dikoreksi</label>
-          <input type="date" id="corrTanggal" required style="color-scheme: dark;">
+          <label for="corrTanggal">Tanggal</label>
+          <input type="date" id="corrTanggal" required>
         </div>
         <div class="form-group">
           <label for="corrJenis">Jenis Koreksi</label>
           <select id="corrJenis" required>
-            <option value="Lupa Check-In">Lupa Check-In (Masuk Shift)</option>
-            <option value="Lupa Check-Out">Lupa Check-Out (Pulang Shift)</option>
+            <option value="Lupa Check-In">Lupa Check-In</option>
+            <option value="Lupa Check-Out">Lupa Check-Out</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="corrJam">Jam Aktual yang Diminta</label>
-          <input type="time" id="corrJam" step="60" required style="color-scheme: dark;">
+          <label for="corrJam">Jam Aktual</label>
+          <input type="time" id="corrJam" step="60" required>
         </div>
         <div class="form-group">
-          <label for="corrAlasan">Alasan / Keterangan</label>
-          <input type="text" id="corrAlasan" placeholder="Contoh: Terkendala sinyal" required>
+          <label for="corrAlasan">Alasan</label>
+          <input type="text" id="corrAlasan" placeholder="Contoh: Kendala jaringan" required>
         </div>
         <div class="form-group">
-          <label>Foto Bukti Kehadiran</label>
+          <label>Foto Bukti</label>
           <div class="viewfinder-wrap">
             <video id="corrCamPreview" autoplay playsinline></video>
-            <canvas id="corrCanvas" style="display:none;"></canvas>
-            <img id="corrCapturedImg" alt="Bukti Koreksi" />
+            <canvas id="corrCanvas" style="display: none;"></canvas>
+            <img id="corrCapturedImg" alt="Bukti Koreksi">
             <div id="corrCamPlaceholder" class="viewfinder-status">Belum ada foto bukti</div>
           </div>
           <div class="camera-buttons-bar">
-            <button type="button" class="btn btn-wire" style="flex: 1;" onclick="startCorrCamera()">Ambil Foto Bukti</button>
-            <button type="button" id="corrSnapBtn" class="btn btn-vermilion" style="flex: 1; display:none;" onclick="takeCorrSnapshot()">Ambil Foto</button>
+            <button type="button" class="btn btn-wire" style="flex: 1;" onclick="startCorrCamera()">Buka Kamera</button>
+            <button type="button" id="corrSnapBtn" class="btn btn-vermilion" style="flex: 1; display: none;" onclick="takeCorrSnapshot()">Ambil Foto</button>
           </div>
         </div>
         <div class="modal-submit-row">
@@ -701,20 +839,17 @@
       <form id="runningForm" onsubmit="submitRunningData(event)">
         <div class="form-group">
           <label>Nama Operator</label>
-          <input type="text" id="runNama" readonly style="color: var(--text-muted);">
+          <input type="text" id="runNama" readonly>
         </div>
-
         <div class="form-group" id="scheduledSelectWrap" style="display: none;">
-          <label for="runScheduledSelect">Pilih Jadwal Sedang LIVE (Terkunci Jika Sudah Diambil)</label>
+          <label for="runScheduledSelect">Jadwal Aktif</label>
           <select id="runScheduledSelect" onchange="autoFillFromSchedule(this)"></select>
         </div>
-
         <div class="form-group">
           <label for="runBrandSelect">Brand</label>
           <select id="runBrandSelect" required onchange="onRunBrandChange(this)"></select>
-          <input type="text" id="runBrandCustom" placeholder="Ketik nama brand..." style="display: none; margin-top: 8px;">
+          <input type="text" id="runBrandCustom" placeholder="Nama brand..." style="display: none; margin-top: 8px;">
         </div>
-
         <div class="form-group">
           <label for="runPlatform">Platform</label>
           <select id="runPlatform" required>
@@ -724,24 +859,20 @@
             <option value="Shopee, Tiktok">Shopee, Tiktok</option>
           </select>
         </div>
-
         <div class="form-group">
-          <label for="runSesiSelect">Sesi (Terkunci Jika Sudah Berakhir)</label>
+          <label for="runSesiSelect">Sesi</label>
           <select id="runSesiSelect" required onchange="checkSesiCustom(this)"></select>
-          <input type="text" id="runSesiCustom" placeholder="Ketik rentang sesi..." style="display: none; margin-top: 8px;">
+          <input type="text" id="runSesiCustom" placeholder="Rentang sesi..." style="display: none; margin-top: 8px;">
         </div>
-
         <div class="form-group">
           <label for="runHostSelect">Host</label>
           <select id="runHostSelect" required onchange="checkHostCustom(this)"></select>
-          <input type="text" id="runHostCustom" placeholder="Ketik nama host baru..." style="display: none; margin-top: 8px;">
+          <input type="text" id="runHostCustom" placeholder="Nama host..." style="display: none; margin-top: 8px;">
         </div>
-
         <div class="form-group" id="switchHostGroup" style="display: none;">
-          <label style="color: #fbbf24;">⚠️ Terdeteksi Switch Host (Berbeda dari Jadwal)</label>
-          <input type="text" id="runSwitchHost" readonly style="border-color: #fbbf24; color: #fde047; font-size: 12px;">
+          <label>Switch Host</label>
+          <input type="text" id="runSwitchHost" readonly>
         </div>
-
         <div class="form-group">
           <label>Audio Output</label>
           <div class="radio-agency-selector">
@@ -749,7 +880,6 @@
             <label class="radio-label-tile"><input type="radio" name="runAudio" value="Kendala Audio"> Kendala Audio</label>
           </div>
         </div>
-
         <div class="form-group">
           <label>Visual Output</label>
           <div class="radio-agency-selector">
@@ -757,15 +887,13 @@
             <label class="radio-label-tile"><input type="radio" name="runVisual" value="Kendala Visual"> Kendala Visual</label>
           </div>
         </div>
-
         <div class="form-group">
-          <label for="runIssue">Keterangan Kendala / Issue</label>
-          <input type="text" id="runIssue" placeholder="Tuliskan kendala jika ada, atau 'Tidak ada'">
+          <label for="runIssue">Keterangan Kendala</label>
+          <input type="text" id="runIssue" placeholder="Tidak ada / detail kendala">
         </div>
-
         <div class="modal-submit-row">
           <button type="button" class="btn btn-wire" onclick="closeRunningModal()">Batal</button>
-          <button type="submit" id="btnSubmitRun" class="btn btn-vermilion">Check-In Sesi Live</button>
+          <button type="submit" id="btnSubmitRun" class="btn btn-vermilion">Simpan Sesi</button>
         </div>
       </form>
     </div>
@@ -775,20 +903,20 @@
   <div id="backupHostModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
-        <h3>Log Backup Host (Sesi Berjalan)</h3>
+        <h3>Log Backup Host</h3>
         <button type="button" class="btn-close-x" onclick="document.getElementById('backupHostModal').style.display='none'">&times;</button>
       </div>
       <div id="bkAlert" class="inline-alert"></div>
       <form onsubmit="submitBackupHostData(event)">
         <div class="form-group">
-          <label>Pilih Sesi yang Sedang Kamu Kawal Hari Ini</label>
+          <label>Sesi Aktif</label>
           <select id="bkSessionSelect" required></select>
         </div>
         <div class="form-group">
-          <label>Jenis Backup Host</label>
+          <label>Jenis Backup</label>
           <select id="bkJenis" required>
-            <option value="BREAK">Break Singkat (WC / Sholat &bull; 5–15 Menit — Catatan Audit)</option>
-            <option value="FULL">Full Sesi / Darurat (Host Sakit / Izin — +35 XP Bonus)</option>
+            <option value="BREAK">Break Singkat (WC / Sholat)</option>
+            <option value="FULL">Full Sesi / Darurat</option>
           </select>
         </div>
         <div class="form-group">
@@ -797,14 +925,13 @@
             <option value="Host ke WC / Toilet">Host ke WC / Toilet</option>
             <option value="Host Sholat">Host Sholat</option>
             <option value="Host Sakit / Izin Mendadak">Host Sakit / Izin Mendadak</option>
-            <option value="Host Terlambat Masuk Sesi">Host Terlambat Masuk Sesi</option>
-            <option value="__custom__">Lainnya (Ketik Manual)...</option>
+            <option value="__custom__">Lainnya...</option>
           </select>
           <input type="text" id="bkAlasan" value="Host ke WC / Toilet" required style="margin-top: 8px;">
         </div>
         <div class="modal-submit-row">
           <button type="button" class="btn btn-wire" onclick="document.getElementById('backupHostModal').style.display='none'">Batal</button>
-          <button type="submit" id="btnSubBk" class="btn btn-vermilion">Simpan Log Backup</button>
+          <button type="submit" id="btnSubBk" class="btn btn-vermilion">Simpan Backup</button>
         </div>
       </form>
     </div>
@@ -829,161 +956,139 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Brand GMV Ownership Log (Backfill Tanggal H / H-1 / H-2 Shopee)</label>
-          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+          <label>Brand Log (H / H-1 / H-2 Shopee)</label>
+          <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-bottom: 8px;">
             <input type="text" id="modGmvBrand" placeholder="Nama Brand">
             <select id="modGmvPlatform"><option value="TikTok">TikTok</option><option value="Shopee">Shopee</option></select>
-            <input type="date" id="modGmvTanggal" style="color-scheme:dark;">
+            <input type="date" id="modGmvTanggal">
           </div>
-          <button type="button" class="btn btn-wire" style="width:100%; font-size:12px;" onclick="addModBrandGmvRow()">+ Tambah Claim Brand &amp; Sesi</button>
-          <div id="modGmvContainer" style="margin-top:8px; font-size:12px; color:var(--text-secondary);"></div>
+          <button type="button" class="btn btn-wire" style="width: 100%;" onclick="addModBrandGmvRow()">+ Tambah Claim Brand</button>
+          <div id="modGmvContainer" style="margin-top: 8px; font-size: 12px;"></div>
         </div>
         <div class="form-group">
-          <label>Total Sesi Live Shift Ini</label>
-          <input type="number" id="modTotalSesi" required placeholder="Contoh: 25">
+          <label>Total Sesi Live</label>
+          <input type="number" id="modTotalSesi" required placeholder="Contoh: 24">
         </div>
         <div class="form-group">
-          <label>Status Input Data Performance Live (+75 XP)</label>
+          <label>Status Input Data Performance</label>
           <select id="modStatusPerf">
-            <option value="Lengkap 100%">Lengkap 100% (Semua Brand &amp; Sesi Ter-input)</option>
-            <option value="Parsial">Parsial / Menunggu Data Seller</option>
+            <option value="Lengkap 100%">Lengkap 100%</option>
+            <option value="Parsial">Parsial</option>
           </select>
         </div>
         <div class="form-group">
-          <label>Audit SKU OOS &amp; SKU Error (+25 XP Bonus)</label>
+          <label>Audit SKU OOS &amp; Error</label>
           <select id="modKondisiSku">
             <option value="Aman (Zero SKU OOS & Error)">Aman (Zero SKU OOS &amp; Error)</option>
-            <option value="Ada Temuan SKU OOS / Error">Ada Temuan SKU OOS / Error (+25 XP Bonus Mitigasi)</option>
+            <option value="Ada Temuan SKU OOS / Error">Ada Temuan SKU OOS / Error</option>
           </select>
         </div>
         <div class="form-group">
-          <label>Detail SKU Bermasalah (Jika ada)</label>
-          <input type="text" id="modDetailSku" placeholder="Contoh: Brand X - Serum 30ml - OOS">
+          <label>Detail SKU</label>
+          <input type="text" id="modDetailSku" placeholder="Detail jika ada temuan">
         </div>
         <div class="form-group">
-          <label>Report Host (+25 XP Bonus)</label>
+          <label>Report Host</label>
           <select id="modStatusHost">
             <option value="Aman - Seluruh Host Lancar">Aman - Seluruh Host Lancar</option>
-            <option value="Ada Kendala Host">Ada Kendala Host (+25 XP Bonus Mitigasi)</option>
+            <option value="Ada Kendala Host">Ada Kendala Host</option>
           </select>
         </div>
         <div class="form-group">
-          <label>Detail Report Host (Jika ada kendala)</label>
-          <input type="text" id="modDetailHost" placeholder="Contoh: Host A telat 10 menit sesi 19.00">
+          <label>Detail Report Host</label>
+          <input type="text" id="modDetailHost" placeholder="Detail jika ada kendala">
         </div>
-
-        <div style="background: rgba(56, 189, 248, 0.05); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px;">
-          <label style="color: var(--accent-primary); font-weight: 600; margin-bottom: 8px; display: block;">📝 End-Shift Handover Log (Transparan &amp; Bertarget)</label>
-          <div class="form-group" style="margin-bottom: 8px;">
-            <label>Ditujukan Kepada (Shift Berikutnya / MOD / PIC)</label>
-            <input type="text" id="handoverTarget" placeholder="Contoh: Shift Sore / MOD Banyu / PIC Operational">
-          </div>
-          <div class="form-group" style="margin-bottom: 8px;">
-            <label>Catatan &amp; Pending Task Lintas Shift</label>
-            <textarea id="handoverNote" rows="2" placeholder="Tuliskan kendala, error belum tuntas, atau pending task untuk dikawal shift berikutnya..." style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-input); color:#fff; font-family:var(--font-body); font-size:13px;"></textarea>
-          </div>
-        </div>
-
         <div class="form-group">
-          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+          <label>Handover Kepada</label>
+          <input type="text" id="handoverTarget" placeholder="Contoh: Shift Sore / MOD Banyu">
+        </div>
+        <div class="form-group">
+          <label>Catatan Handover</label>
+          <textarea id="handoverNote" rows="2" placeholder="Pending task atau catatan lintas shift"></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px;">
             <input type="checkbox" id="modSmoothNightCheck" style="width: auto;">
-            <span>Shift Kalong / Sepi ditutup 100% aman nihil kendala SKU &amp; Host (+25 XP Smooth Night Ops)</span>
+            <span>Shift ditutup aman tanpa kendala SKU &amp; Host</span>
           </label>
         </div>
         <div class="modal-submit-row">
           <button type="button" class="btn btn-wire" onclick="document.getElementById('modModal').style.display='none'">Batal</button>
-          <button type="submit" id="btnSubMod" class="btn btn-vermilion">Submit MOD &amp; Handover Report</button>
+          <button type="submit" id="btnSubMod" class="btn btn-vermilion">Simpan MOD Report</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 1-TAP QC PATROL (MONITORING) -->
+  <!-- MODAL QC PATROL, HOST QC, ARCHIVE & FACILITY -->
   <div id="qcPatrolModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
-        <h3>⚡ 1-Tap Live Stream QC Patrol</h3>
+        <h3>1-Tap Live Stream QC Patrol</h3>
         <button type="button" class="btn-close-x" onclick="document.getElementById('qcPatrolModal').style.display='none'">&times;</button>
       </div>
       <div id="patrolAlert" class="inline-alert"></div>
-      <p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px;">
-        Tap <strong>🟢 Aman</strong> untuk sesi yang mulus, atau <strong>🔴 Kendala</strong> untuk langsung mengirim alert real-time ke dashboard Operator &amp; MOD.
-      </p>
       <div id="patrolListContainer"></div>
       <div class="modal-submit-row">
         <button type="button" class="btn btn-wire" onclick="document.getElementById('qcPatrolModal').style.display='none'">Batal</button>
-        <button type="button" id="btnSubPatrol" class="btn btn-vermilion" onclick="submitQcPatrolData()">Selesaikan Putaran Patroli</button>
+        <button type="button" id="btnSubPatrol" class="btn btn-vermilion" onclick="submitQcPatrolData()">Selesaikan Patroli</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL HOST QC REPORT (MONITORING) -->
   <div id="hostReportModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
-        <h3>Hawk Eye: Host QC Report</h3>
+        <h3>Host QC Report</h3>
         <button type="button" class="btn-close-x" onclick="closeHostReportModal()">&times;</button>
       </div>
       <div id="hrAlert" class="inline-alert"></div>
       <form id="hostReportForm" onsubmit="submitHostReportData(event)">
         <div class="form-group">
-          <label>Jenis Laporan QC Host</label>
+          <label>Jenis Laporan</label>
           <select id="hrModeSelect" onchange="toggleHrMode(this.value)">
-            <option value="ISSUE">Temuan Pelanggaran / Performa Host (+Bonus XP)</option>
-            <option value="PRIMA">Zero Violation — Seluruh Host Tampil Prima (+Bonus XP)</option>
+            <option value="ISSUE">Temuan Host</option>
+            <option value="PRIMA">Zero Violation</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Tanggal</label>
-          <input type="date" id="hrTanggal" required style="color-scheme: dark;">
-        </div>
+        <div class="form-group"><label>Tanggal</label><input type="date" id="hrTanggal" required></div>
         <div class="form-group">
           <label>Nama Host</label>
-          <select id="hrHostSelect" required onchange="if(this.value === '__custom__'){ document.getElementById('hrHostCustom').style.display='block'; document.getElementById('hrHostCustom').required=true; } else { document.getElementById('hrHostCustom').style.display='none'; document.getElementById('hrHostCustom').required=false; }"></select>
-          <input type="text" id="hrHostCustom" placeholder="Ketik nama host baru..." style="display: none; margin-top: 8px;">
+          <select id="hrHostSelect" required onchange="if(this.value === '__custom__'){ document.getElementById('hrHostCustom').style.display='block'; } else { document.getElementById('hrHostCustom').style.display='none'; }"></select>
+          <input type="text" id="hrHostCustom" placeholder="Nama host baru..." style="display: none; margin-top: 8px;">
         </div>
+        <div class="form-group"><label>Brand</label><input type="text" id="hrBrand" required></div>
+        <div class="form-group"><label>Live Session</label><input type="text" id="hrSession" required></div>
         <div class="form-group">
-          <label>Brand</label>
-          <input type="text" id="hrBrand" placeholder="Contoh: Kispray, Dahua, atau ALL BRANDS" required>
-        </div>
-        <div class="form-group">
-          <label>Live Session</label>
-          <input type="text" id="hrSession" placeholder="Contoh: 11:00 - 13:00 atau 17:00 - 19:00" required>
-        </div>
-        <div class="form-group">
-          <label>Issue / Catatan QC Host</label>
+          <label>Catatan QC Host</label>
           <select id="hrIssuePreset" onchange="if(this.value !== '__custom__') document.getElementById('hrIssue').value = this.value;">
-            <option value="__custom__">-- Pilih Template Issue atau Ketik Manual --</option>
+            <option value="__custom__">Pilih template atau ketik manual</option>
             <option value="CTA Kosong">CTA Kosong</option>
             <option value="Banyak jeda diam">Banyak jeda diam</option>
-            <option value="Microsleep / mengantuk saat live">Microsleep / mengantuk saat live</option>
-            <option value="Balesin chat terus / kurang interaksi">Balesin chat terus / kurang interaksi</option>
-            <option value="Membuka aplikasi lain saat live">Membuka aplikasi lain saat live</option>
-            <option value="Zero Violation - Semua Host Aktif, Enerjik & Sesuai SOP">Zero Violation - Semua Host Aktif &amp; Sesuai SOP</option>
+            <option value="Zero Violation">Zero Violation</option>
           </select>
-          <input type="text" id="hrIssue" placeholder="Detail issue atau catatan QC host..." required style="margin-top: 8px;">
+          <input type="text" id="hrIssue" required style="margin-top: 8px;">
         </div>
         <div class="form-group">
-          <label>Evidence (Screenshot Layar / Multi-View — Pilih File atau Ctrl+V)</label>
-          <input type="file" id="hrFileInput" accept="image/*" onchange="previewHrFile(this)" style="margin-bottom: 8px;">
-          <div id="hrPasteZone" tabindex="0" style="border: 1px dashed var(--border-strong); border-radius: 8px; padding: 14px; text-align: center; background: var(--surface-input); cursor: pointer;">
-            <span id="hrPasteHint" style="font-size: 12px; color: var(--text-muted);">Klik kotak ini lalu tekan <strong>Ctrl+V</strong> untuk tempel screenshot langsung</span>
-            <img id="hrPreviewImg" style="max-height: 160px; margin: 8px auto 0; display: none; border-radius: 6px;">
+          <label>Evidence</label>
+          <input type="file" id="hrFileInput" accept="image/*" onchange="previewHrFile(this)">
+          <div id="hrPasteZone" tabindex="0" style="border: 1px dashed var(--border-strong); border-radius: 8px; padding: 10px; margin-top: 8px; text-align: center;">
+            <span id="hrPasteHint" style="font-size: 12px; color: var(--text-muted);">Klik lalu Ctrl+V untuk tempel screenshot</span>
+            <img id="hrPreviewImg" style="max-height: 150px; display: none; margin: 8px auto 0;">
           </div>
         </div>
         <div class="modal-submit-row">
           <button type="button" class="btn btn-wire" onclick="closeHostReportModal()">Batal</button>
-          <button type="submit" id="btnSubHr" class="btn btn-vermilion">Kirim Host QC Report</button>
+          <button type="submit" id="btnSubHr" class="btn btn-vermilion">Kirim Report</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL ARCHIVE SHIFT LOG (MONITORING) -->
   <div id="monitoringModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
-        <h3>Archive Shift Log (Storage Lokal PC)</h3>
+        <h3>Archive Shift Log</h3>
         <button type="button" class="btn-close-x" onclick="document.getElementById('monitoringModal').style.display='none'">&times;</button>
       </div>
       <form onsubmit="submitMonitoringData(event)">
@@ -997,14 +1102,8 @@
             <option value="Shift Late (18.00-02.00)">Shift Late Night (18.00 - 02.00)</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Total Sesi Berjalan di Shift Ini</label>
-          <input type="number" id="monSesiJalan" required placeholder="Contoh: 25">
-        </div>
-        <div class="form-group">
-          <label>Total File Screen Record Utuh (+75 XP)</label>
-          <input type="number" id="monSesiRekam" required placeholder="Contoh: 25">
-        </div>
+        <div class="form-group"><label>Total Sesi Berjalan</label><input type="number" id="monSesiJalan" required></div>
+        <div class="form-group"><label>Total Screen Record Utuh</label><input type="number" id="monSesiRekam" required></div>
         <div class="form-group">
           <label>Status Kualitas Rekaman</label>
           <select id="monStatusRecord">
@@ -1012,102 +1111,364 @@
             <option value="Ada File Terpotong">Ada File Terpotong</option>
           </select>
         </div>
+        <div class="form-group"><label>Nomor PC &amp; Folder Lokal</label><input type="text" id="monLocalPath" required></div>
+        <div class="form-group"><label>Catatan Handover</label><input type="text" id="monHandover"></div>
         <div class="form-group">
-          <label>Nomor PC &amp; Path Folder Arsip Lokal (Tanpa Upload Drive)</label>
-          <input type="text" id="monLocalPath" required placeholder="Contoh: PC-MON-01 / D:\RECORD_2026\11_NOV\15_NOV">
-        </div>
-        <div class="form-group">
-          <label>Catatan Handover Sesi Lintas Shift (Jika ada sesi masih merekam)</label>
-          <input type="text" id="monHandover" placeholder="Contoh: Sesi Kispray 15:00-17:00 lanjut diamankan Shift Sore">
-        </div>
-        <div class="form-group">
-          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+          <label style="display: flex; align-items: center; gap: 8px;">
             <input type="checkbox" id="monArsipCheck" style="width: auto;">
-            <span>Seluruh file SR sudah di-rename sesuai format &amp; tersimpan rapi di Folder Lokal Bulan &rarr; Brand (+65 XP)</span>
+            <span>File SR sudah tersimpan rapi di folder lokal</span>
           </label>
         </div>
-        <div class="form-group">
-          <label>Catatan Tambahan</label>
-          <input type="text" id="monDetail" placeholder="Opsional">
-        </div>
+        <div class="form-group"><label>Catatan Tambahan</label><input type="text" id="monDetail"></div>
         <div class="modal-submit-row">
           <button type="button" class="btn btn-wire" onclick="document.getElementById('monitoringModal').style.display='none'">Batal</button>
-          <button type="submit" id="btnSubMon" class="btn btn-vermilion">Submit Archive Log</button>
+          <button type="submit" id="btnSubMon" class="btn btn-vermilion">Submit Archive</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL FACILITY REPORT -->
   <div id="facilityModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
-        <h3>Facility Inspection &amp; Report Bandung</h3>
+        <h3>Facility Inspection</h3>
         <button type="button" class="btn-close-x" onclick="document.getElementById('facilityModal').style.display='none'">&times;</button>
       </div>
       <form onsubmit="submitFacilityData(event)">
         <div class="form-group">
-          <label>Lokasi Lantai (Tab Sheet)</label>
+          <label>Lantai</label>
           <select id="facLantai" required>
             <option value="WEEKLY LANTAI 1">WEEKLY LANTAI 1</option>
             <option value="WEEKLY LANTAI 2">WEEKLY LANTAI 2</option>
             <option value="WEEKLY LANTAI 3" selected>WEEKLY LANTAI 3</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Area (Contoh: Studio 29, Studio 30, Ruang Host, WC Kiri)</label>
-          <input type="text" id="facArea" placeholder="Ketik nama Studio / Area..." required>
-        </div>
+        <div class="form-group"><label>Area / Studio</label><input type="text" id="facArea" required></div>
         <div class="form-group">
           <label>Poin Pengecekan</label>
           <select id="facPoin" required>
-            <option value="Perangkat live">Perangkat live (Kamera, PC, mic, lampu, kabel)</option>
+            <option value="Perangkat live">Perangkat live</option>
             <option value="AC, listrik dan stopkontak">AC, listrik dan stopkontak</option>
             <option value="Karpet/lantai">Karpet / lantai</option>
             <option value="Dinding, plafon, backdrop">Dinding, plafon, backdrop</option>
             <option value="Meja, kursi, properti">Meja, kursi, properti</option>
-            <option value="Sampah/makanan/minuman">Sampah / makanan / minuman</option>
-            <option value="Tata tertib">Tata tertib</option>
-            <option value="Closing & akses">Closing &amp; akses</option>
-            <option value="jet shower,flush">WC — Jet shower / flush</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Temuan / Kerusakan (Kosongkan jika kondisi aman)</label>
-          <input type="text" id="facTemuan" placeholder="Contoh: SUSAH UNTUK DI SIRAM / AC netes air">
-        </div>
-        <div class="form-group">
-          <label>PIC Perbaikan (Opsional)</label>
-          <input type="text" id="facPic" placeholder="Contoh: OB / Teknisi / GA">
-        </div>
-        <div class="form-group">
-          <label>Target Selesai (Opsional)</label>
-          <input type="date" id="facTarget" style="color-scheme: dark;">
-        </div>
+        <div class="form-group"><label>Temuan / Kerusakan</label><input type="text" id="facTemuan"></div>
+        <div class="form-group"><label>PIC Perbaikan</label><input type="text" id="facPic"></div>
+        <div class="form-group"><label>Target Selesai</label><input type="date" id="facTarget"></div>
         <div class="modal-submit-row">
           <button type="button" class="btn btn-wire" onclick="document.getElementById('facilityModal').style.display='none'">Batal</button>
-          <button type="submit" id="btnSubFac" class="btn btn-vermilion">Kirim Facility Report</button>
+          <button type="submit" id="btnSubFac" class="btn btn-vermilion">Kirim Report</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI DARK GLASS -->
   <div id="confirmModal" class="modal-backdrop" style="z-index: 2500;">
-    <div class="modal-box" style="max-width: 410px;">
+    <div class="modal-box" style="max-width: 400px;">
       <div class="modal-title-bar">
-        <h3 id="confirmModalTitle" style="font-size: 16px;">Konfirmasi Tindakan</h3>
+        <h3 id="confirmModalTitle">Konfirmasi</h3>
         <button type="button" id="confirmModalClose" class="btn-close-x">&times;</button>
       </div>
-      <p id="confirmModalMessage" style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;"></p>
+      <p id="confirmModalMessage" style="font-size: 13.5px; color: var(--text-secondary);"></p>
       <div class="modal-submit-row">
         <button type="button" id="confirmModalCancel" class="btn btn-wire">Batal</button>
-        <button type="button" id="confirmModalOk" class="btn btn-danger">Ya, Lanjutkan</button>
+        <button type="button" id="confirmModalOk" class="btn btn-danger">Lanjutkan</button>
       </div>
     </div>
   </div>
 
   <div id="toastContainer"></div>
+
+  <script>
+    const consoleMissions = [
+      { id: 'absen', title: 'Presensi Tepat Waktu', sub: 'Check-in masuk shift', current: 1, target: 1, unit: 'Hadir', isAttendance: true },
+      { id: 'live', title: 'Running Live Stream', sub: 'TikTok Shop & Shopee Live', current: 2, target: 4, unit: 'Sesi' },
+      { id: 'audit', title: 'Audit SKU & Handover', sub: 'Cek stok & catatan shift', current: 2, target: 3, unit: 'Brand' },
+      { id: 'data', title: 'Input Data & Monitoring', sub: 'Logbook harian studio', current: 1, target: 2, unit: 'Laporan' }
+    ];
+
+    const monthlyDailySeries = [88, 90, 91, 89, 93, 95, 92, 96, 94, 95, 93, 97, 96, 94, 95, 92, 96, 97, 95, 94, 96, 95, 94, 96, 95, 94, 96, 95, 96, 97];
+
+    function parseBadgeFraction(badgeText, fallbackCurrent = 0, fallbackTarget = 1) {
+      const match = String(badgeText || '').match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (match) {
+        return { current: Number(match[1]), target: Math.max(1, Number(match[2])) };
+      }
+      const upper = String(badgeText || '').trim().toUpperCase();
+      if (upper === 'ON TIME' || upper === 'DONE' || upper === 'HADIR') {
+        return { current: 1, target: 1 };
+      }
+      return { current: fallbackCurrent, target: Math.max(1, fallbackTarget) };
+    }
+
+    function renderConsoleMissions() {
+      const box = document.getElementById('dailyQuestContainer');
+      if (!box) return;
+      let totalDoneUnits = 0;
+      let totalTargetUnits = 0;
+
+      box.innerHTML = consoleMissions.map((item, idx) => {
+        totalDoneUnits += item.current;
+        totalTargetUnits += item.target;
+        const pct = Math.min(100, Math.round((item.current / Math.max(1, item.target)) * 100));
+        const done = item.current >= item.target;
+        return `
+          <div class="mission-row-card">
+            <div class="mission-left-group">
+              <div class="circular-progress-ring ${done ? 'is-complete' : ''}" style="--progress: ${pct};">
+                <span class="circular-progress-label">${done ? '✓' : pct + '%'}</span>
+              </div>
+              <div class="mission-meta">
+                <div class="mission-title">${item.title}</div>
+                <div class="mission-sub">${item.sub}</div>
+              </div>
+            </div>
+            <div class="mission-right-group">
+              <div class="mission-single-counter">
+                <span class="mission-counter-num tabular-num">${item.current}</span>
+                <span class="mission-counter-unit">${item.unit}</span>
+              </div>
+              ${!item.isAttendance ? `<button type="button" class="btn-mission-step" onclick="incrementConsoleMission(${idx})" aria-label="Tambah ${item.title}">+</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const goalPct = Math.min(100, Math.round((totalDoneUnits / Math.max(1, totalTargetUnits)) * 100));
+      const fillEl = document.getElementById('todayGoalFill');
+      const pctEl = document.getElementById('todayGoalPercent');
+      const kpiDoneEl = document.getElementById('kpiTasksDoneVal');
+      if (fillEl) fillEl.style.width = goalPct + '%';
+      if (pctEl) pctEl.textContent = goalPct + '%';
+      if (kpiDoneEl) kpiDoneEl.textContent = String(totalDoneUnits);
+      monthlyDailySeries[7] = Math.max(70, Math.min(100, goalPct + 15));
+      renderMonthlyAreaChart(7);
+    }
+
+    function incrementConsoleMission(index) {
+      const m = consoleMissions[index];
+      if (!m) return;
+      m.current = m.current >= m.target ? 0 : m.current + 1;
+      renderConsoleMissions();
+    }
+
+    function renderMonthlyAreaChart(activeIdx = 7) {
+      const svg = document.getElementById('monthlyAreaChart');
+      if (!svg) return;
+      const w = 600;
+      const h = 135;
+      const pts = monthlyDailySeries.map((val, i) => {
+        const x = (i / (monthlyDailySeries.length - 1)) * w;
+        const y = h - ((val - 70) / 30) * (h - 20) - 10;
+        return [x, y, val];
+      });
+      const linePath = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${w} ${h} L 0 ${h} Z`;
+      const [ax, ay, aval] = pts[activeIdx] || pts[0];
+
+      const avg = (monthlyDailySeries.reduce((a, b) => a + b, 0) / monthlyDailySeries.length).toFixed(1);
+      const avgEl = document.getElementById('monthlyAvgValue');
+      const badgeEl = document.getElementById('monthlySelectedBadge');
+      if (avgEl) avgEl.textContent = `${avg}%`;
+      if (badgeEl) badgeEl.textContent = `Hari ke-${activeIdx + 1}: ${aval}%`;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaPath}" fill="url(#areaGrad)"></path>
+        <path d="${linePath}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"></path>
+        <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"></circle>
+      `;
+    }
+
+    function switchConsoleView(tabName, scrollTargetId) {
+      const shell = document.getElementById('dashboardSection');
+      const homePanel = document.getElementById('viewHomePanel');
+      const siaranPanel = document.getElementById('viewSiaranPanel');
+      const analyticsPanel = document.getElementById('viewAnalyticsPanel');
+      const logbookPanel = document.getElementById('viewLogbookPanel');
+      const absenPanel = document.getElementById('viewAbsenPanel');
+
+      document.querySelectorAll('.app-bottom-nav .bottom-nav-item[data-nav-tab], .app-sidebar .sidebar-nav-item[data-nav-tab]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.navTab === tabName);
+      });
+
+      if (tabName === 'absen') {
+        const nameEl = document.getElementById('absenOperatorName');
+        if (nameEl && window.currentUser && window.currentUser.name) {
+          nameEl.textContent = String(window.currentUser.name).toUpperCase();
+        }
+        shell?.classList.add('hide-bottom-nav');
+        homePanel?.classList.add('is-hidden');
+        siaranPanel?.classList.add('is-hidden');
+        analyticsPanel?.classList.add('is-hidden');
+        logbookPanel?.classList.add('is-hidden');
+        absenPanel?.classList.remove('is-hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      shell?.classList.remove('hide-bottom-nav');
+      absenPanel?.classList.add('is-hidden');
+
+      if (tabName === 'siaran') {
+        homePanel?.classList.add('is-hidden');
+        analyticsPanel?.classList.add('is-hidden');
+        logbookPanel?.classList.add('is-hidden');
+        siaranPanel?.classList.remove('is-hidden');
+        if (scrollTargetId) {
+          document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      if (tabName === 'analytics') {
+        homePanel?.classList.add('is-hidden');
+        siaranPanel?.classList.add('is-hidden');
+        logbookPanel?.classList.add('is-hidden');
+        analyticsPanel?.classList.remove('is-hidden');
+        renderMonthlyAreaChart(7);
+        if (scrollTargetId) {
+          document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      if (tabName === 'logbook') {
+        homePanel?.classList.add('is-hidden');
+        siaranPanel?.classList.add('is-hidden');
+        analyticsPanel?.classList.add('is-hidden');
+        logbookPanel?.classList.remove('is-hidden');
+        if (window.currentUser && window.currentUser.name && typeof window.loadOperatorLogbookData === 'function') {
+          window.loadOperatorLogbookData(window.currentUser.name);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      siaranPanel?.classList.add('is-hidden');
+      analyticsPanel?.classList.add('is-hidden');
+      logbookPanel?.classList.add('is-hidden');
+      homePanel?.classList.remove('is-hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncAbsenCardForUser(json) {
+      const nameEl = document.getElementById('absenOperatorName');
+      const activeName = (window.currentUser && window.currentUser.name) || (json && json.userName) || 'OPERATOR';
+      if (nameEl) {
+        nameEl.textContent = String(activeName).toUpperCase();
+      }
+
+      const inEl = document.getElementById('absenCheckInTime');
+      const outEl = document.getElementById('absenCheckOutTime');
+      const inPhotoEl = document.getElementById('absenCheckInPhoto');
+      const inEmptyEl = document.getElementById('absenCheckInPhotoEmpty');
+      const outPhotoEl = document.getElementById('absenCheckOutPhoto');
+      const outEmptyEl = document.getElementById('absenCheckOutPhotoEmpty');
+      const kpiFocusEl = document.getElementById('kpiFocusTimeVal');
+      const kpiAbsenEl = document.getElementById('kpiAttendanceVal');
+
+      if (json && json.todayAbsen) {
+        if (kpiFocusEl && json.todayAbsen.durasiValid) {
+          kpiFocusEl.textContent = `${json.todayAbsen.durasiValid}h`;
+        }
+        if (kpiAbsenEl) {
+          kpiAbsenEl.textContent = json.todayAbsen.checkIn ? '100%' : '--%';
+        }
+        if (inEl) inEl.textContent = json.todayAbsen.checkIn || '--:--';
+        if (outEl) outEl.textContent = json.todayAbsen.checkOut || '--:--';
+
+        const checkInPhoto = json.todayAbsen.checkInPhoto || json.todayAbsen.fotoCheckIn || json.todayAbsen.checkInPhotoUrl || '';
+        const checkOutPhoto = json.todayAbsen.checkOutPhoto || json.todayAbsen.fotoCheckOut || json.todayAbsen.checkOutPhotoUrl || '';
+
+        if (inPhotoEl && inEmptyEl) {
+          if (checkInPhoto) {
+            inPhotoEl.src = checkInPhoto;
+            inPhotoEl.style.display = 'block';
+            inEmptyEl.style.display = 'none';
+          } else {
+            inPhotoEl.removeAttribute('src');
+            inPhotoEl.style.display = 'none';
+            inEmptyEl.style.display = 'block';
+          }
+        }
+
+        if (outPhotoEl && outEmptyEl) {
+          if (checkOutPhoto) {
+            outPhotoEl.src = checkOutPhoto;
+            outPhotoEl.style.display = 'block';
+            outEmptyEl.style.display = 'none';
+          } else {
+            outPhotoEl.removeAttribute('src');
+            outPhotoEl.style.display = 'none';
+            outEmptyEl.style.display = 'block';
+          }
+        }
+      } else {
+        if (inEl) inEl.textContent = '--:--';
+        if (outEl) outEl.textContent = '--:--';
+        if (inPhotoEl && inEmptyEl) {
+          inPhotoEl.removeAttribute('src');
+          inPhotoEl.style.display = 'none';
+          inEmptyEl.style.display = 'block';
+        }
+        if (outPhotoEl && outEmptyEl) {
+          outPhotoEl.removeAttribute('src');
+          outPhotoEl.style.display = 'none';
+          outEmptyEl.style.display = 'block';
+        }
+      }
+    }
+
+    window.syncLiveKpiToConsole = function ({ json, role, quests, totalToday, xp }) {
+      syncAbsenCardForUser(json);
+
+      if (role === 'PIC') return;
+
+      if (Array.isArray(quests) && quests.length > 0) {
+        consoleMissions.length = 0;
+        quests.forEach((q, idx) => {
+          const { current, target } = parseBadgeFraction(q.badge, q.state === 'done' ? 1 : 0, 1);
+          const plainSub = q.customSubHtml
+            ? q.customSubHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+            : (q.sub || '');
+          consoleMissions.push({
+            id: `live-q-${idx}`,
+            title: q.title,
+            sub: plainSub,
+            current,
+            target,
+            unit: q.unit || 'Sesi',
+            isAttendance: idx === 0
+          });
+        });
+        renderConsoleMissions();
+      }
+
+      const goalCopyEl = document.getElementById('rpgXpText');
+      if (goalCopyEl && typeof totalToday === 'number') {
+        goalCopyEl.textContent = `Poin hari ini +${totalToday} XP • Total ${Number(xp || 0).toLocaleString('id-ID')} XP`;
+      }
+    };
+
+    window.__consoleSwitchView = switchConsoleView;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderConsoleMissions();
+      renderMonthlyAreaChart(7);
+    });
+  </script>
 
   <script type="module" src="js/config.js"></script>
   <script type="module" src="js/api.js"></script>

@@ -1,63 +1,76 @@
 /* ==========================================================================
-   ORBIZ OPERATOR BANDUNG — STUDIO HUB
+   ORBIZ OPERATOR BANDUNG — SYSTEM UI - OPERATOR CONSOLE
    Design Tokens, Reset & Base Typography
    ========================================================================== */
 
 :root,
-[data-theme="cyan"] {
-  /* Typography */
-  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+[data-theme="cyan"],
+[data-theme="operator-console"] {
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Surfaces & Canvas */
-  --canvas: #070a12;
-  --canvas-glow: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.14) 0%, rgba(7, 10, 18, 0) 70%);
-  --surface-sidebar: #0a0f1c;
-  --surface-glass: rgba(14, 20, 32, 0.84);
-  --surface-elevated: #0f172a;
-  --surface-hover: #1e293b;
-  --surface-input: #090e18;
+  --canvas: #f4f6fb;
+  --canvas-glow: linear-gradient(180deg, #eef2ff 0%, #f4f6fb 36%, #f8fafc 100%);
+  --surface-sidebar: #ffffff;
+  --surface-glass: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-hover: #f1f5f9;
+  --surface-input: #f8fafc;
+
+  /* Pastel KPI Accents */
+  --kpi-lavender-bg: #f3efff;
+  --kpi-lavender-border: #e4ddff;
+  --kpi-lavender-icon: #6d4aff;
+
+  --kpi-sky-bg: #eaf4ff;
+  --kpi-sky-border: #d4e8ff;
+  --kpi-sky-icon: #2563eb;
+
+  --kpi-peach-bg: #fff2e8;
+  --kpi-peach-border: #ffe0c7;
+  --kpi-peach-icon: #ea580c;
 
   /* Text Hierarchy */
-  --text-white: #ffffff;
-  --text-light: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-white: #0f172a;
+  --text-light: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
 
   /* Brand & Accent */
-  --accent-primary: #38bdf8;
-  --accent-primary-hover: #7dd3fc;
-  --text-on-primary: #070a12;
-  --accent-subtle: rgba(56, 189, 248, 0.12);
-  --accent-badge-text: #7dd3fc;
+  --accent-primary: #4f46e5;
+  --accent-primary-hover: #4338ca;
+  --text-on-primary: #ffffff;
+  --accent-subtle: rgba(79, 70, 229, 0.1);
+  --accent-badge-text: #4338ca;
 
   /* Borders & Highlights */
-  --border-subtle: rgba(56, 189, 248, 0.12);
-  --border-strong: rgba(56, 189, 248, 0.24);
-  --border-glow: rgba(56, 189, 248, 0.42);
-  --card-highlight-bg: linear-gradient(135deg, rgba(217, 88, 41, 0.14) 0%, rgba(56, 189, 248, 0.08) 100%), var(--surface-glass);
-  --card-highlight-border: rgba(234, 88, 12, 0.35);
+  --border-subtle: #e6eaf2;
+  --border-strong: #d8dee9;
+  --border-glow: rgba(79, 70, 229, 0.32);
+  --card-highlight-bg: linear-gradient(135deg, #5b6ef5 0%, #7c5dfa 55%, #6366f1 100%);
+  --card-highlight-border: transparent;
 
   /* Semantic Status */
-  --danger: #991b1b;
+  --danger: #dc2626;
   --danger-hover: #b91c1c;
   --success: #16a34a;
-  --warning: #f59e0b;
+  --warning: #d97706;
 
   /* Radii & Elevation */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-glass: 0 12px 35px -10px rgba(0, 0, 0, 0.75), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-glass: 0 8px 24px -8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent-primary);
 
-  /* Layout Shell Dimensions (Operate Mode) */
+  /* Layout Shell Dimensions */
   --sidebar-width: 264px;
-  --sidebar-collapsed-width: 76px;
+  --sidebar-collapsed-width: 78px;
   --topbar-height: 60px;
-  --bottom-nav-height: 64px;
-  --content-max-width: 1360px;
+  --bottom-nav-height: 70px;
+  --content-max-width: 1280px;
 
   /* Layering */
   --z-card-active: 80;
@@ -68,7 +81,6 @@
   --z-toast: 9999;
 }
 
-/* Base Reset */
 *,
 *::before,
 *::after {
@@ -79,7 +91,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  color-scheme: dark;
+  color-scheme: light;
   overflow-x: clip;
 }
 
@@ -116,7 +128,7 @@ a {
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.28);
+  background: rgba(79, 70, 229, 0.16);
   color: var(--text-white);
 }
 
@@ -125,10 +137,9 @@ a {
   box-shadow: var(--focus-ring);
 }
 
-/* Custom Scrollbar (Dark Glass) */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(56, 189, 248, 0.28) transparent;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -136,20 +147,11 @@ a {
   height: 6px;
 }
 
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 *::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.28);
+  background: rgba(100, 116, 139, 0.35);
   border-radius: 999px;
 }
 
-*::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.48);
-}
-
-/* Base Typography & Utility Helpers */
 .tabular-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -170,7 +172,7 @@ a {
 @keyframes toastSlideDown {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;

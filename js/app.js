@@ -82,7 +82,7 @@ export function buildAttendanceLocationPayload(lat, lon, isWithinOfficeRadius, u
 }
 
 /* ==========================================================================
-   CUSTOM DARK GLASS CYAN SELECT
+   CUSTOM SELECT SYNC
    ========================================================================== */
 
 export function syncCustomSelect(selectEl) {
@@ -224,10 +224,10 @@ export function renderDynamicAlertDock(json, role) {
         (al) => `
       <div class="ops-alert-banner danger">
         <div style="flex: 1;">
-          <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: #fca5a5;">⚠️ QC ALERT LIVE (${al.time}) &bull; DILAPORKAN ${String(al.reporter || "").toUpperCase()}</div>
+          <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: #b91c1c;">QC ALERT LIVE (${al.time}) &bull; DILAPORKAN ${String(al.reporter || "").toUpperCase()}</div>
           <div style="margin-top: 2px;"><strong>${al.brand}</strong> (${al.sesi}): ${al.issue}</div>
         </div>
-        <button class="btn btn-vermilion" style="padding: 6px 12px; font-size: 11.5px; white-space: nowrap;" onclick="handleResolveQcAlert(${al.rowIdx}, ${al.alertIdx})">✅ Sudah Diperbaiki</button>
+        <button class="btn btn-vermilion" style="padding: 6px 12px; font-size: 11.5px; white-space: nowrap;" onclick="handleResolveQcAlert(${al.rowIdx}, ${al.alertIdx})">Sudah Diperbaiki</button>
       </div>
     `
       )
@@ -239,7 +239,7 @@ export function renderDynamicAlertDock(json, role) {
       html += `
         <div class="ops-alert-banner danger">
           <div>
-            <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: #fca5a5;">⚠️ JADWAL LIVE HARI INI BELUM DI-IMPORT</div>
+            <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: #b91c1c;">JADWAL LIVE HARI INI BELUM DI-IMPORT</div>
             <div>Sistem berjalan di mode fallback standar (1:5). Segera import jadwal Excel hari ini agar auto-scaling misi aktif.</div>
           </div>
         </div>
@@ -248,7 +248,7 @@ export function renderDynamicAlertDock(json, role) {
       html += `
         <div class="ops-alert-banner warning">
           <div>
-            <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: #fde047;">📅 PENGINGAT H-1: JADWAL BESOK BELUM DI-IMPORT</div>
+            <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: #b45309;">PENGINGAT H-1: JADWAL BESOK BELUM DI-IMPORT</div>
             <div>Sudah melewati pukul 18:00 dan jadwal sesi untuk besok belum tersedia di database.</div>
           </div>
         </div>
@@ -300,52 +300,63 @@ export async function loadKpiDashboard() {
       const xp = Number(json.totalXP || 0);
       const lvl = Math.floor(xp / 500) + 1;
       const rem = xp % 500;
-      document.getElementById("xpHeaderBadge").innerText = `${xp.toLocaleString("id-ID")} POIN`;
-      document.getElementById("rpgLevelText").innerText = `LEVEL ${lvl}`;
-      document.getElementById("rpgXpText").innerText = `${rem} / 500 XP ke Level ${lvl + 1}`;
-      document.getElementById("rpgXpFill").style.width = `${(rem / 500) * 100}%`;
+      const xpBadge = document.getElementById("xpHeaderBadge");
+      const lvlText = document.getElementById("rpgLevelText");
+      const xpText = document.getElementById("rpgXpText");
+      const xpFill = document.getElementById("rpgXpFill");
+      const scaleInfo = document.getElementById("shiftAutoScaleInfo");
+
+      if (xpBadge) xpBadge.innerText = `${xp.toLocaleString("id-ID")} POIN`;
+      if (lvlText) lvlText.innerText = `LEVEL ${lvl}`;
+      if (xpText) xpText.innerText = `${rem} / 500 XP ke Level ${lvl + 1}`;
+      if (xpFill) xpFill.style.width = `${(rem / 500) * 100}%`;
 
       const prog = json.progress || {};
       const zoneName = prog.shiftZone || "PAGI";
       const zoneSessions = prog.zoneSessionCount || 0;
-      document.getElementById("shiftAutoScaleInfo").innerText = json.hasTodaySchedule
-        ? `ZONA: ${zoneName} • ${zoneSessions} SESI TERJADWAL • ${prog.activeOpsInZone || 1} OPERATOR AKTIF`
-        : `MODE DEFAULT (JADWAL BELUM DI-IMPORT) • RASIO 1:5`;
+      if (scaleInfo) {
+        scaleInfo.innerText = json.hasTodaySchedule
+          ? `ZONA: ${zoneName} • ${zoneSessions} SESI TERJADWAL • ${prog.activeOpsInZone || 1} OPERATOR AKTIF`
+          : `MODE DEFAULT (JADWAL BELUM DI-IMPORT) • RASIO 1:5`;
+      }
 
       const quests = [];
       let todayEarnedStd = 0;
       let todayEarnedBonus = 0;
 
-      const LATE_FEATURE_ENABLED = false; // TODO: ubah ke true untuk mengaktifkan kembali fitur telat
+      const LATE_FEATURE_ENABLED = false;
 
       if (!json.todayAbsen || !json.todayAbsen.checkIn) {
         quests.push({
           state: "pending",
-          icon: "⬜",
+          icon: "",
           title: "On-Time Check-In Shift",
           sub: LATE_FEATURE_ENABLED
             ? "Belum Check-In • Auto 5 Zona (Kalong ≤00:05 | Early ≤06:05 | Pagi ≤08:05 | Sore ≤15:05 | Late ≤18:05)"
             : "Belum Check-In • Auto 5 Zona (Fitur telat dinonaktifkan sementara)",
-          badge: "BELUM"
+          badge: "0/1",
+          unit: "Hadir"
         });
       } else if (!LATE_FEATURE_ENABLED || json.todayAbsen.isOnTime) {
         todayEarnedStd += 50;
         quests.push({
           state: "done",
-          icon: "✅",
+          icon: "",
           title: "On-Time Check-In Shift",
           sub: LATE_FEATURE_ENABLED
             ? `${json.todayAbsen.shiftLabel} • Masuk pukul ${json.todayAbsen.checkIn} (Tepat Waktu)`
             : `${json.todayAbsen.shiftLabel} • Masuk pukul ${json.todayAbsen.checkIn} (Tercatat normal)`,
-          badge: "ON TIME"
+          badge: "1/1",
+          unit: "Hadir"
         });
       } else {
         quests.push({
           state: "failed",
-          icon: "❌",
+          icon: "",
           title: "On-Time Check-In Shift",
           sub: `${json.todayAbsen.shiftLabel} • Masuk pukul ${json.todayAbsen.checkIn} (Telat ${json.todayAbsen.lateMinutes}m dari batas ${json.todayAbsen.deadline})`,
-          badge: "TELAT"
+          badge: "0/1",
+          unit: "Hadir"
         });
       }
 
@@ -370,61 +381,64 @@ export async function loadKpiDashboard() {
         }
         todayEarnedBonus += Math.min(70, bonusXp);
 
-        const chipsHtml = list.length
-          ? `<div class="session-chip-list">${list
-              .map((s) => `<span class="session-chip">${s.brand} • ${s.sesi}${s.isBackup ? " 🎙️" : ""}</span>`)
-              .join("")}</div>`
-          : `<div class="quest-sub">Target otomatis: ${targetStd} sesi (${
+        const chipsText = list.length
+          ? list.map((s) => `${s.brand} • ${s.sesi}${s.isBackup ? " (Backup)" : ""}`).join(" • ")
+          : `Target otomatis: ${targetStd} sesi (${
               json.hasTodaySchedule ? "disesuaikan dari jadwal shift " + zoneName : "standar rasio 1:5"
-            }).</div>`;
+            }).`;
 
         quests.push({
           state: sc >= targetStd ? "done" : "pending",
-          icon: sc >= targetStd ? "✅" : "⬜",
+          icon: "",
           title: "Shift Warrior: Kawal Sesi Live",
-          customSubHtml: chipsHtml,
-          badge: `${stdSessions}/${targetStd}`
+          sub: chipsText,
+          badge: `${stdSessions}/${targetStd}`,
+          unit: "Sesi"
         });
 
         const cleanCount = Math.min(targetStd, cl);
         quests.push({
           state: sc >= targetStd && cleanCount >= targetStd ? "done" : "pending",
-          icon: sc >= targetStd && cleanCount >= targetStd ? "✅" : "⬜",
+          icon: "",
           title: "Clean Broadcast: Audio & Visual Aman",
           sub:
             sc < targetStd
               ? `Kurang ${targetStd - sc} sesi lagi dengan status Audio & Visual Aman`
               : "Semua sesi target aman tanpa kendala teknis",
-          badge: `${cleanCount}/${targetStd}`
+          badge: `${cleanCount}/${targetStd}`,
+          unit: "Aman"
         });
 
         if (targetStd <= 3 && sc >= targetStd && cl >= targetStd) {
           quests.push({
             state: "done",
-            icon: "🌙",
+            icon: "",
             title: "Bonus Shift Kalong / Sepi: Perfect Clean",
             sub: `Menyelesaikan 100% (${targetStd}/${targetStd}) sesi jadwal tanpa kendala teknis (+50 XP)`,
-            badge: "1/1"
+            badge: "1/1",
+            unit: "Bonus"
           });
         }
 
         if (bonusSessions > 0) {
           quests.push({
             state: "done",
-            icon: "🔥",
+            icon: "",
             title: "Bonus Sesi Ekstra",
             sub: `Menjalankan ${bonusSessions} sesi tambahan di atas target ${targetStd} sesi`,
-            badge: `${bonusSessions}/2`
+            badge: `${bonusSessions}/2`,
+            unit: "Ekstra"
           });
         }
 
         if (validBackup > 0) {
           quests.push({
             state: "done",
-            icon: "🎙️",
+            icon: "",
             title: "Bonus Backup Host (Full Sesi)",
             sub: `Menggantikan host berhalangan/sakit di ${validBackup} sesi`,
-            badge: `${validBackup}/2`
+            badge: `${validBackup}/2`,
+            unit: "Backup"
           });
         }
       } else if (role === "MOD") {
@@ -432,12 +446,13 @@ export async function loadKpiDashboard() {
         if (modDone) todayEarnedStd += 250;
         quests.push({
           state: modDone ? "done" : "pending",
-          icon: modDone ? "✅" : "⬜",
+          icon: "",
           title: "MOD Shift Report & Handover Log",
           sub: modDone
             ? "Sudah terisi hari ini."
             : `Belum diisi • Kawal ${zoneSessions || "seluruh"} sesi live shift ${zoneName} & handover transparan`,
-          badge: modDone ? "1/1" : "0/1"
+          badge: modDone ? "1/1" : "0/1",
+          unit: "Report"
         });
       } else if (role === "MONITORING") {
         const pTarget = prog.patrolTarget || 3;
@@ -452,139 +467,121 @@ export async function loadKpiDashboard() {
 
         quests.push({
           state: pDone >= pTarget ? "done" : "pending",
-          icon: pDone >= pTarget ? "✅" : "⚡",
+          icon: "",
           title: "1-Tap Live Stream QC Patrol",
           sub: `Patroli kualitas audio/visual studio (${pTarget}x putaran untuk ${zoneSessions || "reguler"} sesi shift ${zoneName})`,
-          badge: `${pDone}/${pTarget}`
+          badge: `${pDone}/${pTarget}`,
+          unit: "Putaran"
         });
 
         quests.push({
           state: monDone ? "done" : "pending",
-          icon: monDone ? "✅" : "💾",
+          icon: "",
           title: "Screen Record & Local PC Storage Custodian",
           sub: monDone
             ? "Arsip lokal PC & rekaman utuh sudah terverifikasi."
             : "Belum diisi • Verifikasi rekaman utuh & path folder PC lokal (tanpa Drive)",
-          badge: monDone ? "1/1" : "0/1"
+          badge: monDone ? "1/1" : "0/1",
+          unit: "Arsip"
         });
 
         quests.push({
           state: hrCount >= hrTarget ? "done" : "pending",
-          icon: hrCount >= hrTarget ? "✅" : "🎯",
+          icon: "",
           title: "Bonus Hawk Eye: Host QC Spot-Check",
           sub: `Audit performa host atau Zero Violation + bukti screenshot (+${Math.round(50 / hrTarget)} XP / laporan)`,
-          badge: `${hrCount}/${hrTarget}`
+          badge: `${hrCount}/${hrTarget}`,
+          unit: "Spot"
         });
       }
 
       const totalToday = todayEarnedStd + todayEarnedBonus;
-      document.getElementById("dailyQuestContainer").innerHTML =
-        quests
-          .map(
-            (q) => `
-          <div class="quest-item ${q.state}">
-            <div style="flex: 1;">
-              <div style="font-weight: 500; color: #fff;">${q.icon} ${q.title}</div>
-              ${q.customSubHtml ? q.customSubHtml : `<div class="quest-sub">${q.sub}</div>`}
-            </div>
-            <span class="xp-pill ${q.state}" style="white-space: nowrap;">${q.badge}</span>
-          </div>
-        `
-          )
-          .join("") +
-        `<div class="points-summary-grid">
-          <div class="points-stat-box">
-            <div class="points-stat-label">POIN HARI INI</div>
-            <div class="points-stat-val" style="color: #38bdf8;">+${totalToday} XP</div>
-          </div>
-          <div class="points-stat-box">
-            <div class="points-stat-label">TOTAL POIN BULAN INI</div>
-            <div class="points-stat-val" style="color: #fbbf24;">${xp.toLocaleString("id-ID")} XP</div>
-          </div>
-        </div>`;
+      if (typeof window.syncLiveKpiToConsole === "function") {
+        window.syncLiveKpiToConsole({
+          json,
+          role,
+          quests,
+          totalToday,
+          xp
+        });
+      }
     }
 
     if (json.todayAbsen) {
-      document.getElementById("todayAbsenSummary").innerHTML = `In: <strong style="color:#38bdf8">${json.todayAbsen.checkIn}</strong> (${json.todayAbsen.shiftZone}) | Out: <strong style="color:#fbbf24">${json.todayAbsen.checkOut || "-"}</strong> | Valid: <strong>${json.todayAbsen.durasiValid}j</strong>`;
+      const absenSummary = document.getElementById("todayAbsenSummary");
+      if (absenSummary) {
+        absenSummary.innerHTML = `In: <strong style="color:#4f46e5">${json.todayAbsen.checkIn}</strong> (${json.todayAbsen.shiftZone}) | Out: <strong style="color:#d97706">${json.todayAbsen.checkOut || "-"}</strong> | Valid: <strong>${json.todayAbsen.durasiValid}j</strong>`;
+      }
     }
 
     const mvpCard = document.getElementById("monthlyMvpCard");
     if (json.monthlyMvp && Array.isArray(json.monthlyMvp.winners) && json.monthlyMvp.winners.length > 0) {
       mvpCard.style.display = "block";
       document.getElementById("mvpPeriodTitle").innerText = `MVP Periode ${json.monthlyMvp.period}`;
-      const medals = ["👑 #1 MVP", "🥈 #2 RUNNER-UP", "🥉 #3 PODIUM"];
+      const medals = ["#1 MVP", "#2 RUNNER-UP", "#3 PODIUM"];
       document.getElementById("mvpPodiumContainer").innerHTML = json.monthlyMvp.winners
         .map(
           (w, idx) => `
-        <div class="mvp-winner-tile ${idx === 0 ? "rank-1" : ""}">
-          <div class="mvp-tile-banner">
-            ${w.bannerUrl ? `<img src="${w.bannerUrl}" alt="Banner ${w.name}" onerror="this.style.display='none'">` : ""}
-          </div>
-          <div class="mvp-tile-avatar-lift">
-            ${renderAvatarHtml(w.name, w.photoUrl, "avatar-mvp")}
-          </div>
-          <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: ${idx === 0 ? "#fbbf24" : "#7dd3fc"}; margin-top: 6px;">
-            ${medals[idx] || "#" + (idx + 1)}
-          </div>
-          <div style="font-weight: 600; font-size: 14.5px; color: #fff; margin-top: 4px;">${w.name}</div>
-          <span class="xp-pill" style="margin-top: 4px;">${w.role}</span>
-          <div class="tabular-num" style="font-size: 13px; font-weight: 600; color: #fbbf24; margin-top: 8px;">
+        <div class="points-stat-box">
+          <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-primary);">${medals[idx] || "#" + (idx + 1)}</div>
+          <div style="font-weight: 700; font-size: 14px; color: var(--text-white); margin-top: 4px;">${w.name}</div>
+          <div class="tabular-num" style="font-size: 12.5px; font-weight: 700; color: var(--warning); margin-top: 4px;">
             ${Number(w.xp || 0).toLocaleString("id-ID")} XP
           </div>
-          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px;">
             ${w.activityCount || 0} ${w.activityLabel || "Sesi"}
           </div>
         </div>
       `
         )
         .join("");
-    } else {
+    } else if (mvpCard) {
       mvpCard.style.display = "none";
     }
 
     const lbBody = document.getElementById("leaderboardTableBody");
     const leaderboardList = Array.isArray(json.leaderboard) ? json.leaderboard : [];
-    lbBody.innerHTML = leaderboardList
-      .map((item, i) => {
-        const rankBadge = i === 0 ? "🥇 #1" : i === 1 ? "🥈 #2" : i === 2 ? "🥉 #3" : `#${i + 1}`;
-        const pts = Number(item.xp || 0);
-        return `
-        <tr style="${item.name === user.name ? "background: rgba(56, 189, 248, 0.12);" : ""}">
-          <td class="tabular-num" style="font-weight: 600; color: ${i < 3 ? "#fbbf24" : "var(--text-muted)"};">${rankBadge}</td>
-          <td>
-            <div style="display: flex; align-items: center; gap: 9px;">
-              ${renderAvatarHtml(item.name, item.photoUrl, "avatar-sm")}
-              <span style="font-weight: 500; color: #fff;">${item.name}</span>
-            </div>
-          </td>
-          <td><span class="xp-pill">${item.role}</span></td>
-          <td class="tabular-num" style="font-size: 11.5px; color: var(--text-secondary);">${item.activityCount || 0} ${item.activityLabel || ""}</td>
-          <td class="tabular-num" style="text-align: right; font-weight: 600; color: #fbbf24;">${pts.toLocaleString("id-ID")} XP</td>
-        </tr>
-      `;
-      })
-      .join("");
+    if (lbBody) {
+      lbBody.innerHTML = leaderboardList
+        .map((item, i) => {
+          const rankBadge = i === 0 ? "#1" : i === 1 ? "#2" : i === 2 ? "#3" : `#${i + 1}`;
+          const pts = Number(item.xp || 0);
+          return `
+          <tr style="${item.name === user.name ? "background: rgba(79, 70, 229, 0.08);" : ""}">
+            <td class="tabular-num" style="font-weight: 700; color: ${i < 3 ? "#d97706" : "var(--text-muted)"};">${rankBadge}</td>
+            <td>
+              <div style="display: flex; align-items: center; gap: 9px;">
+                ${renderAvatarHtml(item.name, item.photoUrl, "avatar-sm")}
+                <span style="font-weight: 600; color: var(--text-white);">${item.name}</span>
+              </div>
+            </td>
+            <td><span class="tabular-num" style="font-size: 11px; font-weight: 700; color: var(--accent-primary);">${item.role}</span></td>
+            <td class="tabular-num" style="font-size: 11.5px; color: var(--text-secondary);">${item.activityCount || 0} ${item.activityLabel || ""}</td>
+            <td class="tabular-num" style="text-align: right; font-weight: 700; color: var(--text-white);">${pts.toLocaleString("id-ID")} XP</td>
+          </tr>
+        `;
+        })
+        .join("");
+    }
 
     if (role === "PIC" || role === "MOD") {
       const schedSumBox = document.getElementById("importedScheduleSummary");
       const schedList = json.scheduleSummary || [];
       const clearBtn = document.getElementById("btnClearJadwal");
-      if (!schedList.length) {
+      if (schedSumBox && !schedList.length) {
         schedSumBox.innerHTML = `<span style="color: var(--text-muted);">Belum ada jadwal aktif (hari ini &amp; ke depan) yang ter-import.</span>`;
         if (clearBtn) clearBtn.style.display = "none";
-      } else {
+      } else if (schedSumBox) {
         if (clearBtn) clearBtn.style.display = "inline-flex";
         const totalAll = schedList.reduce((acc, x) => acc + x.total, 0);
         schedSumBox.innerHTML =
-          `<div style="font-family: var(--font-mono); font-size: 11px; color: #38bdf8; margin-bottom: 6px;">JADWAL TER-IMPORT (${schedList.length} HARI &bull; TOTAL ${totalAll} SESI):</div>` +
-          `<div class="session-chip-list">` +
+          `<div style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary); margin-bottom: 6px;">JADWAL TER-IMPORT (${schedList.length} HARI &bull; TOTAL ${totalAll} SESI)</div>` +
           schedList
             .map(
               (s) =>
-                `<span class="session-chip">📅 ${s.tanggal} &bull; <strong>${s.total} Sesi</strong> (${s.checkedIn}/${s.total} Check-In)</span>`
+                `<div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 2px;">${s.tanggal} &bull; <strong>${s.total} Sesi</strong> (${s.checkedIn}/${s.total} Check-In)</div>`
             )
-            .join("") +
-          `</div>`;
+            .join("");
       }
     }
 
@@ -630,7 +627,7 @@ export async function loadKpiDashboard() {
             <tr>
               <td style="font-weight:500;">${ot.nama}</td>
               <td class="tabular-num">${ot.tanggal}</td>
-              <td class="tabular-num" style="color:#fbbf24;">${ot.durasiRaw}j</td>
+              <td class="tabular-num" style="color:var(--warning); font-weight:700;">${ot.durasiRaw}j</td>
               <td>
                 <button class="btn btn-vermilion" style="padding:3px 8px; font-size:11px;" onclick="handleApproveOT(${ot.rowIdx}, 'APPROVED')">Approve</button>
                 <button class="btn btn-danger" style="padding:3px 8px; font-size:11px;" onclick="handleApproveOT(${ot.rowIdx}, 'REJECTED')">Tolak</button>
@@ -663,7 +660,7 @@ export async function loadOperatorLogbookData(operatorName) {
       ? rows
           .map(
             (item) => `
-      <tr><td>${item.tanggal}</td><td>${item.tugas}</td><td class="tabular-num">${item.jam}</td><td class="tabular-num" style="color:#7dd3fc;">${item.durasi}</td></tr>
+      <tr><td>${item.tanggal}</td><td>${item.tugas}</td><td class="tabular-num">${item.jam}</td><td class="tabular-num" style="color:var(--accent-primary); font-weight:600;">${item.durasi}</td></tr>
     `
           )
           .join("")
@@ -704,7 +701,7 @@ export function downloadLogbook(type) {
       head: [["Tanggal", "Tugas / Brand", "Jam", "Durasi"]],
       body: rows.map((r) => [r.tanggal || "-", r.tugas || "-", r.jam || "-", r.durasi || "-"]),
       theme: "grid",
-      headStyles: { fillColor: [14, 116, 144] }
+      headStyles: { fillColor: [79, 70, 229] }
     });
     doc.save(`Logbook_${safeUser}_${dateStamp}.pdf`);
     showCenterToast("File PDF logbook berhasil diunduh.", "Export PDF Berhasil", "success");
@@ -731,8 +728,8 @@ export function showCenterToast(message, title = "Info", type = "success") {
     t.className = `toast-card ${type}`;
     t.innerHTML = `
       <div>
-        <div style="font-family: var(--font-display); font-weight: 600; font-size: 16px; color: ${
-          type === "error" ? "#fca5a5" : "var(--accent-primary)"
+        <div style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: ${
+          type === "error" ? "#dc2626" : "var(--accent-primary)"
         }; margin-bottom: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);">${title}</div>
         <div style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">${message}</div>
       </div>
@@ -795,7 +792,10 @@ function initOperateShell() {
   }
 
   if (toggleBtn && shell) {
-    toggleBtn.addEventListener("click", () => {
+    toggleBtn.type = "button";
+    toggleBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       const nextCollapsed = !shell.classList.contains("sidebar-collapsed");
       shell.classList.toggle("sidebar-collapsed", nextCollapsed);
       shell.setAttribute("data-sidebar", nextCollapsed ? "collapsed" : "expanded");
@@ -808,25 +808,10 @@ function initOperateShell() {
       }
     });
   }
-
-  document.querySelectorAll("[data-nav-target]").forEach((navBtn) => {
-    navBtn.addEventListener("click", () => {
-      const targetId = navBtn.getAttribute("data-nav-target");
-      const targetEl = targetId ? document.getElementById(targetId) : null;
-
-      document.querySelectorAll("[data-nav-target]").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-nav-target") === targetId);
-      });
-
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  });
 }
 
 /* ==========================================================================
-   AUTH HOOKS & GLOBAL COMPATIBILITY BRIDGE (FOR BATCH C LEGACY INLINE HANDLERS)
+   AUTH HOOKS & GLOBAL COMPATIBILITY BRIDGE
    ========================================================================== */
 
 registerAuthHooks({
@@ -872,7 +857,12 @@ Object.assign(window, {
   closeImageCropper,
   setCropZoom,
   nudgeCropZoom,
-  confirmAndUploadCroppedMedia
+  confirmAndUploadCroppedMedia,
+  switchConsoleView: (tab, scrollId) => {
+    if (typeof window.__consoleSwitchView === "function") {
+      window.__consoleSwitchView(tab, scrollId);
+    }
+  }
 });
 
 if (!Object.getOwnPropertyDescriptor(window, "currentUser")) {
@@ -897,7 +887,9 @@ if (!Object.getOwnPropertyDescriptor(window, "kpiCache")) {
 
 function bootstrapApp() {
   initAllCustomSelects();
-  selectObserver.observe(document.body, { childList: true, subtree: true });
+  if (document.body) {
+    selectObserver.observe(document.body, { childList: true, subtree: true });
+  }
   bindInteractiveCropperEvents();
   initOperateShell();
 

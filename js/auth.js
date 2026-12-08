@@ -47,6 +47,34 @@ function refreshLogbook(name) {
   return Promise.resolve();
 }
 
+function resetAbsenCardForActiveUser(user) {
+  const nameEl = document.getElementById("absenOperatorName");
+  if (nameEl) {
+    nameEl.textContent = String((user && user.name) || "OPERATOR").toUpperCase();
+  }
+
+  const inEl = document.getElementById("absenCheckInTime");
+  const outEl = document.getElementById("absenCheckOutTime");
+  const inPhotoEl = document.getElementById("absenCheckInPhoto");
+  const inEmptyEl = document.getElementById("absenCheckInPhotoEmpty");
+  const outPhotoEl = document.getElementById("absenCheckOutPhoto");
+  const outEmptyEl = document.getElementById("absenCheckOutPhotoEmpty");
+
+  if (inEl) inEl.textContent = "--:--";
+  if (outEl) outEl.textContent = "--:--";
+
+  if (inPhotoEl && inEmptyEl) {
+    inPhotoEl.removeAttribute("src");
+    inPhotoEl.style.display = "none";
+    inEmptyEl.style.display = "block";
+  }
+  if (outPhotoEl && outEmptyEl) {
+    outPhotoEl.removeAttribute("src");
+    outPhotoEl.style.display = "none";
+    outEmptyEl.style.display = "block";
+  }
+}
+
 /**
  * Authenticate operator via backend and persist 8-hour session.
  * @param {SubmitEvent} [event]
@@ -73,6 +101,7 @@ export async function handleLogin(event) {
     const res = await postApi("login", { username: user, password: pass });
     if (res.success) {
       errElem.innerText = "";
+      resetTransientStates();
       setCurrentUser(res, true);
       initUserWorkspace();
     } else {
@@ -94,6 +123,8 @@ export async function handleLogin(event) {
 export function initUserWorkspace() {
   const user = store.currentUser;
   if (!user) return;
+
+  resetAbsenCardForActiveUser(user);
 
   const loginSection = document.getElementById("loginSection");
   const dashboardSection = document.getElementById("dashboardSection");
@@ -445,7 +476,8 @@ export function openImageCropper(img, mediaType) {
     slider.max = (coverScale * 3.5).toFixed(4);
     slider.step = (coverScale * 0.01).toFixed(5);
     slider.value = coverScale.toFixed(4);
-    document.getElementById("cropZoomPercent").innerText = "100%";
+    const zoomPct = document.getElementById("cropZoomPercent");
+    if (zoomPct) zoomPct.innerText = "100%";
 
     renderCropperCanvas();
   });
