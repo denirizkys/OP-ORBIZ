@@ -591,29 +591,60 @@ th {
 }
 
 .viewfinder-wrap {
-  background: var(--surface-input);
+  background: #0f172a;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
   text-align: center;
   max-width: 340px;
+  width: 100%;
   margin: 0 auto;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.viewfinder-wrap.is-idle {
+  aspect-ratio: auto;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewfinder-wrap.is-active {
+  aspect-ratio: 4 / 5;
 }
 
 .viewfinder-wrap video,
 .viewfinder-wrap img {
   width: 100%;
-  aspect-ratio: 4 / 5;
-  max-height: 340px;
+  height: 100%;
   display: none;
   object-fit: cover;
+  object-position: center 25%;
+}
+
+.viewfinder-wrap.is-active video,
+.viewfinder-wrap.is-active img {
+  aspect-ratio: 4 / 5;
+}
+
+/* Counter mirror bawaan webcam/kamera depan saat live preview */
+.viewfinder-wrap video {
+  transform: scaleX(-1);
+}
+
+/* Hasil foto sudah disesuaikan orientasinya agar sama dengan preview */
+.viewfinder-wrap img {
+  transform: none;
 }
 
 .viewfinder-status {
-  padding: 40px 16px;
+  padding: 20px 16px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
+  width: 100%;
 }
 
 .camera-buttons-bar {
