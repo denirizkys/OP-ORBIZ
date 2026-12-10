@@ -73,6 +73,10 @@ function resetAbsenCardForActiveUser(user) {
     outPhotoEl.style.display = "none";
     outEmptyEl.style.display = "block";
   }
+
+  if (typeof window.resetLiveFocusTimer === "function") {
+    window.resetLiveFocusTimer();
+  }
 }
 
 /**
@@ -173,13 +177,17 @@ export function initUserWorkspace() {
         : `${Number(user.totalXP || 0).toLocaleString("id-ID")} POIN`;
   }
 
+  // Kartu Running Live aktif untuk semua role (OPERATOR, MOD, MONITORING, PIC)
+  const allRolesWithRunningLive = ["OPERATOR", "MOD", "MONITORING", "PIC"];
   const cardOp = document.getElementById("cardRoleOperator");
   const cardMod = document.getElementById("cardRoleMOD");
   const cardMon = document.getElementById("cardRoleMonitoring");
   const cardSched = document.getElementById("sharedScheduleUploadCard");
   const picSection = document.getElementById("picApprovalSection");
 
-  if (cardOp) cardOp.style.display = role === "OPERATOR" ? "block" : "none";
+  if (cardOp) {
+    cardOp.style.display = allRolesWithRunningLive.includes(role) ? "block" : "none";
+  }
   if (cardMod) cardMod.style.display = role === "MOD" ? "block" : "none";
   if (cardMon) cardMon.style.display = role === "MONITORING" ? "block" : "none";
   if (cardSched) cardSched.style.display = role === "PIC" || role === "MOD" ? "block" : "none";
@@ -211,6 +219,9 @@ export function initUserWorkspace() {
  * Clear session & transient buffers, then reload console back to login screen.
  */
 export function handleLogout() {
+  if (typeof window.resetLiveFocusTimer === "function") {
+    window.resetLiveFocusTimer();
+  }
   resetTransientStates();
   clearSession();
   location.reload();
@@ -682,6 +693,6 @@ export async function confirmAndUploadCroppedMedia() {
     await notifyToast("Gagal mengunggah gambar: " + (err?.message || "Error"), "Error Koneksi", "error");
   } finally {
     btn.disabled = false;
-    btn.innerText = "Terapkan & Simpan";
+    btn.innerText = "Simpan";
   }
 }

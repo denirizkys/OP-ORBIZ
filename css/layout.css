@@ -89,6 +89,90 @@
   padding: 16px 16px calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
 }
 
+/* 7-Tab Activity Strip (Scrollable on Narrow/Mobile, Full Row on Desktop) */
+.activity-nav-strip {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 8px 10px 0;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.activity-nav-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.activity-nav-tab {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: max-content;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px 11px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: var(--font-sans, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.activity-nav-tab svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+.activity-nav-tab:hover {
+  color: #0f172a;
+}
+
+.activity-nav-tab.is-active {
+  color: #3b82f6;
+  font-weight: 700;
+}
+
+.activity-nav-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #3b82f6;
+}
+
+@media (min-width: 900px) {
+  .activity-nav-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 8px 11px;
+  }
+}
+
 /* Mobile Bottom Nav with Center ABSEN Button */
 .app-bottom-nav {
   position: fixed;

@@ -14,6 +14,23 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <style>
+    .kpi-pastel-card {
+      min-width: 0;
+      overflow: hidden;
+    }
+    .kpi-top-row {
+      min-width: 0;
+      gap: 6px;
+    }
+    .kpi-metric-value {
+      font-size: clamp(13px, 1.45vw, 20px) !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      min-width: 0;
+      max-width: 100%;
+    }
+
     .today-goal-card {
       padding: 14px 16px !important;
       border-radius: 18px !important;
@@ -46,7 +63,6 @@
       font-size: 12px !important;
     }
 
-    /* Fix custom select dropdown inside modals & panels */
     .orbiz-select-wrap {
       position: relative;
       width: 100%;
@@ -90,10 +106,10 @@
       z-index: 1500;
       background: #ffffff;
       border: 1px solid var(--border-subtle, #e2e8f0);
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
       padding: 6px;
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
     }
     .orbiz-select-wrap.open .orbiz-select-menu {
@@ -104,11 +120,15 @@
       bottom: calc(100% + 6px);
     }
     .orbiz-select-option {
-      padding: 9px 12px;
-      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
       font-size: 13px;
       color: var(--text-white, #0f172a);
       cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
     }
     .orbiz-select-option:hover,
     .orbiz-select-option.selected {
@@ -117,7 +137,423 @@
       font-weight: 600;
     }
 
-    /* Panel Kehadiran & Riwayat — Referensi 2 Kolom Sejajar */
+    .sku-combo-wrap {
+      position: relative;
+      width: 100%;
+      z-index: 30;
+    }
+    .sku-combo-wrap.is-open {
+      z-index: 1600;
+    }
+    .sku-combo-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .sku-combo-input {
+      width: 100%;
+      padding: 11px 40px 11px 14px !important;
+      border-radius: 12px !important;
+      border: 1px solid var(--border-subtle, #e2e8f0) !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-family: var(--font-sans, inherit);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .sku-combo-wrap.is-open .sku-combo-input,
+    .sku-combo-input:focus {
+      border-color: #4f46e5 !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
+      outline: none !important;
+    }
+    .sku-combo-toggle-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .sku-combo-toggle-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .sku-combo-toggle-btn svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.18s ease;
+    }
+    .sku-combo-wrap.is-open .sku-combo-toggle-btn svg {
+      transform: rotate(180deg);
+    }
+    .sku-combo-menu {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 1650;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+      padding: 6px;
+      max-height: 245px;
+      overflow-y: auto;
+    }
+    .sku-combo-wrap.is-open .sku-combo-menu {
+      display: block;
+    }
+    .sku-combo-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #0f172a;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .sku-combo-item:hover,
+    .sku-combo-item.is-selected {
+      background: rgba(79, 70, 229, 0.1);
+      color: #4f46e5;
+      font-weight: 600;
+    }
+    .sku-combo-item.is-placeholder {
+      color: #4f46e5;
+      font-weight: 600;
+      background: rgba(79, 70, 229, 0.06);
+      margin-bottom: 4px;
+    }
+    .sku-combo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #6ee7b7, #10b981 70%, #059669);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+      flex-shrink: 0;
+    }
+    .sku-combo-custom-badge {
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #eef2ff;
+      color: #4f46e5;
+      flex-shrink: 0;
+    }
+    #activityPaneSku .bento-card,
+    #skuComposerBox {
+      overflow: visible !important;
+    }
+
+    .activity-nav-strip {
+      display: flex;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 16px;
+      padding: 8px 10px 0;
+      margin-bottom: 16px;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      overscroll-behavior-x: contain;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      width: 100%;
+      max-width: 100%;
+    }
+    .activity-nav-strip * {
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+    .activity-nav-tab {
+      position: relative;
+      flex: 0 0 auto;
+      min-width: max-content;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 14px 11px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: var(--font-sans, inherit);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+    @media (min-width: 900px) {
+      .activity-nav-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 8px 11px;
+      }
+    }
+    .activity-nav-tab svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+    .activity-nav-tab:hover {
+      color: #0f172a;
+    }
+    .activity-nav-tab.is-active {
+      color: #3b82f6;
+      font-weight: 700;
+    }
+    .activity-nav-tab.is-active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: #3b82f6;
+    }
+    .activity-tab-pane {
+      display: none;
+    }
+    .activity-tab-pane.is-active {
+      display: block;
+    }
+
+    .handover-section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .btn-add-handover {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #4f46e5;
+      background: #4f46e5;
+      color: #ffffff;
+      font-family: var(--font-sans, inherit);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add-handover:hover {
+      background: #4338ca;
+    }
+    .handover-composer-box {
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .handover-feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .handover-note-card {
+      border-radius: 14px;
+      padding: 13px 14px;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      background: #ffffff;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .handover-note-card.is-pending {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .handover-note-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .handover-author-line {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .handover-date-line {
+      font-family: var(--font-mono, monospace);
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .handover-status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono, monospace);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .handover-note-card.is-pending .handover-status-pill {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .handover-note-card:not(.is-pending) .handover-status-pill {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+    .handover-note-body {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #0f172a;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+    .handover-note-card.is-pending .handover-note-body {
+      color: #7f1d1d;
+    }
+    .handover-note-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .handover-action-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .handover-action-btn:hover {
+      background: #f8fafc;
+    }
+    .handover-action-btn.is-danger {
+      border-color: #fca5a5;
+      color: #b91c1c;
+      background: #ffffff;
+    }
+    .handover-action-btn.is-danger:hover {
+      background: #fee2e2;
+    }
+
+    .sku-claim-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1.1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 600px) {
+      .sku-claim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sku-claim-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .sku-claim-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+    .sku-claim-chip-remove {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sku-brand-badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .sku-brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .handover-note-card.is-pending .sku-brand-badge {
+      border-color: #fecaca;
+      background: #ffffff;
+      color: #7f1d1d;
+    }
+
+    .mod-form-section {
+      display: none !important;
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+    .mod-form-section.is-active {
+      display: block !important;
+    }
+    .mod-form-section-head {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted, #64748b);
+      margin-bottom: 10px;
+    }
+
     #viewAbsenPanel .absen-hero-card {
       background: linear-gradient(135deg, #6868f5 0%, #5b5be6 100%);
       color: #ffffff;
@@ -193,7 +629,6 @@
       cursor: pointer;
     }
 
-    /* Riwayat 3 Hari Terakhir */
     .absen-history-head {
       display: flex;
       align-items: center;
@@ -310,6 +745,64 @@
     .absen-status-icon.is-out {
       background: #ef4444;
     }
+
+    .analytics-chart-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .monthly-chart-stage {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      touch-action: none;
+      user-select: none;
+      cursor: ew-resize;
+    }
+    .monthly-area-svg {
+      width: 100%;
+      max-width: 100%;
+      height: 165px;
+      display: block;
+      overflow: hidden;
+    }
+    .monthly-scrubber-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(79, 70, 229, 0.38);
+      pointer-events: none;
+      display: none;
+    }
+    .monthly-slide-readout {
+      display: none;
+      position: fixed;
+      z-index: 1600;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 7px 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      min-width: 132px;
+      max-width: calc(100vw - 20px);
+      text-align: left;
+    }
+    .monthly-axis-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
@@ -339,7 +832,6 @@
 
   <div id="dashboardSection" class="app-shell is-hidden" data-sidebar="expanded">
 
-    <!-- DESKTOP LEFT SIDEBAR -->
     <aside class="app-sidebar" aria-label="Navigasi Studio">
       <div class="sidebar-header">
         <div class="sidebar-brand">
@@ -363,7 +855,7 @@
         </button>
         <button type="button" class="sidebar-nav-item" data-nav-tab="siaran" onclick="switchConsoleView('siaran')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span class="sidebar-nav-label">Siaran</span>
+          <span class="sidebar-nav-label">Activity</span>
         </button>
         <button type="button" class="sidebar-nav-item" data-nav-tab="analytics" onclick="switchConsoleView('analytics')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
@@ -394,7 +886,6 @@
       </div>
     </aside>
 
-    <!-- MOBILE TOP BAR -->
     <header id="mobileTopbar" class="app-topbar">
       <div class="app-topbar-brand">
         <img src="assets/ORBIZ-LOGO.png" alt="Logo Orbiz" aria-hidden="true" style="width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; display: block;">
@@ -406,11 +897,9 @@
       </div>
     </header>
 
-    <!-- MAIN CONTENT -->
     <div class="app-main">
       <div class="app-content">
 
-        <!-- VIEW 1: HOME -->
         <div id="viewHomePanel">
           <header id="sectionOverview" class="console-greeting-card">
             <div style="min-width: 0;">
@@ -442,7 +931,7 @@
                 <span class="kpi-icon-badge">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 </span>
-                <span id="kpiFocusTimeVal" class="kpi-metric-value tabular-num">6h 24m</span>
+                <span id="kpiFocusTimeVal" class="kpi-metric-value tabular-num">0h</span>
               </div>
               <div class="kpi-card-title">Focus Time</div>
               <div class="kpi-card-sub">Active Shift</div>
@@ -490,123 +979,262 @@
           </div>
         </div>
 
-        <!-- VIEW 2: SIARAN / LIVE -->
         <div id="viewSiaranPanel" class="is-hidden">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
             <div>
-              <p class="console-greeting-sub">Eksekusi Siaran &amp; Studio</p>
-              <h2 class="console-greeting-title" style="font-size: 22px;">Siaran &amp; Live</h2>
+              <p class="console-greeting-sub">Eksekusi Activity &amp; Studio</p>
+              <h2 class="console-greeting-title" style="font-size: 22px;">Activity &amp; Live</h2>
             </div>
             <button type="button" class="btn btn-wire" onclick="switchConsoleView('home')">Kembali ke Home</button>
           </div>
 
-          <div class="bento-grid">
+          <div class="activity-nav-strip" role="tablist" aria-label="Navigasi Modul Activity & Live">
+            <button type="button" class="activity-nav-tab is-active" role="tab" aria-selected="true" data-activity-tab="handover" onclick="switchActivityMainTab('handover')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+              <span>Handover</span>
+            </button>
+
+            <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="rundown" onclick="switchActivityMainTab('rundown')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Rundown &amp; Shift</span>
+            </button>
+
+            <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="running" onclick="switchActivityMainTab('running')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Running Live</span>
+            </button>
+
+            <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="readiness" onclick="switchActivityMainTab('readiness')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <span>Live Readiness</span>
+            </button>
+
+            <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="sku" onclick="switchActivityMainTab('sku')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              <span>Audit SKU</span>
+            </button>
+
+            <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="gmv" onclick="switchActivityMainTab('gmv')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <span>Insert GMV</span>
+            </button>
+
+            <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="import" onclick="switchActivityMainTab('import')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Import Jadwal</span>
+            </button>
+          </div>
+
+          <div id="activityPaneHandover" class="activity-tab-pane is-active" role="tabpanel">
+            <section class="bento-card">
+              <div class="handover-section-top">
+                <div>
+                  <div class="bento-tag">Serah Terima Lintas Shift &bull; MOD &amp; PIC</div>
+                  <h3 style="margin-top: 2px;">Handover Shift</h3>
+                </div>
+                <button type="button" id="btnToggleAddHandover" class="btn-add-handover" onclick="toggleHandoverComposer()">
+                  <span>+</span>
+                  <span>Add Handover</span>
+                </button>
+              </div>
+
+              <div id="handoverComposerBox" class="handover-composer-box" style="display: none;">
+                <form id="quickHandoverForm" onsubmit="submitQuickHandover(event)">
+                  <input type="hidden" id="handoverEditId" value="">
+                  <div class="form-group">
+                    <label for="quickHandoverTarget">Handover Kepada (Opsional)</label>
+                    <input type="text" id="quickHandoverTarget" placeholder="Contoh: Shift Sore / MOD Banyu" oninput="syncHandoverFields('quick')">
+                  </div>
+                  <div class="form-group">
+                    <label for="quickHandoverNote">Catatan Handover</label>
+                    <textarea id="quickHandoverNote" rows="3" placeholder="Tulis catatan handover shift..." oninput="syncHandoverFields('quick')" required></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                      <input type="checkbox" id="quickHandoverDone" style="width: auto;">
+                      <span>Sudah selesai</span>
+                    </label>
+                  </div>
+                  <div class="btn-row">
+                    <button type="submit" id="btnQuickHandoverSubmit" class="btn btn-vermilion">Simpan Handover</button>
+                    <button type="button" class="btn btn-wire" onclick="toggleHandoverComposer(false)">Batal</button>
+                  </div>
+                </form>
+              </div>
+
+              <div id="handoverHistoryList" class="handover-feed-list"></div>
+            </section>
+          </div>
+
+          <div id="activityPaneRundown" class="activity-tab-pane" role="tabpanel">
             <section class="bento-card">
               <div class="bento-header">
                 <div>
                   <div class="bento-tag">Referensi Jadwal</div>
                   <h3>Rundown &amp; Shift</h3>
-                  <p id="todayAbsenSummary" class="bento-desc">Akses sheet shift dan portal enabler.</p>
+                  <p id="todayAbsenSummary" class="bento-desc">Akses sheet pembagian shift harian dan portal enabler studio.</p>
                 </div>
               </div>
               <div class="btn-row">
-                <a href="https://docs.google.com/spreadsheets/d/1H1N2DnziG-GLMvZ-SbBYuawyh1VwoD0dn1zm8u-DVi0/edit?gid=569609426#gid=569609426" target="_blank" class="btn btn-wire">Jadwal Shift</a>
+                <a href="https://docs.google.com/spreadsheets/d/1H1N2DnziG-GLMvZ-SbBYuawyh1VwoD0dn1zm8u-DVi0/edit?gid=569609426#gid=569609426" target="_blank" class="btn btn-vermilion">Buka Jadwal Shift</a>
                 <a href="https://www.enabler.orbiz.id/" target="_blank" class="btn btn-wire">Portal Enabler</a>
               </div>
             </section>
+          </div>
 
-            <section id="cardRoleOperator" class="bento-card" style="display: none;">
+          <div id="activityPaneRunning" class="activity-tab-pane" role="tabpanel">
+            <div class="bento-grid">
+              <section id="cardRoleOperator" class="bento-card">
+                <div class="bento-header">
+                  <div>
+                    <div class="bento-tag">Rasio 1:5 &bull; Live Session</div>
+                    <h3>Running Live</h3>
+                    <p class="bento-desc">Catat sesi LIVE berjalan, status audio/visual, atau log backup host.</p>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-vermilion" onclick="openRunningModal()">Input Sesi Siaran</button>
+                  <button type="button" class="btn btn-wire" onclick="openBackupHostModal()">Log Backup Host</button>
+                </div>
+              </section>
+
+              <section id="cardRoleMonitoring" class="bento-card" style="display: none;">
+                <div class="bento-header">
+                  <div>
+                    <div class="bento-tag">1-Tap QC &bull; Host QC &bull; Archive</div>
+                    <h3>Monitoring Live Hub</h3>
+                    <p class="bento-desc">Patroli live, QC host &amp; verifikasi rekaman lokal.</p>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                  <button type="button" class="btn btn-vermilion" style="width: 100%;" onclick="openQcPatrolModal()">1-Tap Patroli QC Live</button>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-wire" onclick="openHostReportModal()">Host QC Report</button>
+                    <button type="button" class="btn btn-stark-white" onclick="openMonitoringModal()">Archive Shift Log</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div id="activityPaneReadiness" class="activity-tab-pane" role="tabpanel">
+            <section id="cardRoleMOD" class="bento-card">
               <div class="bento-header">
                 <div>
-                  <div class="bento-tag">Rasio 1:5 &bull; Live Session</div>
-                  <h3>Running Live</h3>
-                  <p class="bento-desc">Catat sesi LIVE berjalan atau backup host.</p>
+                  <div class="bento-tag">MOD &amp; PIC Studio Check</div>
+                  <h3>Live Readiness</h3>
+                  <p class="bento-desc">Pastikan kesiapan koneksi, perangkat audio/visual studio, akun live, dan kehadiran host sebelum sesi berjalan.</p>
                 </div>
               </div>
               <div class="btn-row">
-                <button class="btn btn-vermilion" onclick="openRunningModal()">Input Sesi Siaran</button>
-                <button class="btn btn-wire" onclick="openBackupHostModal()">Log Backup Host</button>
+                <button type="button" class="btn btn-vermilion" onclick="openModReportAt('readiness', 'modShift')">Cek &amp; Isi Readiness</button>
+                <button type="button" class="btn btn-wire" onclick="openFacilityModal()">Facility Report</button>
               </div>
             </section>
+          </div>
 
-            <section id="cardRoleMOD" class="bento-card bento-span-2" style="display: none;">
+          <div id="activityPaneSku" class="activity-tab-pane" role="tabpanel">
+            <section class="bento-card">
+              <div class="handover-section-top">
+                <div>
+                  <div class="bento-tag">Database Running Live &bull; Semua Role</div>
+                  <h3 style="margin-top: 2px;">Audit SKU OOS &amp; Error</h3>
+                </div>
+                <button type="button" id="btnToggleAddSku" class="btn-add-handover" onclick="toggleSkuComposer()">
+                  <span>+</span>
+                  <span>Add Report SKU</span>
+                </button>
+              </div>
+
+              <div id="skuComposerBox" class="handover-composer-box" style="display: none;">
+                <form id="quickSkuForm" onsubmit="submitQuickSkuReport(event)">
+                  <input type="hidden" id="skuEditId" value="">
+
+                  <div class="form-group">
+                    <label>Claim Brand (Mengikuti Data Live MOD/PIC, dapat diubah)</label>
+                    <div class="sku-claim-grid">
+                      <div class="sku-combo-wrap" id="skuBrandDropdownWrap">
+                        <div class="sku-combo-field">
+                          <input
+                            type="text"
+                            id="skuBrandInput"
+                            class="sku-combo-input"
+                            placeholder="Nama Brand (pilih atau ketik custom)"
+                            autocomplete="off"
+                            onfocus="openSkuBrandDropdown()"
+                            onclick="event.stopPropagation(); openSkuBrandDropdown()"
+                            oninput="onSkuBrandTyping(this.value)"
+                          >
+                          <button
+                            type="button"
+                            class="sku-combo-toggle-btn"
+                            aria-label="Buka pilihan brand"
+                            onclick="event.stopPropagation(); toggleSkuBrandDropdown()"
+                          >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                          </button>
+                        </div>
+                        <div class="sku-combo-menu" id="skuBrandDropdownMenu"></div>
+                      </div>
+
+                      <select id="skuPlatformInput">
+                        <option value="TikTok">TikTok</option>
+                        <option value="Shopee">Shopee</option>
+                      </select>
+                      <input type="date" id="skuDateInput">
+                    </div>
+                    <button type="button" class="btn btn-wire" style="width: 100%;" onclick="addSkuBrandClaimRow()">+ Tambah Claim Brand</button>
+                    <div id="skuClaimListContainer" class="sku-claim-chips"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="skuDetailNote">Detail SKU (Catatan Manual)</label>
+                    <textarea id="skuDetailNote" rows="3" placeholder="Tulis detail temuan SKU OOS / error keranjang / stok..." required></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                      <input type="checkbox" id="skuReportedCheck" style="width: auto;">
+                      <span>Sudah Reported</span>
+                    </label>
+                  </div>
+
+                  <div class="btn-row">
+                    <button type="submit" id="btnQuickSkuSubmit" class="btn btn-vermilion">Simpan Report SKU</button>
+                    <button type="button" class="btn btn-wire" onclick="toggleSkuComposer(false)">Batal</button>
+                  </div>
+                </form>
+              </div>
+
+              <div id="skuHistoryList" class="handover-feed-list"></div>
+            </section>
+          </div>
+
+          <div id="activityPaneGmv" class="activity-tab-pane" role="tabpanel">
+            <section class="bento-card">
               <div class="bento-header">
                 <div>
-                  <div class="bento-tag">Performance, SKU, Host &amp; Handover</div>
-                  <h3>MOD Control Hub</h3>
-                  <p class="bento-desc">Kelola GMV brand log, audit SKU, report host &amp; handover shift.</p>
+                  <div class="bento-tag">Brand Ownership &amp; Backfill</div>
+                  <h3>Insert GMV Log</h3>
+                  <p class="bento-desc">Pilih brand aktif yang ditangani, platform (termasuk backfill Shopee H+1/H+2), dan tanggal pencatatan.</p>
                 </div>
               </div>
-              <div class="wallet-stack-holder" onclick="this.classList.toggle('expanded')">
-                <div class="wallet-header-bar">
-                  <span class="wallet-status-global">Shift Aktif: 3 Modul</span>
-                  <span>[ Klik untuk buka tumpukan ]</span>
-                </div>
-                <div class="wallet-cards-container">
-                  <div class="wallet-card-item wallet-card-1" onclick="event.stopPropagation(); openModModal()">
-                    <div class="wallet-card-content">
-                      <div class="wallet-card-icon">01</div>
-                      <div>
-                        <div class="wallet-card-title">Live Readiness &amp; Studio</div>
-                        <div class="wallet-card-subtitle">Kesiapan studio &amp; perangkat</div>
-                      </div>
-                    </div>
-                    <div class="wallet-card-action-badge">Buka &rarr;</div>
-                  </div>
-                  <div class="wallet-card-item wallet-card-2" onclick="event.stopPropagation(); openModModal()">
-                    <div class="wallet-card-content">
-                      <div class="wallet-card-icon">02</div>
-                      <div>
-                        <div class="wallet-card-title">Isi GMV &amp; Brand Ownership</div>
-                        <div class="wallet-card-subtitle">Brand, platform &amp; rentang sesi</div>
-                      </div>
-                    </div>
-                    <div class="wallet-card-action-badge">Input &rarr;</div>
-                  </div>
-                  <div class="wallet-card-item wallet-card-3" onclick="event.stopPropagation(); openModModal()">
-                    <div class="wallet-card-content">
-                      <div class="wallet-card-icon">03</div>
-                      <div>
-                        <div class="wallet-card-title">Audit SKU &amp; Handover</div>
-                        <div class="wallet-card-subtitle">SKU OOS/Error &amp; handover lintas shift</div>
-                      </div>
-                    </div>
-                    <div class="wallet-card-action-badge">Report &rarr;</div>
-                  </div>
-                </div>
-                <div class="wallet-footer-hint">Klik kartu untuk ekspansi &bull; MOD Report</div>
+              <div class="btn-row" style="margin-bottom: 14px;">
+                <button type="button" class="btn btn-vermilion" onclick="openModReportAt('gmv', 'modGmvBrand')">Tambah Brand Log</button>
               </div>
-              <div class="btn-row" style="margin-top: 14px;">
-                <button class="btn btn-stark-white" onclick="openModModal()">MOD Shift Report</button>
-                <button class="btn btn-wire" onclick="openFacilityModal()">Facility Report</button>
-              </div>
+              <div id="gmvHistoryList" class="handover-feed-list"></div>
             </section>
+          </div>
 
-            <section id="cardRoleMonitoring" class="bento-card" style="display: none;">
-              <div class="bento-header">
-                <div>
-                  <div class="bento-tag">1-Tap QC &bull; Host QC &bull; Archive</div>
-                  <h3>Monitoring Live Hub</h3>
-                  <p class="bento-desc">Patroli live, QC host &amp; verifikasi rekaman lokal.</p>
-                </div>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button class="btn btn-vermilion" style="width: 100%;" onclick="openQcPatrolModal()">1-Tap Patroli QC Live</button>
-                <div class="btn-row">
-                  <button class="btn btn-wire" onclick="openHostReportModal()">Host QC Report</button>
-                  <button class="btn btn-stark-white" onclick="openMonitoringModal()">Archive Shift Log</button>
-                </div>
-              </div>
-            </section>
-
-            <section id="sharedScheduleUploadCard" class="bento-card bento-span-2" style="display: none;">
+          <div id="activityPaneImport" class="activity-tab-pane" role="tabpanel">
+            <section id="sharedScheduleUploadCard" class="bento-card">
               <div class="bento-tag">Schedule-Driven Mission Engine</div>
-              <h3 style="font-size: 16px; margin-bottom: 6px;">Upload Jadwal Live (.xlsx / .csv)</h3>
-              <p class="bento-desc" style="margin-bottom: 12px;">Target misi otomatis menyesuaikan kepadatan jadwal yang di-import.</p>
+              <h3 style="font-size: 16px; margin-bottom: 6px;">Import Jadwal Live (.xlsx / .csv)</h3>
+              <p class="bento-desc" style="margin-bottom: 12px;">Target misi harian otomatis menyesuaikan kepadatan jadwal yang di-import.</p>
               <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                 <input type="file" id="picExcelInput" accept=".xlsx,.xls,.csv" style="font-size: 12px; flex: 1; min-width: 180px;">
-                <button id="btnImportJadwal" class="btn btn-vermilion" onclick="handleUploadJadwalExcel()">Import Jadwal</button>
-                <button id="btnClearJadwal" class="btn btn-danger" onclick="handleClearJadwal()">Hapus Jadwal</button>
+                <button type="button" id="btnImportJadwal" class="btn btn-vermilion" onclick="handleUploadJadwalExcel()">Import Jadwal</button>
+                <button type="button" id="btnClearJadwal" class="btn btn-danger" onclick="handleClearJadwal()">Hapus Jadwal</button>
               </div>
               <label style="display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--text-muted);">
                 <input type="checkbox" id="replaceJadwalCheck" style="width: auto;">
@@ -616,7 +1244,7 @@
             </section>
           </div>
 
-          <div id="picApprovalSection" style="display: none;">
+          <div id="picApprovalSection" style="display: none; margin-top: 16px;">
             <div class="bento-section-label">PIC Control &amp; Audit</div>
             <div class="bento-grid">
               <section class="bento-card bento-span-2">
@@ -624,7 +1252,7 @@
                 <h3 style="font-size: 16px; margin-bottom: 10px;">Reset Poin XP Kru</h3>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
                   <select id="picResetNameSelect" style="flex: 1; min-width: 180px;"></select>
-                  <button id="btnPicResetName" class="btn btn-danger" onclick="handleResetRolePoints('name')">Reset Kru</button>
+                  <button type="button" id="btnPicResetName" class="btn btn-danger" onclick="handleResetRolePoints('name')">Reset Kru</button>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                   <select id="picResetRoleSelect" style="flex: 1; min-width: 180px;">
@@ -634,7 +1262,7 @@
                     <option value="MOD">Reset Role MOD</option>
                     <option value="MONITORING">Reset Role MONITORING</option>
                   </select>
-                  <button id="btnPicResetRole" class="btn btn-danger" onclick="handleResetRolePoints('role')">Reset Role</button>
+                  <button type="button" id="btnPicResetRole" class="btn btn-danger" onclick="handleResetRolePoints('role')">Reset Role</button>
                 </div>
               </section>
 
@@ -652,13 +1280,13 @@
                   </select>
                 </div>
                 <div class="form-group"><input type="text" id="glitchKeterangan" placeholder="Detail kejadian"></div>
-                <button class="btn btn-danger" style="width: 100%;" onclick="submitGlitchData()">Simpan Audit Glitch</button>
+                <button type="button" class="btn btn-danger" style="width: 100%;" onclick="submitGlitchData()">Simpan Audit Glitch</button>
               </section>
 
               <section class="bento-card bento-span-2">
                 <div class="logbook-deck-header">
                   <h3 style="font-size: 16px;">Approval Jam Over (&gt; 8 Jam)</h3>
-                  <button onclick="loadKpiDashboard()" class="btn-export-pill">Muat Ulang</button>
+                  <button type="button" onclick="loadKpiDashboard()" class="btn-export-pill">Muat Ulang</button>
                 </div>
                 <div class="table-viewport-box">
                   <table>
@@ -671,7 +1299,7 @@
               <section class="bento-card bento-span-full">
                 <div class="logbook-deck-header">
                   <h3 style="font-size: 16px;">Koreksi Absen</h3>
-                  <button onclick="loadPendingCorrections()" class="btn-export-pill">Muat Ulang</button>
+                  <button type="button" onclick="loadPendingCorrections()" class="btn-export-pill">Muat Ulang</button>
                 </div>
                 <div class="table-viewport-box">
                   <table>
@@ -684,7 +1312,6 @@
           </div>
         </div>
 
-        <!-- VIEW 3: ANALYTICS -->
         <div id="viewAnalyticsPanel" class="is-hidden">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
             <div>
@@ -695,17 +1322,25 @@
           </div>
 
           <div class="bento-grid">
-            <section class="bento-card bento-span-full">
-              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
+            <section class="bento-card bento-span-full analytics-chart-card" style="grid-column: 1 / -1;">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
                 <div>
-                  <div id="monthlyAvgValue" class="tabular-num" style="font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--accent-primary);">94.2%</div>
-                  <div style="font-size: 12px; color: var(--text-muted);">Rata-rata harian dari akumulasi penyelesaian tugas day-by-day</div>
+                  <div id="monthlyAvgValue" class="tabular-num" style="font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--accent-primary);">0%</div>
+                  <div id="monthlyAvgSubtitle" style="font-size: 12px; color: var(--text-muted);">Rata-rata harian dari data input aktual bulan berjalan</div>
                 </div>
-                <span id="monthlySelectedBadge" class="tabular-num" style="font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; border-radius: 999px; background: var(--accent-subtle); color: var(--accent-badge-text); font-weight: 700;">Hari ke-8: 96%</span>
               </div>
 
-              <svg id="monthlyAreaChart" viewBox="0 0 600 150" style="width: 100%; height: 150px; display: block; overflow: visible;"></svg>
-              <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+              <div id="monthlyChartStage" class="monthly-chart-stage" aria-label="Grafik aktivitas harian, geser langsung pada grafik untuk melihat detail per tanggal">
+                <svg id="monthlyAreaChart" viewBox="0 0 800 165" preserveAspectRatio="none" class="monthly-area-svg"></svg>
+                <div id="monthlyScrubberLine" class="monthly-scrubber-line"></div>
+                <div id="monthlySlideReadout" class="monthly-slide-readout tabular-num">
+                  <div id="monthlySelectedDate" style="font-weight: 700; color: #e2e8f0; margin-bottom: 2px;">--/--/--</div>
+                  <div style="color: #cbd5e1;">total activity : <strong id="monthlySelectedActivity" style="color: #a5b4fc; font-weight: 700;">0%</strong></div>
+                  <div style="color: #cbd5e1;">running : <strong id="monthlySelectedRunning" style="color: #38bdf8; font-weight: 700;">0</strong> sesi</div>
+                </div>
+              </div>
+
+              <div id="monthlyAxisLabels" class="monthly-axis-labels">
                 <span>D1</span><span>D5</span><span>D10</span><span>D15</span><span>D20</span><span>D25</span><span>D30</span>
               </div>
             </section>
@@ -726,7 +1361,7 @@
                   <div class="bento-tag">Peringkat Kru</div>
                   <h3 style="font-size: 16px;">Leaderboard Crew</h3>
                 </div>
-                <button onclick="loadKpiDashboard()" class="btn-export-pill">Refresh</button>
+                <button type="button" onclick="loadKpiDashboard()" class="btn-export-pill">Refresh</button>
               </div>
               <div class="table-viewport-box">
                 <table>
@@ -746,7 +1381,6 @@
           </div>
         </div>
 
-        <!-- VIEW 4: LOGBOOK -->
         <div id="viewLogbookPanel" class="is-hidden">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
             <div>
@@ -778,7 +1412,6 @@
           </section>
         </div>
 
-        <!-- VIEW 5: ABSEN / KEHADIRAN FULLSCREEN -->
         <div id="viewAbsenPanel" class="is-hidden">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
             <button type="button" class="btn btn-wire" onclick="switchConsoleView('home')">&larr; Kembali ke Home</button>
@@ -831,7 +1464,6 @@
       </div>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION -->
     <nav class="app-bottom-nav" aria-label="Navigasi Utama">
       <button type="button" class="bottom-nav-item active" data-nav-tab="home" onclick="switchConsoleView('home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -840,7 +1472,7 @@
 
       <button type="button" class="bottom-nav-item" data-nav-tab="siaran" onclick="switchConsoleView('siaran')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        <span class="bottom-nav-label">Siaran</span>
+        <span class="bottom-nav-label">Activity</span>
       </button>
 
       <div class="bottom-nav-absen-wrap">
@@ -863,7 +1495,6 @@
 
   </div>
 
-  <!-- MODAL PROFIL -->
   <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -903,7 +1534,6 @@
     </div>
   </div>
 
-  <!-- MODAL CROPPER & LIGHTBOX -->
   <div id="imageCropperModal" class="modal-backdrop" style="z-index: 1200;">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -934,7 +1564,6 @@
     </div>
   </div>
 
-  <!-- MODAL PRESENSI -->
   <div id="attendanceModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -975,7 +1604,6 @@
     </div>
   </div>
 
-  <!-- MODAL KOREKSI ABSEN -->
   <div id="correctionModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -1024,7 +1652,6 @@
     </div>
   </div>
 
-  <!-- MODAL RUNNING LIVE -->
   <div id="runningModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -1079,7 +1706,7 @@
         <div class="form-group">
           <label>Visual Output</label>
           <div class="radio-agency-selector">
-            <label class="radio-label-tile"><input type="radio" name="runVisual" value="Aman / Normal" checked> Aman / Normal</label>
+            <label class="radio-label-tile"><input type="radio" name="runAudio" value="Aman / Normal" checked style="display:none;"><input type="radio" name="runVisual" value="Aman / Normal" checked> Aman / Normal</label>
             <label class="radio-label-tile"><input type="radio" name="runVisual" value="Kendala Visual"> Kendala Visual</label>
           </div>
         </div>
@@ -1095,7 +1722,6 @@
     </div>
   </div>
 
-  <!-- MODAL BACKUP HOST -->
   <div id="backupHostModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -1133,81 +1759,94 @@
     </div>
   </div>
 
-  <!-- MODAL MOD REPORT -->
   <div id="modModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
-        <h3>MOD Shift Report &amp; Handover</h3>
+        <h3 id="modModalTitle">MOD Shift Report &amp; Live Readiness</h3>
         <button type="button" class="btn-close-x" onclick="document.getElementById('modModal').style.display='none'">&times;</button>
       </div>
+
       <form onsubmit="submitModData(event)">
-        <div class="form-group">
-          <label>Shift Bertugas</label>
-          <select id="modShift">
-            <option value="Shift Kalong (00.00-09.00)">Shift Kalong (00.00 - 09.00)</option>
-            <option value="Shift Early (06.00-14.00)">Shift Early (06.00 - 14.00)</option>
-            <option value="Shift Pagi (08.00-17.00)" selected>Shift Pagi (08.00 - 17.00)</option>
-            <option value="Shift Sore (15.00-24.00)">Shift Sore (15.00 - 24.00)</option>
-            <option value="Shift Late (18.00-02.00)">Shift Late Night (18.00 - 02.00)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Brand Log (H / H-1 / H-2 Shopee)</label>
-          <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-            <input type="text" id="modGmvBrand" placeholder="Nama Brand">
-            <select id="modGmvPlatform"><option value="TikTok">TikTok</option><option value="Shopee">Shopee</option></select>
-            <input type="date" id="modGmvTanggal">
+        <div id="modSectionReadiness" class="mod-form-section is-active">
+          <div class="mod-form-section-head">Live Readiness &amp; Kesiapan Studio</div>
+          <div class="form-group">
+            <label for="modShift">Shift Bertugas (Otomatis dari Check-In)</label>
+            <select id="modShift" onchange="autoSyncModSessionCount()">
+              <option value="Shift Kalong (00.00 - 09.00)">Shift Kalong (00.00 - 09.00)</option>
+              <option value="Shift Early (06.00 - 14.00)">Shift Early (06.00 - 14.00)</option>
+              <option value="Shift Pagi (08.00 - 17.00)" selected>Shift Pagi (08.00 - 17.00)</option>
+              <option value="Shift Sore (15.00 - 24.00)">Shift Sore (15.00 - 24.00)</option>
+              <option value="Shift Late Night (18.00 - 02.00)">Shift Late Night (18.00 - 02.00)</option>
+            </select>
           </div>
-          <button type="button" class="btn btn-wire" style="width: 100%;" onclick="addModBrandGmvRow()">+ Tambah Claim Brand</button>
-          <div id="modGmvContainer" style="margin-top: 8px; font-size: 12px;"></div>
+          <div class="form-group">
+            <label for="modTotalSesi">Total Sesi Live (Otomatis dari Database Running Live)</label>
+            <input type="number" id="modTotalSesi" required placeholder="Otomatis terisi sesuai jadwal shift">
+          </div>
+          <div class="form-group">
+            <label for="modStatusStudio">Status Studio &amp; Akun</label>
+            <select id="modStatusStudio">
+              <option value="Aman - Seluruh Studio dan Akun Aman">Aman - Seluruh Studio dan Akun Aman</option>
+              <option value="Terjadi Kendala">Terjadi Kendala</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="modDetailStudio">Detail Kendala Studio</label>
+            <input type="text" id="modDetailStudio" placeholder="Isi jika terjadi kendala studio / perangkat / akun">
+          </div>
         </div>
-        <div class="form-group">
-          <label>Total Sesi Live</label>
-          <input type="number" id="modTotalSesi" required placeholder="Contoh: 24">
+
+        <div id="modSectionSku" class="mod-form-section">
+          <div class="mod-form-section-head">Audit SKU OOS &amp; Error</div>
+          <div class="form-group">
+            <label for="modKondisiSku">Kondisi SKU</label>
+            <select id="modKondisiSku">
+              <option value="Aman (Zero SKU OOS & Error)">Aman (Zero SKU OOS &amp; Error)</option>
+              <option value="Ada Temuan SKU OOS / Error">Ada Temuan SKU OOS / Error</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="modDetailSku">Detail SKU</label>
+            <input type="text" id="modDetailSku" placeholder="Detail jika ada temuan SKU OOS / Error">
+          </div>
         </div>
-        <div class="form-group">
-          <label>Status Input Data Performance</label>
-          <select id="modStatusPerf">
-            <option value="Lengkap 100%">Lengkap 100%</option>
-            <option value="Parsial">Parsial</option>
-          </select>
+
+        <div id="modSectionGmv" class="mod-form-section">
+          <div class="mod-form-section-head">Insert GMV &amp; Brand Ownership</div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Brand Log (H / H-1 / H-2 Shopee)</label>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+              <input type="text" id="modGmvBrand" placeholder="Nama Brand">
+              <select id="modGmvPlatform">
+                <option value="TikTok">TikTok</option>
+                <option value="Shopee">Shopee</option>
+                <option value="Tiktok & Shopee">Tiktok & Shopee</option>
+              </select>
+              <input type="text" id="modGmvTanggal" readonly />
+            </div>
+            <button type="button" class="btn btn-wire" style="width: 100%;" onclick="addModBrandGmvRow()">+ Tambah Claim Brand</button>
+            <div id="modGmvContainer" style="margin-top: 8px; font-size: 12px;"></div>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Audit SKU OOS &amp; Error</label>
-          <select id="modKondisiSku">
-            <option value="Aman (Zero SKU OOS & Error)">Aman (Zero SKU OOS &amp; Error)</option>
-            <option value="Ada Temuan SKU OOS / Error">Ada Temuan SKU OOS / Error</option>
-          </select>
+
+        <div id="modSectionHandover" class="mod-form-section">
+          <div class="mod-form-section-head">Handover &amp; Tutup Shift</div>
+          <div class="form-group">
+            <label for="handoverTarget">Handover Kepada</label>
+            <input type="text" id="handoverTarget" placeholder="Contoh: Shift Sore / MOD Banyu" oninput="syncHandoverFields('modal')">
+          </div>
+          <div class="form-group">
+            <label for="handoverNote">Catatan Handover</label>
+            <textarea id="handoverNote" rows="2" placeholder="Pending task atau catatan lintas shift" oninput="syncHandoverFields('modal')"></textarea>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input type="checkbox" id="modSmoothNightCheck" style="width: auto;">
+              <span>Shift ditutup aman tanpa kendala Studio &amp; SKU</span>
+            </label>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Detail SKU</label>
-          <input type="text" id="modDetailSku" placeholder="Detail jika ada temuan">
-        </div>
-        <div class="form-group">
-          <label>Report Host</label>
-          <select id="modStatusHost">
-            <option value="Aman - Seluruh Host Lancar">Aman - Seluruh Host Lancar</option>
-            <option value="Ada Kendala Host">Ada Kendala Host</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Detail Report Host</label>
-          <input type="text" id="modDetailHost" placeholder="Detail jika ada kendala">
-        </div>
-        <div class="form-group">
-          <label>Handover Kepada</label>
-          <input type="text" id="handoverTarget" placeholder="Contoh: Shift Sore / MOD Banyu">
-        </div>
-        <div class="form-group">
-          <label>Catatan Handover</label>
-          <textarea id="handoverNote" rows="2" placeholder="Pending task atau catatan lintas shift"></textarea>
-        </div>
-        <div class="form-group">
-          <label style="display: flex; align-items: center; gap: 8px;">
-            <input type="checkbox" id="modSmoothNightCheck" style="width: auto;">
-            <span>Shift ditutup aman tanpa kendala SKU &amp; Host</span>
-          </label>
-        </div>
+
         <div class="modal-submit-row">
           <button type="button" class="btn btn-wire" onclick="document.getElementById('modModal').style.display='none'">Batal</button>
           <button type="submit" id="btnSubMod" class="btn btn-vermilion">Simpan MOD Report</button>
@@ -1216,7 +1855,6 @@
     </div>
   </div>
 
-  <!-- MODAL QC PATROL, HOST QC, ARCHIVE & FACILITY -->
   <div id="qcPatrolModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -1379,13 +2017,1670 @@
 
   <script>
     const consoleMissions = [
-      { id: 'absen', title: 'Presensi Tepat Waktu', sub: 'Check-in masuk shift', current: 1, target: 1, unit: 'Hadir', isAttendance: true },
-      { id: 'live', title: 'Running Live Stream', sub: 'TikTok Shop & Shopee Live', current: 2, target: 4, unit: 'Sesi' },
-      { id: 'audit', title: 'Audit SKU & Handover', sub: 'Cek stok & catatan shift', current: 2, target: 3, unit: 'Brand' },
-      { id: 'data', title: 'Input Data & Monitoring', sub: 'Logbook harian studio', current: 1, target: 2, unit: 'Laporan' }
+      { id: 'absen', title: 'Presensi Tepat Waktu', sub: 'Check-in masuk shift', current: 0, target: 1, unit: 'Hadir', isAttendance: true },
+      { id: 'live', title: 'Running Live Stream', sub: 'TikTok Shop & Shopee Live', current: 0, target: 5, unit: 'Sesi' },
+      { id: 'audit', title: 'Audit SKU & Handover', sub: 'Cek stok & catatan shift', current: 0, target: 3, unit: 'Brand' },
+      { id: 'data', title: 'Input Data & Monitoring', sub: 'Logbook harian studio', current: 0, target: 2, unit: 'Laporan' }
     ];
 
-    const monthlyDailySeries = [88, 90, 91, 89, 93, 95, 92, 96, 94, 95, 93, 97, 96, 94, 95, 92, 96, 97, 95, 94, 96, 95, 94, 96, 95, 94, 96, 95, 96, 97];
+    function buildEmptyMonthAnalyticsSeries() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayDay = now.getDate();
+      const out = [];
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dd = String(day).padStart(2, '0');
+        const mm = String(month + 1).padStart(2, '0');
+        out.push({
+          day,
+          date: `${year}-${mm}-${dd}`,
+          activityPct: 0,
+          running: 0,
+          backup: 0,
+          hasAbsen: false,
+          isFuture: day > todayDay
+        });
+      }
+      return out;
+    }
+
+    let monthlyAnalyticsSeries = buildEmptyMonthAnalyticsSeries();
+    let currentChartActiveIdx = Math.max(0, new Date().getDate() - 1);
+    let isMonthlySlidingActive = false;
+
+    const ACTIVITY_TAB_PANE_MAP = {
+      handover: 'activityPaneHandover',
+      rundown: 'activityPaneRundown',
+      running: 'activityPaneRunning',
+      readiness: 'activityPaneReadiness',
+      sku: 'activityPaneSku',
+      gmv: 'activityPaneGmv',
+      import: 'activityPaneImport'
+    };
+
+    const MOD_TAB_SECTION_MAP = {
+      readiness: {
+        sectionId: 'modSectionReadiness',
+        title: 'Live Readiness & Kesiapan Studio',
+        submitLabel: 'Simpan Live Readiness'
+      },
+      sku: {
+        sectionId: 'modSectionSku',
+        title: 'Audit SKU OOS & Error',
+        submitLabel: 'Simpan Audit SKU'
+      },
+      gmv: {
+        sectionId: 'modSectionGmv',
+        title: 'Insert GMV & Brand Ownership',
+        submitLabel: 'Simpan Brand Log'
+      },
+      handover: {
+        sectionId: 'modSectionHandover',
+        title: 'Handover & Tutup Shift',
+        submitLabel: 'Simpan Handover'
+      }
+    };
+
+    let activeModSectionKey = 'readiness';
+    const HANDOVER_STORAGE_KEY = 'orbiz_shared_handover_v1';
+    const SKU_STORAGE_KEY = 'orbiz_shared_sku_audit_v1';
+
+    function getJakartaMonthKey(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit'
+      }).formatToParts(d);
+      const y = parts.find((p) => p.type === 'year')?.value || String(d.getFullYear());
+      const m = parts.find((p) => p.type === 'month')?.value || String(d.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function getJakartaTodayIso() {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date(Date.now()));
+    }
+
+    function formatGmvTimestampLabel(rawTs, fallbackDate) {
+      if (!rawTs) return fallbackDate || getJakartaTodayIso();
+      const d = new Date(rawTs);
+      if (Number.isNaN(d.getTime())) return String(rawTs);
+      const yyyy = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(d);
+      const hm = new Intl.DateTimeFormat("id-ID", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(d).replace(".", ":");
+      return `${yyyy} • ${hm} WIB`;
+    }
+
+    function normalizeServerGmvList(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const activeMonth = getJakartaMonthKey(Date.now());
+
+      return rawList
+        .map((row, idx) => {
+          if (!row) return null;
+          const rawTimestamp = row.timestamp || row.Timestamp || row.createdAt || "";
+          const parsedMs = rawTimestamp ? Date.parse(String(rawTimestamp)) : NaN;
+          const ts = Number.isFinite(parsedMs) ? parsedMs : Date.now();
+
+          const tanggalSesi = String(
+            row.tanggalSesi || row.Tanggal_Sesi || row.tanggal || getJakartaTodayIso()
+          ).slice(0, 10);
+
+          const itemMonth =
+            getJakartaMonthKey(ts) ||
+            (/^\d{4}-\d{2}/.test(tanggalSesi) ? tanggalSesi.slice(0, 7) : activeMonth);
+
+          // Reset otomatis setiap berganti bulan (hanya tampilkan bulan aktif)
+          if (itemMonth !== activeMonth) return null;
+
+          const namaMod = String(
+            row.namaMod || row.Nama_MOD || row.nama || row.author || "MOD / PIC"
+          ).trim();
+          const brand = String(row.brand || row.Brand || "").trim();
+          const platform = String(row.platform || row.Platform || "TikTok").trim() || "TikTok";
+          const sesi = String(row.sesi || row.Sesi || "-").trim() || "-";
+          const statusKlaim = String(row.statusKlaim || row.Status_Klaim || "Claimed").trim() || "Claimed";
+
+          if (!brand) return null;
+
+          return {
+            id: String(row.id || `gmv_${ts}_${idx}`),
+            monthKey: itemMonth,
+            author: namaMod,
+            brand,
+            platform,
+            sesi,
+            tanggalSesi,
+            statusKlaim,
+            createdAt: ts,
+            dateLabel: row.dateLabel || formatGmvTimestampLabel(rawTimestamp || ts, tanggalSesi)
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    }
+
+    function applyServerGmvLogsIfPresent(resOrJson) {
+      if (!resOrJson || typeof resOrJson !== "object") return false;
+      const raw =
+        resOrJson.gmvOwnershipLogs ||
+        resOrJson.gmvLogs ||
+        (resOrJson.kpiCache && resOrJson.kpiCache.gmvOwnershipLogs);
+      if (!Array.isArray(raw)) return false;
+
+      const normalized = normalizeServerGmvList(raw);
+      window.gmvOwnershipLogs = normalized;
+      if (window.kpiCache && typeof window.kpiCache === "object") {
+        window.kpiCache.gmvOwnershipLogs = normalized;
+      }
+      renderGmvHistoryList();
+      return true;
+    }
+
+    function renderGmvHistoryList() {
+      const historyList = document.getElementById("gmvHistoryList");
+      if (!historyList) return;
+
+      const sourceList =
+        (Array.isArray(window.gmvOwnershipLogs) && window.gmvOwnershipLogs) ||
+        (window.kpiCache && Array.isArray(window.kpiCache.gmvOwnershipLogs) && window.kpiCache.gmvOwnershipLogs) ||
+        [];
+
+      const entries = normalizeServerGmvList(sourceList);
+
+      if (!entries.length) {
+        historyList.innerHTML = `<div style="font-size: 12.5px; color: var(--text-muted); padding: 8px 2px;">Belum ada data Insert GMV di sheet untuk bulan ini.</div>`;
+        return;
+      }
+
+      // Read-only untuk semua role: tidak ada tombol Edit / Hapus
+      historyList.innerHTML = entries.map((item) => `
+        <article class="handover-note-card" data-gmv-id="${escapeHandoverHtml(item.id)}">
+          <div class="handover-note-header">
+            <div>
+              <div class="handover-author-line">${escapeHandoverHtml(item.author)}</div>
+              <div class="handover-date-line">${escapeHandoverHtml(item.dateLabel)}</div>
+            </div>
+            <span class="handover-status-pill">${escapeHandoverHtml(item.statusKlaim)}</span>
+          </div>
+          <div class="sku-brand-badge-list" style="margin-bottom: 0;">
+            <span class="sku-brand-badge">${escapeHandoverHtml(item.brand)} (${escapeHandoverHtml(item.platform)}) &bull; Sesi: ${escapeHandoverHtml(item.sesi)} &bull; Tgl Sesi: ${escapeHandoverHtml(item.tanggalSesi)}</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.formatGmvTimestampLabel = formatGmvTimestampLabel;
+    window.normalizeServerGmvList = normalizeServerGmvList;
+    window.applyServerGmvLogsIfPresent = applyServerGmvLogsIfPresent;
+    window.renderGmvHistoryList = renderGmvHistoryList;
+
+
+    function syncModGmvDateToday(forceReset = false) {
+      const gmvDateEl = document.getElementById('modGmvTanggal');
+      if (!gmvDateEl) return;
+      const kpi = window.kpiCache || {};
+      const todayAbsen = kpi.todayAbsen || {};
+      const checkInDate = String(todayAbsen.tanggal || todayAbsen.date || '').slice(0, 10);
+      const defaultIso = /^\d{4}-\d{2}-\d{2}$/.test(checkInDate) ? checkInDate : getJakartaTodayIso();
+      if (forceReset || !/^\d{4}-\d{2}-\d{2}$/.test(String(gmvDateEl.value || '').trim())) {
+        gmvDateEl.value = defaultIso;
+      }
+    }
+
+    function loadStoredHandovers() {
+      try {
+        const raw = localStorage.getItem(HANDOVER_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        const activeMonth = getJakartaMonthKey(Date.now());
+        const filtered = parsed.filter((item) => {
+          if (!item) return false;
+          const itemMonth = item.monthKey || getJakartaMonthKey(item.createdAt || Date.now());
+          return itemMonth === activeMonth;
+        });
+        if (filtered.length !== parsed.length) {
+          saveStoredHandovers(filtered);
+        }
+        return filtered;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveStoredHandovers(list) {
+      try {
+        localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+      } catch (_) {}
+    }
+
+    function loadStoredSkuReports() {
+      try {
+        const raw = localStorage.getItem(SKU_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        const activeMonth = getJakartaMonthKey(Date.now());
+        const filtered = parsed.filter((item) => {
+          if (!item) return false;
+          const itemMonth = item.monthKey || getJakartaMonthKey(item.createdAt || Date.now());
+          return itemMonth === activeMonth;
+        });
+        if (filtered.length !== parsed.length) {
+          saveStoredSkuReports(filtered);
+        }
+        return filtered;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveStoredSkuReports(list) {
+      try {
+        localStorage.setItem(SKU_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+      } catch (_) {}
+    }
+
+    let handoverEntries = loadStoredHandovers();
+    let skuAuditEntries = loadStoredSkuReports();
+    let draftSkuBrandClaims = [];
+
+    function getActiveUserRoleUpper() {
+      const raw =
+        (window.currentUser && (window.currentUser.role || window.currentUser.jabatan)) ||
+        (window.kpiCache && window.kpiCache.role) ||
+        document.getElementById('roleBadgeText')?.textContent?.replace(/^ROLE:\s*/i, '') ||
+        'OPERATOR';
+      return String(raw).trim().toUpperCase();
+    }
+
+    function getCurrentModPicName() {
+      const u = window.currentUser || {};
+      return (
+        u.name ||
+        u.nama ||
+        u.fullName ||
+        u.username ||
+        document.getElementById('sidebarUserName')?.textContent?.trim() ||
+        'MOD / PIC'
+      );
+    }
+
+    function formatHandoverDate(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} WIB`;
+      return `${hari[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${bulan[d.getMonth()]} ${d.getFullYear()} • ${hm}`;
+    }
+
+    function escapeHandoverHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeServerHandoverList(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const activeMonth = getJakartaMonthKey(Date.now());
+      return rawList
+        .map((lh, i) => {
+          if (!lh) return null;
+          const noteText = String(lh.note || lh.pendingTask || lh.catatan || '').trim();
+          if (!noteText || noteText === 'Nihil') return null;
+
+          const parsedTs = Number(lh.createdAt || lh.ts || lh.timestamp || 0);
+          const ts = Number.isFinite(parsedTs) && parsedTs > 0
+            ? parsedTs
+            : (lh.tanggal ? (Date.parse(`${String(lh.tanggal).slice(0, 10)}T12:00:00+07:00`) || Date.now()) : Date.now());
+          const itemMonth = lh.monthKey || (lh.tanggal ? String(lh.tanggal).slice(0, 7) : getJakartaMonthKey(ts));
+          if (itemMonth !== activeMonth) return null;
+
+          const id = String(
+            lh.id ||
+            lh.handoverId ||
+            (lh.rowIdx ? `ho_row_${lh.rowIdx}` : `ho_${ts}_${i}_${noteText.slice(0, 10)}`)
+          );
+
+          return {
+            id,
+            rowIdx: lh.rowIdx || null,
+            monthKey: itemMonth,
+            author: String(lh.author || lh.nama || lh.by || 'MOD / PIC').trim(),
+            target: String(lh.target || lh.targetPenerima || lh.handoverTo || '').trim(),
+            note: noteText,
+            done: Boolean(
+              lh.done ||
+              String(lh.status || '').toLowerCase() === 'done' ||
+              String(lh.status || '').toLowerCase() === 'selesai'
+            ),
+            createdAt: ts,
+            dateLabel: lh.date || (lh.tanggal ? `${String(lh.tanggal).slice(0, 10)}${lh.shift || lh.shiftAktif ? ' • ' + (lh.shift || lh.shiftAktif) : ''}` : formatHandoverDate(ts))
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    }
+
+    async function postHandoverApi(action, extraPayload = {}) {
+      const endpoint = window.API_URL;
+      if (!endpoint) {
+        return { success: false, message: 'API_URL belum terkonfigurasi.' };
+      }
+      const user = window.currentUser || {};
+      const todayAbsen = (window.kpiCache && window.kpiCache.todayAbsen) || {};
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        body: JSON.stringify({
+          action,
+          nama: getCurrentModPicName(),
+          role: getActiveUserRoleUpper(),
+          tanggal: todayAbsen.tanggal || getJakartaTodayIso(),
+          shiftAktif: todayAbsen.shiftLabel || todayAbsen.shiftZone || '',
+          monthKey: getJakartaMonthKey(Date.now()),
+          userName: user.name || '',
+          ...extraPayload
+        })
+      });
+      return res.json();
+    }
+
+    function applyServerHandoversIfPresent(resOrJson) {
+      if (!resOrJson || typeof resOrJson !== 'object') return false;
+      const hasArchives = Array.isArray(resOrJson.handoverArchives);
+      const hasList = Array.isArray(resOrJson.handoverList);
+      if (!hasArchives && !hasList) return false;
+
+      const raw = hasArchives ? resOrJson.handoverArchives : resOrJson.handoverList;
+      const normalized = normalizeServerHandoverList(raw);
+      handoverEntries = normalized;
+      saveStoredHandovers(normalized);
+      renderHandoverSummary();
+      return true;
+    }
+
+    function getLiveRunningBrandsList() {
+      const kpi = window.kpiCache || {};
+      const brandSet = new Set();
+
+      const addCandidate = (val) => {
+        const clean = String(val || '').trim();
+        if (clean && clean !== '-' && clean.toLowerCase() !== 'lainnya') {
+          brandSet.add(clean);
+        }
+      };
+
+      (Array.isArray(kpi.schedules) ? kpi.schedules : []).forEach((s) => {
+        addCandidate(s.brand || s.namaBrand || s.Brand);
+      });
+      (Array.isArray(kpi.runningBrands) ? kpi.runningBrands : []).forEach(addCandidate);
+      (Array.isArray(kpi.brands) ? kpi.brands : []).forEach(addCandidate);
+      (Array.isArray(kpi.activeSessions) ? kpi.activeSessions : []).forEach((s) => {
+        addCandidate(s.brand || s.namaBrand);
+      });
+
+      return Array.from(brandSet);
+    }
+
+    let skuBrandFilterText = '';
+
+    function renderSkuBrandDropdownOptions() {
+      const menu = document.getElementById('skuBrandDropdownMenu');
+      const inputEl = document.getElementById('skuBrandInput');
+      if (!menu) return;
+
+      const brands = getLiveRunningBrandsList();
+      const rawVal = String(inputEl?.value || '').trim();
+      const q = skuBrandFilterText.trim().toLowerCase();
+      const filtered = q
+        ? brands.filter((b) => b.toLowerCase().includes(q))
+        : brands;
+
+      const clearOptionHtml = `<div class="sku-combo-item is-placeholder" data-brand-val="">-- Pilih Brand / Ketik Custom --</div>`;
+
+      const itemsHtml = filtered.map((b) => {
+        const isSelected = rawVal.toLowerCase() === b.toLowerCase();
+        return `
+          <div class="sku-combo-item ${isSelected ? 'is-selected' : ''}" data-brand-val="${escapeHandoverHtml(b)}">
+            <span class="sku-combo-dot" aria-hidden="true"></span>
+            <span>${escapeHandoverHtml(b)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const exactMatch = brands.some((b) => b.toLowerCase() === rawVal.toLowerCase());
+      const customOptionHtml = rawVal && !exactMatch
+        ? `<div class="sku-combo-item is-selected" data-brand-val="${escapeHandoverHtml(rawVal)}"><span class="sku-combo-badge sku-combo-custom-badge">CUSTOM</span><span>Gunakan "${escapeHandoverHtml(rawVal)}"</span></div>`
+        : '';
+
+      const emptyInfoHtml = (!brands.length && !rawVal)
+        ? `<div style="padding: 9px 12px; font-size: 12px; color: #64748b;">Belum ada brand aktif di jadwal — ketik langsung nama brand custom di atas.</div>`
+        : '';
+
+      menu.innerHTML = clearOptionHtml + itemsHtml + customOptionHtml + emptyInfoHtml;
+    }
+
+    function openSkuBrandDropdown() {
+      const wrap = document.getElementById('skuBrandDropdownWrap');
+      if (!wrap) return;
+      renderSkuBrandDropdownOptions();
+      wrap.classList.add('is-open');
+    }
+
+    function closeSkuBrandDropdown() {
+      const wrap = document.getElementById('skuBrandDropdownWrap');
+      if (!wrap) return;
+      wrap.classList.remove('is-open');
+    }
+
+    function toggleSkuBrandDropdown() {
+      const wrap = document.getElementById('skuBrandDropdownWrap');
+      const inputEl = document.getElementById('skuBrandInput');
+      if (!wrap) return;
+      if (wrap.classList.contains('is-open')) {
+        closeSkuBrandDropdown();
+      } else {
+        skuBrandFilterText = '';
+        openSkuBrandDropdown();
+        inputEl?.focus();
+      }
+    }
+
+    function onSkuBrandTyping(val) {
+      skuBrandFilterText = String(val || '');
+      openSkuBrandDropdown();
+    }
+
+    function selectSkuBrandOption(val) {
+      const inputEl = document.getElementById('skuBrandInput');
+      skuBrandFilterText = '';
+      if (inputEl) {
+        inputEl.value = String(val || '').trim();
+      }
+      closeSkuBrandDropdown();
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      const menuItem = e.target.closest('#skuBrandDropdownMenu .sku-combo-item');
+      if (menuItem) {
+        e.preventDefault();
+        e.stopPropagation();
+        selectSkuBrandOption(menuItem.getAttribute('data-brand-val') || '');
+        return;
+      }
+
+      const wrap = document.getElementById('skuBrandDropdownWrap');
+      if (wrap && !wrap.contains(e.target)) {
+        closeSkuBrandDropdown();
+      }
+    });
+
+    function populateLiveRunningBrandOptions() {
+      renderSkuBrandDropdownOptions();
+    }
+
+    function renderDraftSkuBrandClaims() {
+      const box = document.getElementById('skuClaimListContainer');
+      if (!box) return;
+
+      if (!draftSkuBrandClaims.length) {
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = draftSkuBrandClaims.map((c, idx) => `
+        <div class="sku-claim-chip">
+          <span><strong>${escapeHandoverHtml(c.brand)}</strong> (${escapeHandoverHtml(c.platform)}) &bull; Tgl: ${escapeHandoverHtml(c.tanggal)}</span>
+          <button type="button" class="sku-claim-chip-remove" onclick="removeSkuBrandClaimRow(${idx})">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function addSkuBrandClaimRow() {
+      const brandEl = document.getElementById('skuBrandInput');
+      const platformEl = document.getElementById('skuPlatformInput');
+      const dateEl = document.getElementById('skuDateInput');
+
+      const brandVal = String(brandEl?.value || '').trim();
+      const platformVal = String(platformEl?.value || 'TikTok').trim() || 'TikTok';
+      const dateVal = String(dateEl?.value || getJakartaTodayIso()).trim() || getJakartaTodayIso();
+
+      if (!brandVal) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Pilih atau ketik Nama Brand terlebih dahulu.', 'error');
+        }
+        openSkuBrandDropdown();
+        brandEl?.focus();
+        return;
+      }
+
+      draftSkuBrandClaims.push({
+        brand: brandVal,
+        platform: platformVal,
+        tanggal: dateVal
+      });
+
+      if (brandEl) brandEl.value = '';
+      skuBrandFilterText = '';
+      closeSkuBrandDropdown();
+      renderDraftSkuBrandClaims();
+    }
+
+    function removeSkuBrandClaimRow(index) {
+      draftSkuBrandClaims.splice(index, 1);
+      renderDraftSkuBrandClaims();
+    }
+
+    function parseBrandClaimsFromSummary_(summaryText, fallbackDate) {
+      const raw = String(summaryText || '').trim();
+      if (!raw) return [];
+      return raw
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => {
+          const m = part.match(/^(.+?)\s*\(([^•()]+?)(?:\s*•\s*([^()]+?))?\)\s*$/);
+          if (m) {
+            return {
+              brand: m[1].trim(),
+              platform: m[2].trim() || 'TikTok',
+              tanggal: (m[3] || fallbackDate || getJakartaTodayIso()).trim()
+            };
+          }
+          return {
+            brand: part,
+            platform: 'TikTok',
+            tanggal: fallbackDate || getJakartaTodayIso()
+          };
+        });
+    }
+
+    function normalizeServerSkuList(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const activeMonth = getJakartaMonthKey(Date.now());
+      return rawList
+        .map((item, i) => {
+          if (!item) return null;
+          const itemDate = String(item.tanggal || item.date || getJakartaTodayIso()).slice(0, 10);
+          const noteText = String(item.catatan || item.detail || item.detailSku || item.note || '').trim();
+
+          let claims = [];
+          if (Array.isArray(item.brands) && item.brands.length) {
+            claims = item.brands
+              .map((b) => ({
+                brand: String(b.brand || b.namaBrand || '').trim(),
+                platform: String(b.platform || 'TikTok').trim() || 'TikTok',
+                tanggal: String(b.tanggal || itemDate || getJakartaTodayIso()).slice(0, 10)
+              }))
+              .filter((b) => b.brand);
+          } else if (Array.isArray(item.claims) && item.claims.length) {
+            claims = item.claims
+              .map((b) => ({
+                brand: String(b.brand || b.namaBrand || '').trim(),
+                platform: String(b.platform || 'TikTok').trim() || 'TikTok',
+                tanggal: String(b.tanggal || itemDate || getJakartaTodayIso()).slice(0, 10)
+              }))
+              .filter((b) => b.brand);
+          } else if (item.brand) {
+            claims = parseBrandClaimsFromSummary_(item.brand, itemDate);
+          }
+
+          if (!noteText && !claims.length) return null;
+
+          const parsedTs = Number(item.createdAt || item.ts || item.timestamp || 0);
+          const ts = Number.isFinite(parsedTs) && parsedTs > 0
+            ? parsedTs
+            : (itemDate ? (Date.parse(`${itemDate}T12:00:00+07:00`) || Date.now()) : Date.now());
+          const itemMonth = item.monthKey || (itemDate ? itemDate.slice(0, 7) : getJakartaMonthKey(ts));
+          if (itemMonth !== activeMonth) return null;
+
+          const id = String(
+            item.id ||
+            item.skuReportId ||
+            (item.rowIdx ? `sku_row_${item.rowIdx}` : `sku_${ts}_${i}`)
+          );
+
+          const statusLower = String(item.status || item.statusPenyelesaian || '').trim().toLowerCase();
+          const isReported = Boolean(
+            item.reported ||
+            item.sudahReported ||
+            item.done ||
+            ['reported', 'sudah reported', 'selesai', 'done', 'closed', 'resolved'].includes(statusLower)
+          );
+
+          return {
+            id,
+            rowIdx: item.rowIdx || null,
+            monthKey: itemMonth,
+            author: String(item.author || item.nama || item.namaPelapor || item.by || 'MOD / PIC').trim(),
+            role: String(item.role || '').trim(),
+            brands: claims,
+            detail: noteText && noteText !== '-' ? noteText : '',
+            reported: isReported,
+            createdAt: ts,
+            dateLabel: item.dateLabel || (itemDate ? `${itemDate}${item.shift || item.shiftAktif ? ' • ' + (item.shift || item.shiftAktif) : ''}` : formatHandoverDate(ts))
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    }
+
+    function applyServerSkuReportsIfPresent(resOrJson) {
+      if (!resOrJson || typeof resOrJson !== 'object') return false;
+      const hasArchives = Array.isArray(resOrJson.skuArchives);
+      const hasList = Array.isArray(resOrJson.skuReportList);
+      if (!hasArchives && !hasList) return false;
+
+      const raw = hasArchives ? resOrJson.skuArchives : resOrJson.skuReportList;
+      const normalized = normalizeServerSkuList(raw);
+      skuAuditEntries = normalized;
+      saveStoredSkuReports(normalized);
+      renderSkuHistoryList();
+      return true;
+    }
+
+    function toggleSkuComposer(forceOpen, prefillItem = null) {
+      const box = document.getElementById('skuComposerBox');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.style.display === 'none';
+
+      const idInput = document.getElementById('skuEditId');
+      const brandInput = document.getElementById('skuBrandInput');
+      const platformInput = document.getElementById('skuPlatformInput');
+      const dateInput = document.getElementById('skuDateInput');
+      const detailInput = document.getElementById('skuDetailNote');
+      const reportedInput = document.getElementById('skuReportedCheck');
+      const submitBtn = document.getElementById('btnQuickSkuSubmit');
+
+      if (shouldOpen) {
+        const todayIso = getJakartaTodayIso();
+        skuBrandFilterText = '';
+        if (prefillItem) {
+          if (idInput) idInput.value = prefillItem.id;
+          draftSkuBrandClaims = Array.isArray(prefillItem.brands)
+            ? prefillItem.brands.map((b) => ({ ...b }))
+            : [];
+          if (brandInput) brandInput.value = '';
+          if (platformInput) platformInput.value = 'TikTok';
+          if (dateInput) dateInput.value = todayIso;
+          if (detailInput) detailInput.value = prefillItem.detail || '';
+          if (reportedInput) reportedInput.checked = Boolean(prefillItem.reported);
+          if (submitBtn) submitBtn.textContent = 'Update Report SKU';
+        } else {
+          if (idInput) idInput.value = '';
+          draftSkuBrandClaims = [];
+          if (brandInput) brandInput.value = '';
+          if (platformInput) platformInput.value = 'TikTok';
+          if (dateInput) dateInput.value = todayIso;
+          if (detailInput) detailInput.value = '';
+          if (reportedInput) reportedInput.checked = false;
+          if (submitBtn) submitBtn.textContent = 'Simpan Report SKU';
+        }
+        closeSkuBrandDropdown();
+        populateLiveRunningBrandOptions();
+        renderDraftSkuBrandClaims();
+        box.style.display = 'block';
+        detailInput?.focus();
+      } else {
+        box.style.display = 'none';
+        closeSkuBrandDropdown();
+        if (idInput) idInput.value = '';
+        draftSkuBrandClaims = [];
+        renderDraftSkuBrandClaims();
+        if (submitBtn) submitBtn.textContent = 'Simpan Report SKU';
+      }
+    }
+
+    function renderSkuHistoryList() {
+      const historyList = document.getElementById('skuHistoryList');
+      if (!historyList) return;
+
+      const activeMonth = getJakartaMonthKey(Date.now());
+      skuAuditEntries = loadStoredSkuReports().filter((item) => {
+        const itemMonth = item.monthKey || getJakartaMonthKey(item.createdAt || Date.now());
+        return itemMonth === activeMonth;
+      });
+      saveStoredSkuReports(skuAuditEntries);
+
+      if (!skuAuditEntries.length) {
+        historyList.innerHTML = '';
+        return;
+      }
+
+      historyList.innerHTML = skuAuditEntries.map((item) => {
+        const isReported = Boolean(item.reported);
+        const cardClass = isReported ? 'handover-note-card' : 'handover-note-card is-pending';
+        const statusLabel = isReported ? 'Reported' : 'Belum Report';
+        const toggleLabel = isReported ? 'Tandai Belum Report' : 'Tandai Reported';
+        const brandsHtml = Array.isArray(item.brands) && item.brands.length
+          ? `<div class="sku-brand-badge-list">${item.brands.map((b) =>
+              `<span class="sku-brand-badge">${escapeHandoverHtml(b.brand)} (${escapeHandoverHtml(b.platform)}) &bull; ${escapeHandoverHtml(b.tanggal)}</span>`
+            ).join('')}</div>`
+          : '';
+
+        return `
+          <article class="${cardClass}" data-sku-id="${escapeHandoverHtml(item.id)}">
+            <div class="handover-note-header">
+              <div>
+                <div class="handover-author-line">${escapeHandoverHtml(item.author || 'MOD / PIC')}</div>
+                <div class="handover-date-line">${escapeHandoverHtml(item.dateLabel || formatHandoverDate(item.createdAt))}</div>
+              </div>
+              <span class="handover-status-pill">${statusLabel}</span>
+            </div>
+            ${brandsHtml}
+            <div class="handover-note-body">${escapeHandoverHtml(item.detail)}</div>
+            <div class="handover-note-actions">
+              <button type="button" class="handover-action-btn" onclick="toggleSkuReported('${escapeHandoverHtml(item.id)}')">${toggleLabel}</button>
+              <button type="button" class="handover-action-btn" onclick="editSkuReportItem('${escapeHandoverHtml(item.id)}')">Edit</button>
+              <button type="button" class="handover-action-btn is-danger" onclick="deleteSkuReportItem('${escapeHandoverHtml(item.id)}')">Hapus</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function submitQuickSkuReport(event) {
+      if (event) event.preventDefault();
+      const idVal = String(document.getElementById('skuEditId')?.value || '').trim();
+      const detailVal = String(document.getElementById('skuDetailNote')?.value || '').trim();
+      const isReported = Boolean(document.getElementById('skuReportedCheck')?.checked);
+      const submitBtn = document.getElementById('btnQuickSkuSubmit');
+
+      const pendingBrand = String(document.getElementById('skuBrandInput')?.value || '').trim();
+      const pendingPlatform = String(document.getElementById('skuPlatformInput')?.value || 'TikTok').trim() || 'TikTok';
+      const pendingDate = String(document.getElementById('skuDateInput')?.value || getJakartaTodayIso()).trim() || getJakartaTodayIso();
+
+      const finalBrands = [...draftSkuBrandClaims];
+      if (pendingBrand) {
+        finalBrands.push({
+          brand: pendingBrand,
+          platform: pendingPlatform,
+          tanggal: pendingDate
+        });
+      }
+
+      if (!finalBrands.length) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Pilih atau ketik minimal 1 Nama Brand.', 'error');
+        }
+        return;
+      }
+
+      if (!detailVal) return;
+
+      const nowMs = Date.now();
+      const authorName = getCurrentModPicName();
+      const currentList = loadStoredSkuReports();
+      const existingItem = currentList.find((x) => x.id === idVal);
+      const entryId = idVal || `sku_${nowMs}_${Math.random().toString(36).slice(2, 7)}`;
+
+      const recordPayload = {
+        id: entryId,
+        rowIdx: existingItem?.rowIdx || null,
+        monthKey: getJakartaMonthKey(nowMs),
+        author: existingItem?.author || authorName,
+        role: existingItem?.role || getActiveUserRoleUpper(),
+        brands: finalBrands,
+        detail: detailVal,
+        reported: isReported,
+        createdAt: existingItem?.createdAt || nowMs,
+        updatedAt: nowMs,
+        dateLabel: existingItem?.dateLabel || formatHandoverDate(nowMs)
+      };
+
+      const nextList = idVal
+        ? currentList.map((x) => (x.id === idVal ? recordPayload : x))
+        : [recordPayload, ...currentList];
+
+      saveStoredSkuReports(nextList);
+      skuAuditEntries = nextList;
+      renderSkuHistoryList();
+      toggleSkuComposer(false);
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Menyimpan ke Database Running Live...';
+      }
+
+      const brandSummaryText = finalBrands
+        .map((b) => `${b.brand} (${b.platform} • ${b.tanggal})`)
+        .join(', ');
+
+      try {
+        const res = await postHandoverApi('saveSkuReport', {
+          targetSheet: 'Database Running Live',
+          id: entryId,
+          rowIdx: recordPayload.rowIdx,
+          brand: brandSummaryText,
+          brands: finalBrands,
+          brandSummary: brandSummaryText,
+          statusSku: 'Audit SKU',
+          catatan: detailVal,
+          detailSku: detailVal,
+          reported: isReported,
+          sudahReported: isReported,
+          done: isReported,
+          status: isReported ? 'Reported' : 'Belum Report',
+          createdAt: recordPayload.createdAt,
+          dateLabel: recordPayload.dateLabel
+        });
+
+        if (res && res.success) {
+          applyServerSkuReportsIfPresent(res);
+          if (typeof window.loadKpiDashboard === 'function') {
+            window.loadKpiDashboard();
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast(
+              res.message || (idVal ? 'Report SKU diperbarui di Database Running Live.' : 'Report SKU tersimpan ke Database Running Live.'),
+              'success'
+            );
+          }
+        } else if (typeof window.showToast === 'function') {
+          window.showToast(res?.message || 'Gagal menyimpan Report SKU ke sheet.', 'error');
+        }
+      } catch (err) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Gagal terhubung ke sheet: ' + (err?.message || 'Error'), 'error');
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = 'Simpan Report SKU';
+        }
+      }
+    }
+
+    async function toggleSkuReported(id) {
+      const list = loadStoredSkuReports();
+      const target = list.find((x) => x.id === id);
+      if (!target) return;
+
+      const nextReported = !Boolean(target.reported);
+      target.reported = nextReported;
+      target.updatedAt = Date.now();
+      saveStoredSkuReports(list);
+      renderSkuHistoryList();
+
+      try {
+        const res = await postHandoverApi('toggleSkuReport', {
+          targetSheet: 'Database Running Live',
+          id: target.id,
+          rowIdx: target.rowIdx || null,
+          catatan: target.detail || '',
+          detailSku: target.detail || '',
+          reported: nextReported,
+          sudahReported: nextReported,
+          done: nextReported,
+          status: nextReported ? 'Reported' : 'Belum Report'
+        });
+        if (res && res.success) {
+          applyServerSkuReportsIfPresent(res);
+          if (typeof window.loadKpiDashboard === 'function') {
+            window.loadKpiDashboard();
+          }
+        }
+      } catch (err) {
+        console.error('toggleSkuReport sync error:', err);
+      }
+    }
+
+    function editSkuReportItem(id) {
+      const list = loadStoredSkuReports();
+      const found = list.find((x) => x.id === id);
+      if (!found) return;
+      toggleSkuComposer(true, found);
+    }
+
+    async function deleteSkuReportItem(id) {
+      const list = loadStoredSkuReports();
+      const target = list.find((x) => x.id === id);
+      const filtered = list.filter((x) => x.id !== id);
+      saveStoredSkuReports(filtered);
+      skuAuditEntries = filtered;
+      renderSkuHistoryList();
+
+      try {
+        const res = await postHandoverApi('deleteSkuReport', {
+          targetSheet: 'Database Running Live',
+          id,
+          rowIdx: target?.rowIdx || null,
+          catatan: target?.detail || '',
+          detailSku: target?.detail || ''
+        });
+        if (res && res.success) {
+          applyServerSkuReportsIfPresent(res);
+          if (typeof window.loadKpiDashboard === 'function') {
+            window.loadKpiDashboard();
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast(res.message || 'Report SKU dihapus dari Database Running Live.', 'info');
+          }
+        }
+      } catch (err) {
+        console.error('deleteSkuReport sync error:', err);
+      }
+    }
+
+    window.openSkuBrandDropdown = openSkuBrandDropdown;
+    window.closeSkuBrandDropdown = closeSkuBrandDropdown;
+    window.toggleSkuBrandDropdown = toggleSkuBrandDropdown;
+    window.onSkuBrandTyping = onSkuBrandTyping;
+    window.selectSkuBrandOption = selectSkuBrandOption;
+    window.addSkuBrandClaimRow = addSkuBrandClaimRow;
+    window.removeSkuBrandClaimRow = removeSkuBrandClaimRow;
+    window.toggleSkuComposer = toggleSkuComposer;
+    window.renderSkuHistoryList = renderSkuHistoryList;
+    window.submitQuickSkuReport = submitQuickSkuReport;
+    window.toggleSkuReported = toggleSkuReported;
+    window.editSkuReportItem = editSkuReportItem;
+    window.deleteSkuReportItem = deleteSkuReportItem;
+
+    function switchActivityMainTab(tabKey) {
+      const validKeys = Object.keys(ACTIVITY_TAB_PANE_MAP);
+      const activeKey = validKeys.includes(tabKey) ? tabKey : 'handover';
+
+      document.querySelectorAll('#viewSiaranPanel .activity-nav-tab[data-activity-tab]').forEach((btn) => {
+        const isMatch = btn.dataset.activityTab === activeKey;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-selected', String(isMatch));
+        if (isMatch) {
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+
+      Object.entries(ACTIVITY_TAB_PANE_MAP).forEach(([key, paneId]) => {
+        const paneEl = document.getElementById(paneId);
+        if (paneEl) {
+          paneEl.classList.toggle('is-active', key === activeKey);
+        }
+      });
+
+      if (activeKey === 'handover') {
+        renderHandoverSummary();
+      } else if (activeKey === 'sku') {
+        populateLiveRunningBrandOptions();
+        renderSkuHistoryList();
+      } else if (activeKey === 'gmv') {
+        renderGmvHistoryList();
+      } else if (activeKey === 'gmv') {
+        syncModGmvDateToday(false);
+      }
+    }
+
+    function bindActivityStripDragScroll() {
+      const strip = document.querySelector('#viewSiaranPanel .activity-nav-strip');
+      if (!strip || strip.dataset.dragBound) return;
+      strip.dataset.dragBound = '1';
+
+      let isMouseDown = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+      let movedPx = 0;
+      let suppressClick = false;
+
+      strip.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isMouseDown = true;
+        movedPx = 0;
+        startX = e.pageX - strip.offsetLeft;
+        startScrollLeft = strip.scrollLeft;
+        strip.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDown) return;
+        const x = e.pageX - strip.offsetLeft;
+        const walk = x - startX;
+        movedPx = Math.max(movedPx, Math.abs(walk));
+        if (movedPx > 5) {
+          e.preventDefault();
+          suppressClick = true;
+          strip.scrollLeft = startScrollLeft - walk;
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        strip.style.cursor = 'grab';
+        if (suppressClick) {
+          window.setTimeout(() => {
+            suppressClick = false;
+          }, 40);
+        }
+      });
+
+      strip.addEventListener('click', (e) => {
+        if (!suppressClick) return;
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClick = false;
+      }, true);
+    }
+
+    function syncHandoverFields(source) {
+      const qTarget = document.getElementById('quickHandoverTarget');
+      const qNote = document.getElementById('quickHandoverNote');
+      const mTarget = document.getElementById('handoverTarget');
+      const mNote = document.getElementById('handoverNote');
+
+      if (source === 'quick') {
+        if (mTarget && qTarget) mTarget.value = qTarget.value;
+        if (mNote && qNote) mNote.value = qNote.value;
+      } else {
+        if (qTarget && mTarget) qTarget.value = mTarget.value;
+        if (qNote && mNote) qNote.value = mNote.value;
+      }
+    }
+
+    function toggleHandoverComposer(forceOpen, prefillItem = null) {
+      const box = document.getElementById('handoverComposerBox');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.style.display === 'none';
+
+      const idInput = document.getElementById('handoverEditId');
+      const targetInput = document.getElementById('quickHandoverTarget');
+      const noteInput = document.getElementById('quickHandoverNote');
+      const doneInput = document.getElementById('quickHandoverDone');
+      const submitBtn = document.getElementById('btnQuickHandoverSubmit');
+
+      if (shouldOpen) {
+        if (prefillItem) {
+          if (idInput) idInput.value = prefillItem.id;
+          if (targetInput) targetInput.value = prefillItem.target || '';
+          if (noteInput) noteInput.value = prefillItem.note || '';
+          if (doneInput) doneInput.checked = Boolean(prefillItem.done);
+          if (submitBtn) submitBtn.textContent = 'Update Handover';
+        } else {
+          if (idInput) idInput.value = '';
+          if (targetInput) targetInput.value = '';
+          if (noteInput) noteInput.value = '';
+          if (doneInput) doneInput.checked = false;
+          if (submitBtn) submitBtn.textContent = 'Simpan Handover';
+        }
+        syncHandoverFields('quick');
+        box.style.display = 'block';
+        noteInput?.focus();
+      } else {
+        box.style.display = 'none';
+        if (idInput) idInput.value = '';
+        if (submitBtn) submitBtn.textContent = 'Simpan Handover';
+      }
+    }
+
+    function renderHandoverSummary() {
+      const historyList = document.getElementById('handoverHistoryList');
+      if (!historyList) return;
+
+      const activeMonth = getJakartaMonthKey(Date.now());
+      handoverEntries = loadStoredHandovers().filter((item) => {
+        const itemMonth = item.monthKey || getJakartaMonthKey(item.createdAt || Date.now());
+        return itemMonth === activeMonth;
+      });
+      saveStoredHandovers(handoverEntries);
+
+      if (!handoverEntries.length) {
+        historyList.innerHTML = '';
+        return;
+      }
+
+      historyList.innerHTML = handoverEntries.map((item) => {
+        const isDone = Boolean(item.done);
+        const cardClass = isDone ? 'handover-note-card' : 'handover-note-card is-pending';
+        const statusLabel = isDone ? 'Selesai' : 'Belum Selesai';
+        const toggleLabel = isDone ? 'Tandai Belum Selesai' : 'Tandai Selesai';
+        const targetMeta = item.target ? ` &rarr; ${escapeHandoverHtml(item.target)}` : '';
+
+        return `
+          <article class="${cardClass}" data-handover-id="${escapeHandoverHtml(item.id)}">
+            <div class="handover-note-header">
+              <div>
+                <div class="handover-author-line">${escapeHandoverHtml(item.author || 'MOD / PIC')}${targetMeta}</div>
+                <div class="handover-date-line">${escapeHandoverHtml(item.dateLabel || formatHandoverDate(item.createdAt))}</div>
+              </div>
+              <span class="handover-status-pill">${statusLabel}</span>
+            </div>
+            <div class="handover-note-body">${escapeHandoverHtml(item.note)}</div>
+            <div class="handover-note-actions">
+              <button type="button" class="handover-action-btn" onclick="toggleHandoverDone('${escapeHandoverHtml(item.id)}')">${toggleLabel}</button>
+              <button type="button" class="handover-action-btn" onclick="editHandoverItem('${escapeHandoverHtml(item.id)}')">Edit</button>
+              <button type="button" class="handover-action-btn is-danger" onclick="deleteHandoverItem('${escapeHandoverHtml(item.id)}')">Hapus</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function submitQuickHandover(event) {
+      if (event) event.preventDefault();
+      const idVal = String(document.getElementById('handoverEditId')?.value || '').trim();
+      const targetVal = String(document.getElementById('quickHandoverTarget')?.value || '').trim();
+      const noteVal = String(document.getElementById('quickHandoverNote')?.value || '').trim();
+      const isDone = Boolean(document.getElementById('quickHandoverDone')?.checked);
+      const submitBtn = document.getElementById('btnQuickHandoverSubmit');
+
+      if (!noteVal) return;
+
+      syncHandoverFields('quick');
+      const nowMs = Date.now();
+      const authorName = getCurrentModPicName();
+      const currentList = loadStoredHandovers();
+      const existingItem = currentList.find((x) => x.id === idVal);
+      const entryId = idVal || `ho_${nowMs}_${Math.random().toString(36).slice(2, 7)}`;
+
+      const recordPayload = {
+        id: entryId,
+        rowIdx: existingItem?.rowIdx || null,
+        monthKey: getJakartaMonthKey(nowMs),
+        author: existingItem?.author || authorName,
+        target: targetVal,
+        note: noteVal,
+        done: isDone,
+        createdAt: existingItem?.createdAt || nowMs,
+        updatedAt: nowMs,
+        dateLabel: existingItem?.dateLabel || formatHandoverDate(nowMs)
+      };
+
+      const nextList = idVal
+        ? currentList.map((x) => (x.id === idVal ? recordPayload : x))
+        : [recordPayload, ...currentList];
+
+      saveStoredHandovers(nextList);
+      handoverEntries = nextList;
+      renderHandoverSummary();
+      toggleHandoverComposer(false);
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Menyimpan ke Sheet...';
+      }
+
+      try {
+        const res = await postHandoverApi('saveHandover', {
+          id: entryId,
+          rowIdx: recordPayload.rowIdx,
+          targetPenerima: targetVal,
+          pendingTask: noteVal,
+          catatan: noteVal,
+          done: isDone,
+          status: isDone ? 'Selesai' : 'Belum Selesai',
+          createdAt: recordPayload.createdAt,
+          dateLabel: recordPayload.dateLabel
+        });
+
+        if (res && res.success) {
+          applyServerHandoversIfPresent(res);
+          if (typeof window.loadKpiDashboard === 'function') {
+            window.loadKpiDashboard();
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast(
+              res.message || (idVal ? 'Catatan handover diperbarui di sheet.' : 'Catatan handover tersimpan ke sheet.'),
+              'success'
+            );
+          }
+        } else if (typeof window.showToast === 'function') {
+          window.showToast(res?.message || 'Gagal menyimpan handover ke sheet.', 'error');
+        }
+      } catch (err) {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Gagal terhubung ke sheet: ' + (err?.message || 'Error'), 'error');
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerText = 'Simpan Handover';
+        }
+      }
+    }
+
+    async function toggleHandoverDone(id) {
+      const list = loadStoredHandovers();
+      const target = list.find((x) => x.id === id);
+      if (!target) return;
+
+      const nextDone = !Boolean(target.done);
+      target.done = nextDone;
+      target.updatedAt = Date.now();
+      saveStoredHandovers(list);
+      renderHandoverSummary();
+
+      try {
+        const res = await postHandoverApi('toggleHandover', {
+          id: target.id,
+          rowIdx: target.rowIdx || null,
+          pendingTask: target.note || '',
+          done: nextDone,
+          status: nextDone ? 'Selesai' : 'Belum Selesai'
+        });
+        if (res && res.success) {
+          applyServerHandoversIfPresent(res);
+          if (typeof window.loadKpiDashboard === 'function') {
+            window.loadKpiDashboard();
+          }
+        }
+      } catch (err) {
+        console.error('toggleHandover sync error:', err);
+      }
+    }
+
+    function editHandoverItem(id) {
+      const list = loadStoredHandovers();
+      const found = list.find((x) => x.id === id);
+      if (!found) return;
+      toggleHandoverComposer(true, found);
+    }
+
+    async function deleteHandoverItem(id) {
+      const list = loadStoredHandovers();
+      const target = list.find((x) => x.id === id);
+      const filtered = list.filter((x) => x.id !== id);
+      saveStoredHandovers(filtered);
+      handoverEntries = filtered;
+      renderHandoverSummary();
+
+      try {
+        const res = await postHandoverApi('deleteHandover', {
+          id,
+          rowIdx: target?.rowIdx || null,
+          pendingTask: target?.note || ''
+        });
+        if (res && res.success) {
+          applyServerHandoversIfPresent(res);
+          if (typeof window.loadKpiDashboard === 'function') {
+            window.loadKpiDashboard();
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast(res.message || 'Catatan handover dihapus dari sheet.', 'info');
+          }
+        }
+      } catch (err) {
+        console.error('deleteHandover sync error:', err);
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === HANDOVER_STORAGE_KEY) {
+        renderHandoverSummary();
+      } else if (e.key === SKU_STORAGE_KEY) {
+        renderSkuHistoryList();
+      }
+    });
+
+    window.switchActivityMainTab = switchActivityMainTab;
+    window.syncHandoverFields = syncHandoverFields;
+    window.submitQuickHandover = submitQuickHandover;
+    window.renderHandoverSummary = renderHandoverSummary;
+    window.toggleHandoverComposer = toggleHandoverComposer;
+    window.toggleHandoverDone = toggleHandoverDone;
+    window.editHandoverItem = editHandoverItem;
+    window.deleteHandoverItem = deleteHandoverItem;
+
+    function resolveShiftOptionFromCheckIn() {
+      const kpi = window.kpiCache || {};
+      const todayAbsen = kpi.todayAbsen || {};
+      const zone = String(todayAbsen.shiftZone || (kpi.progress && kpi.progress.shiftZone) || '').toUpperCase();
+      const label = String(todayAbsen.shiftLabel || '');
+
+      if (zone === 'KALONG' || label.includes('00.00')) return 'Shift Kalong (00.00 - 09.00)';
+      if (zone === 'EARLY' || label.includes('06.00')) return 'Shift Early (06.00 - 14.00)';
+      if (zone === 'SORE' || label.includes('15.00')) return 'Shift Sore (15.00 - 24.00)';
+      if (zone === 'LATE' || label.includes('18.00')) return 'Shift Late Night (18.00 - 02.00)';
+      return 'Shift Pagi (08.00 - 17.00)';
+    }
+
+    function autoSyncModSessionCount() {
+      const shiftEl = document.getElementById('modShift');
+      const totalSesiEl = document.getElementById('modTotalSesi');
+      if (!shiftEl || !totalSesiEl) return;
+
+      const kpi = window.kpiCache || {};
+      const counts = kpi.shiftSessionCounts || {};
+      const val = String(shiftEl.value || '').toUpperCase();
+
+      let count = 0;
+      if (val.includes('KALONG')) count = Number(counts.KALONG || 0);
+      else if (val.includes('EARLY')) count = Number(counts.EARLY || 0);
+      else if (val.includes('PAGI')) count = Number(counts.PAGI || 0);
+      else if (val.includes('SORE')) count = Number(counts.SORE || 0);
+      else if (val.includes('LATE')) count = Number(counts.LATE || 0);
+
+      if (count > 0) {
+        totalSesiEl.value = String(count);
+      } else if (Array.isArray(kpi.schedules) && kpi.schedules.length > 0 && !totalSesiEl.value) {
+        totalSesiEl.value = String(kpi.schedules.length);
+      }
+    }
+
+    function syncModFormFromCheckIn() {
+      const shiftEl = document.getElementById('modShift');
+      if (shiftEl) {
+        shiftEl.value = resolveShiftOptionFromCheckIn();
+      }
+      syncModGmvDateToday(false);
+      autoSyncModSessionCount();
+    }
+
+    function applyModSectionVisibility(sectionKey) {
+      const validKey = MOD_TAB_SECTION_MAP[sectionKey] ? sectionKey : 'readiness';
+      activeModSectionKey = validKey;
+
+      Object.entries(MOD_TAB_SECTION_MAP).forEach(([key, cfg]) => {
+        const el = document.getElementById(cfg.sectionId);
+        if (!el) return;
+        const isTarget = key === validKey;
+        el.classList.toggle('is-active', isTarget);
+
+        el.querySelectorAll('input, select, textarea').forEach((ctrl) => {
+          if (ctrl.dataset.wasRequired === undefined) {
+            ctrl.dataset.wasRequired = ctrl.required ? '1' : '0';
+          }
+          ctrl.required = isTarget && ctrl.dataset.wasRequired === '1';
+        });
+      });
+
+      if (validKey === 'gmv') {
+        syncModGmvDateToday(false);
+      }
+
+      const titleEl = document.getElementById('modModalTitle');
+      const submitEl = document.getElementById('btnSubMod');
+      if (titleEl) titleEl.textContent = MOD_TAB_SECTION_MAP[validKey].title;
+      if (submitEl) submitEl.textContent = MOD_TAB_SECTION_MAP[validKey].submitLabel;
+    }
+
+    function openModReportAt(sectionKey, focusFieldId) {
+      const targetKey = MOD_TAB_SECTION_MAP[sectionKey] ? sectionKey : 'readiness';
+      syncHandoverFields('quick');
+      syncModFormFromCheckIn();
+      applyModSectionVisibility(targetKey);
+
+      if (typeof window.openModModal === 'function') {
+        window.openModModal();
+        syncModFormFromCheckIn();
+        applyModSectionVisibility(targetKey);
+      } else {
+        const modal = document.getElementById('modModal');
+        if (modal) modal.style.display = 'flex';
+      }
+
+      if (focusFieldId) {
+        window.setTimeout(() => {
+          const target = document.getElementById(focusFieldId);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.focus?.();
+          }
+        }, 80);
+      }
+    }
+
+    window.autoSyncModSessionCount = autoSyncModSessionCount;
+    window.syncModFormFromCheckIn = syncModFormFromCheckIn;
+    window.syncModGmvDateToday = syncModGmvDateToday;
+    window.applyModSectionVisibility = applyModSectionVisibility;
+    window.openModReportAt = openModReportAt;
+
+    const focusTimerState = {
+      checkInMs: null,
+      checkOutMs: null,
+      fallbackHours: null,
+      intervalId: null
+    };
+
+    function parseTimeToMs(rawVal, baseDateObj = new Date(), referenceMs = null) {
+      if (rawVal === null || rawVal === undefined) return null;
+
+      if (rawVal instanceof Date && !Number.isNaN(rawVal.getTime())) {
+        return rawVal.getTime();
+      }
+
+      if (typeof rawVal === "number" && Number.isFinite(rawVal)) {
+        return rawVal > 1e11 ? rawVal : null;
+      }
+
+      const str = String(rawVal).trim();
+      if (!str || str === "--:--" || str === "-") return null;
+
+      const isoCandidate = Date.parse(str);
+      if (!Number.isNaN(isoCandidate) && (str.includes("T") || str.includes("-") || str.includes("/"))) {
+        return isoCandidate;
+      }
+
+      const hmMatch = str.match(/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?/);
+      if (!hmMatch) return null;
+
+      const hours = Number(hmMatch[1]);
+      const minutes = Number(hmMatch[2]);
+      const seconds = Number(hmMatch[3] || 0);
+      if (hours > 29 || minutes > 59 || seconds > 59) return null;
+
+      const base = baseDateObj instanceof Date && !Number.isNaN(baseDateObj.getTime())
+        ? new Date(baseDateObj.getTime())
+        : new Date();
+
+      let candidateMs = new Date(
+        base.getFullYear(),
+        base.getMonth(),
+        base.getDate(),
+        hours,
+        minutes,
+        seconds,
+        0
+      ).getTime();
+
+      const refTime = typeof referenceMs === "number" ? referenceMs : Date.now();
+      if (candidateMs - refTime > 6 * 3600 * 1000) {
+        candidateMs -= 24 * 3600 * 1000;
+      }
+
+      return candidateMs;
+    }
+
+    function resolveFocusAnchorDate(todayData, json) {
+      const rawDate =
+        (todayData && (todayData.tanggal || todayData.date || todayData.checkInDate)) ||
+        (json && (json.todayDate || json.date)) ||
+        "";
+      const m = String(rawDate).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) {
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+      return new Date();
+    }
+
+    function formatFocusDurationLabel(diffMs) {
+      const safeMs = Math.max(0, Number(diffMs) || 0);
+      const totalMinutes = Math.floor(safeMs / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      if (hours <= 0 && minutes <= 0) return "0h";
+      if (minutes === 0) return `${hours}h`;
+      return `${hours}h ${minutes}m`;
+    }
+
+    function updateLiveFocusTimeDisplay() {
+      const kpiFocusEl = document.getElementById("kpiFocusTimeVal");
+      if (!kpiFocusEl) return;
+
+      if (typeof focusTimerState.checkInMs === "number" && !Number.isNaN(focusTimerState.checkInMs)) {
+        const endMs =
+          typeof focusTimerState.checkOutMs === "number" && !Number.isNaN(focusTimerState.checkOutMs)
+            ? (focusTimerState.checkOutMs < focusTimerState.checkInMs
+                ? focusTimerState.checkOutMs + 24 * 3600 * 1000
+                : focusTimerState.checkOutMs)
+            : Date.now();
+
+        kpiFocusEl.textContent = formatFocusDurationLabel(endMs - focusTimerState.checkInMs);
+        return;
+      }
+
+      if (typeof focusTimerState.fallbackHours === "number" && !Number.isNaN(focusTimerState.fallbackHours)) {
+        const mins = Math.max(0, Math.round(focusTimerState.fallbackHours * 60));
+        kpiFocusEl.textContent = formatFocusDurationLabel(mins * 60000);
+        return;
+      }
+
+      kpiFocusEl.textContent = "0h";
+    }
+
+    function ensureFocusTimerRunning() {
+      if (focusTimerState.intervalId !== null) {
+        clearInterval(focusTimerState.intervalId);
+        focusTimerState.intervalId = null;
+      }
+      updateLiveFocusTimeDisplay();
+
+      const hasActiveCheckIn =
+        typeof focusTimerState.checkInMs === "number" && !Number.isNaN(focusTimerState.checkInMs);
+      const alreadyCheckedOut =
+        typeof focusTimerState.checkOutMs === "number" && !Number.isNaN(focusTimerState.checkOutMs);
+
+      if (hasActiveCheckIn && !alreadyCheckedOut) {
+        focusTimerState.intervalId = window.setInterval(() => {
+          updateLiveFocusTimeDisplay();
+        }, 1000);
+      }
+    }
+
+    function resetLiveFocusTimer() {
+      if (focusTimerState.intervalId !== null) {
+        clearInterval(focusTimerState.intervalId);
+        focusTimerState.intervalId = null;
+      }
+      focusTimerState.checkInMs = null;
+      focusTimerState.checkOutMs = null;
+      focusTimerState.fallbackHours = null;
+      updateLiveFocusTimeDisplay();
+    }
+
+    window.updateLiveFocusTimeDisplay = updateLiveFocusTimeDisplay;
+    window.ensureFocusTimerRunning = ensureFocusTimerRunning;
+    window.resetLiveFocusTimer = resetLiveFocusTimer;
+
+    function formatDdMmYyFromIso(isoStr, fallbackDayIdx = 0) {
+      const m = String(isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) {
+        return `${m[3]}/${m[2]}/${m[1].slice(-2)}`;
+      }
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth(), 1 + Number(fallbackDayIdx || 0));
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = String(d.getFullYear()).slice(-2);
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    function formatNumericNoLeadingZero(val) {
+      return String(Math.max(0, Math.round(Number(val) || 0)));
+    }
+
+    function positionMonthlyReadout(anchorX, anchorY) {
+      const readout = document.getElementById('monthlySlideReadout');
+      if (!readout || !isMonthlySlidingActive) {
+        if (readout) readout.style.display = 'none';
+        return;
+      }
+      readout.style.display = 'block';
+      const rect = readout.getBoundingClientRect();
+      const rw = rect.width || 138;
+      const rh = rect.height || 66;
+      const pad = 10;
+      let left = anchorX + 12;
+      if (left + rw > window.innerWidth - pad) {
+        left = anchorX - rw - 12;
+      }
+      left = Math.max(pad, Math.min(window.innerWidth - rw - pad, left));
+      let top = anchorY - rh / 2;
+      top = Math.max(pad, Math.min(window.innerHeight - rh - pad, top));
+      readout.style.left = `${Math.round(left)}px`;
+      readout.style.top = `${Math.round(top)}px`;
+    }
+
+    function setMonthlySlidingState(active, clientX, clientY) {
+      isMonthlySlidingActive = Boolean(active);
+      const readout = document.getElementById('monthlySlideReadout');
+      const scrubLine = document.getElementById('monthlyScrubberLine');
+      if (!isMonthlySlidingActive) {
+        if (readout) readout.style.display = 'none';
+        if (scrubLine) scrubLine.style.display = 'none';
+        return;
+      }
+      if (scrubLine) scrubLine.style.display = 'block';
+      const stage = document.getElementById('monthlyChartStage');
+      const stageRect = stage ? stage.getBoundingClientRect() : null;
+      const denom = Math.max(1, monthlyAnalyticsSeries.length - 1);
+      const fallbackX = stageRect ? stageRect.left + (currentChartActiveIdx / denom) * stageRect.width : 120;
+      const fallbackY = stageRect ? stageRect.top + stageRect.height * 0.4 : 180;
+      positionMonthlyReadout(
+        typeof clientX === 'number' ? clientX : fallbackX,
+        typeof clientY === 'number' ? clientY : fallbackY
+      );
+    }
+
+    function bindMonthlyChartSlideInteractions() {
+      const stage = document.getElementById('monthlyChartStage');
+      if (!stage || stage.dataset.boundSlide) return;
+      stage.dataset.boundSlide = '1';
+      let isDragging = false;
+
+      const pickFromPointer = (e) => {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !monthlyAnalyticsSeries.length) return;
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const idx = Math.round(ratio * (monthlyAnalyticsSeries.length - 1));
+        setMonthlySlidingState(true, e.clientX, e.clientY);
+        renderMonthlyAreaChart(idx);
+      };
+
+      stage.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        stage.setPointerCapture?.(e.pointerId);
+        pickFromPointer(e);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        pickFromPointer(e);
+      });
+
+      const stopDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        setMonthlySlidingState(false);
+      };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
+    }
+
+    function updateMonthlyAxisLabels(totalDays) {
+      const axisEl = document.getElementById('monthlyAxisLabels');
+      if (!axisEl) return;
+      const lastDay = Math.max(28, Number(totalDays) || 30);
+      const ticks = [1, 5, 10, 15, 20, 25, lastDay];
+      axisEl.innerHTML = ticks.map((d) => `<span>D${d}</span>`).join('');
+    }
 
     function parseBadgeFraction(badgeText, fallbackCurrent = 0, fallbackTarget = 1) {
       const match = String(badgeText || '').match(/^(\d+)\s*\/\s*(\d+)$/);
@@ -1437,7 +3732,7 @@
     function normalizeHmDisplay(rawTime) {
       const s = String(rawTime || '').trim();
       if (!s || s === '--:--' || s === '-') return '';
-      const m = s.match(/^(\d{1,2}):(\d{2})/);
+      const m = s.match(/^(\d{1,2})[:.](\d{2})/);
       if (!m) return s;
       return `${String(Number(m[1])).padStart(2, '0')}:${m[2]}`;
     }
@@ -1556,8 +3851,6 @@
       if (fillEl) fillEl.style.width = goalPct + '%';
       if (pctEl) pctEl.textContent = goalPct + '%';
       if (kpiDoneEl) kpiDoneEl.textContent = String(totalDoneUnits);
-      monthlyDailySeries[7] = Math.max(70, Math.min(100, goalPct + 15));
-      renderMonthlyAreaChart(7);
     }
 
     function incrementConsoleMission(index) {
@@ -1567,25 +3860,68 @@
       renderConsoleMissions();
     }
 
-    function renderMonthlyAreaChart(activeIdx = 7) {
+    function renderMonthlyAreaChart(activeIdx = currentChartActiveIdx) {
+      bindMonthlyChartSlideInteractions();
       const svg = document.getElementById('monthlyAreaChart');
-      if (!svg) return;
-      const w = 600;
-      const h = 135;
-      const pts = monthlyDailySeries.map((val, i) => {
-        const x = (i / (monthlyDailySeries.length - 1)) * w;
-        const y = h - ((val - 70) / 30) * (h - 20) - 10;
-        return [x, y, val];
-      });
-      const linePath = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-      const areaPath = `${linePath} L ${w} ${h} L 0 ${h} Z`;
-      const [ax, ay, aval] = pts[activeIdx] || pts[0];
+      if (!svg || !monthlyAnalyticsSeries.length) return;
 
-      const avg = (monthlyDailySeries.reduce((a, b) => a + b, 0) / monthlyDailySeries.length).toFixed(1);
+      const safeIdx = Math.max(0, Math.min(monthlyAnalyticsSeries.length - 1, Number(activeIdx) || 0));
+      currentChartActiveIdx = safeIdx;
+      updateMonthlyAxisLabels(monthlyAnalyticsSeries.length);
+
+      const stage = document.getElementById('monthlyChartStage');
+      const measuredWidth = stage && stage.clientWidth ? stage.clientWidth : 800;
+      const w = Math.max(320, Math.round(measuredWidth));
+      const h = 165;
+      const topPad = 14;
+      const bottomPad = 10;
+      const plotH = h - topPad - bottomPad;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+      const denom = Math.max(1, monthlyAnalyticsSeries.length - 1);
+      const pts = monthlyAnalyticsSeries.map((item, i) => {
+        const val = Math.max(0, Math.min(100, Number(item.activityPct) || 0));
+        const x = (i / denom) * w;
+        const y = topPad + plotH - (val / 100) * plotH;
+        return [x, y, item];
+      });
+
+      const linePath = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${w} ${topPad + plotH} L 0 ${topPad + plotH} Z`;
+      const [ax, ay, activeItem] = pts[safeIdx] || pts[0];
+
+      const elapsedItems = monthlyAnalyticsSeries.filter((x) => !x.isFuture);
+      const activeDataItems = elapsedItems.filter((x) => x.activityPct > 0 || x.running > 0 || x.hasAbsen);
+      const avgBase = activeDataItems.length ? activeDataItems : elapsedItems;
+      const avg = avgBase.length
+        ? (avgBase.reduce((acc, item) => acc + (Number(item.activityPct) || 0), 0) / avgBase.length).toFixed(1)
+        : '0.0';
+
       const avgEl = document.getElementById('monthlyAvgValue');
-      const badgeEl = document.getElementById('monthlySelectedBadge');
+      const subEl = document.getElementById('monthlyAvgSubtitle');
+      const dateEl = document.getElementById('monthlySelectedDate');
+      const actEl = document.getElementById('monthlySelectedActivity');
+      const runEl = document.getElementById('monthlySelectedRunning');
+      const scrubLine = document.getElementById('monthlyScrubberLine');
+
       if (avgEl) avgEl.textContent = `${avg}%`;
-      if (badgeEl) badgeEl.textContent = `Hari ke-${activeIdx + 1}: ${aval}%`;
+      if (subEl) {
+        subEl.textContent = activeDataItems.length
+          ? `Rata-rata dari ${activeDataItems.length} hari terinput (D1–D${elapsedItems.length})`
+          : 'Belum ada aktivitas terinput pada bulan berjalan';
+      }
+
+      if (dateEl) dateEl.textContent = formatDdMmYyFromIso(activeItem.date, safeIdx);
+      if (actEl) actEl.textContent = `${formatNumericNoLeadingZero(activeItem.activityPct)}%`;
+      if (runEl) runEl.textContent = formatNumericNoLeadingZero(activeItem.running);
+
+      if (scrubLine) {
+        scrubLine.style.display = isMonthlySlidingActive ? 'block' : 'none';
+        scrubLine.style.left = `${((safeIdx / denom) * 100).toFixed(2)}%`;
+      }
+
+      const todayItemIdx = monthlyAnalyticsSeries.findIndex((x, idx) => !x.isFuture && (idx === monthlyAnalyticsSeries.length - 1 || monthlyAnalyticsSeries[idx + 1].isFuture));
+      const todayPt = todayItemIdx >= 0 ? pts[todayItemIdx] : null;
 
       svg.innerHTML = `
         <defs>
@@ -1594,9 +3930,16 @@
             <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.02"/>
           </linearGradient>
         </defs>
+        <line x1="0" y1="${topPad + plotH}" x2="${w}" y2="${topPad + plotH}" stroke="#e2e8f0" stroke-width="1"></line>
         <path d="${areaPath}" fill="url(#areaGrad)"></path>
-        <path d="${linePath}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"></path>
-        <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"></circle>
+        <path d="${linePath}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        ${todayPt && !isMonthlySlidingActive ? `
+          <circle cx="${todayPt[0].toFixed(1)}" cy="${todayPt[1].toFixed(1)}" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"></circle>
+        ` : ''}
+        ${isMonthlySlidingActive ? `
+          <line x1="${ax.toFixed(1)}" y1="6" x2="${ax.toFixed(1)}" y2="${topPad + plotH}" stroke="#4f46e5" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"></line>
+          <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5.5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"></circle>
+        ` : ''}
       `;
     }
 
@@ -1617,17 +3960,28 @@
       const inEmptyEl = document.getElementById('absenCheckInPhotoEmpty');
       const outPhotoEl = document.getElementById('absenCheckOutPhoto');
       const outEmptyEl = document.getElementById('absenCheckOutPhotoEmpty');
-      const kpiFocusEl = document.getElementById('kpiFocusTimeVal');
       const kpiAbsenEl = document.getElementById('kpiAttendanceVal');
 
       const todayData = json && json.todayAbsen ? json.todayAbsen : null;
       if (todayData) {
-        const inHm = normalizeHmDisplay(todayData.checkIn || todayData.jamMasuk || '');
-        const outHm = normalizeHmDisplay(todayData.checkOut || todayData.jamPulang || '');
+        const rawIn = todayData.checkIn || todayData.jamMasuk || todayData.checkInAt || '';
+        const rawOut = todayData.checkOut || todayData.jamPulang || todayData.checkOutAt || '';
+        const inHm = normalizeHmDisplay(rawIn);
+        const outHm = normalizeHmDisplay(rawOut);
 
-        if (kpiFocusEl && todayData.durasiValid !== undefined && todayData.durasiValid !== null) {
-          kpiFocusEl.textContent = `${todayData.durasiValid}h`;
-        }
+        const anchorDate = resolveFocusAnchorDate(todayData, json);
+        const parsedInMs = parseTimeToMs(rawIn, anchorDate, Date.now());
+        const parsedOutMs = parseTimeToMs(rawOut, anchorDate, parsedInMs || Date.now());
+
+        focusTimerState.checkInMs = parsedInMs;
+        focusTimerState.checkOutMs = parsedOutMs;
+        focusTimerState.fallbackHours =
+          todayData.durasiValid !== undefined && todayData.durasiValid !== null && !Number.isNaN(Number(todayData.durasiValid))
+            ? Number(todayData.durasiValid)
+            : null;
+
+        ensureFocusTimerRunning();
+
         if (kpiAbsenEl) {
           kpiAbsenEl.textContent = inHm ? '100%' : '--%';
         }
@@ -1661,6 +4015,7 @@
           }
         }
       } else {
+        resetLiveFocusTimer();
         if (inEl) inEl.textContent = '--:--';
         if (outEl) outEl.textContent = '--:--';
         if (inPhotoEl && inEmptyEl) {
@@ -1720,6 +4075,15 @@
         analyticsPanel?.classList.add('is-hidden');
         logbookPanel?.classList.add('is-hidden');
         siaranPanel?.classList.remove('is-hidden');
+        bindActivityStripDragScroll();
+
+        const roleUpper = getActiveUserRoleUpper();
+        if (roleUpper === 'MOD' || roleUpper === 'PIC') {
+          switchActivityMainTab('handover');
+        } else {
+          switchActivityMainTab('running');
+        }
+
         if (scrollTargetId) {
           document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
@@ -1733,7 +4097,7 @@
         siaranPanel?.classList.add('is-hidden');
         logbookPanel?.classList.add('is-hidden');
         analyticsPanel?.classList.remove('is-hidden');
-        renderMonthlyAreaChart(7);
+        renderMonthlyAreaChart(currentChartActiveIdx);
         if (scrollTargetId) {
           document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
@@ -1763,6 +4127,26 @@
 
     window.syncLiveKpiToConsole = function ({ json, role, quests, totalToday, xp }) {
       syncAbsenCardForUser(json);
+      syncModFormFromCheckIn();
+      applyModSectionVisibility(activeModSectionKey);
+      populateLiveRunningBrandOptions();
+
+      if (!applyServerHandoversIfPresent(json)) {
+        renderHandoverSummary();
+      }
+      if (!applyServerSkuReportsIfPresent(json)) {
+        renderSkuHistoryList();
+      }
+      if (!applyServerGmvLogsIfPresent(json)) {
+        renderGmvHistoryList();
+      }
+
+      if (json && json.dailyAnalytics && Array.isArray(json.dailyAnalytics.series) && json.dailyAnalytics.series.length > 0) {
+        monthlyAnalyticsSeries = json.dailyAnalytics.series;
+        const todayIdx = Math.max(0, Math.min(monthlyAnalyticsSeries.length - 1, Number(json.dailyAnalytics.todayDay || 1) - 1));
+        currentChartActiveIdx = todayIdx;
+        renderMonthlyAreaChart(currentChartActiveIdx);
+      }
 
       if (role === 'PIC') return;
 
@@ -1794,10 +4178,29 @@
 
     window.__consoleSwitchView = switchConsoleView;
 
+    window.addEventListener('resize', () => {
+      if (isMonthlySlidingActive) {
+        const readout = document.getElementById('monthlySlideReadout');
+        if (readout) {
+          const r = readout.getBoundingClientRect();
+          positionMonthlyReadout(r.left + r.width / 2, r.top + r.height / 2);
+        }
+      }
+      renderMonthlyAreaChart(currentChartActiveIdx);
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
       renderConsoleMissions();
-      renderMonthlyAreaChart(7);
+      renderMonthlyAreaChart(currentChartActiveIdx);
       renderThreeDayAbsenHistory([]);
+      renderHandoverSummary();
+      renderSkuHistoryList();
+      renderGmvHistoryList();
+      populateLiveRunningBrandOptions();
+      bindActivityStripDragScroll();
+      ensureFocusTimerRunning();
+      syncModFormFromCheckIn();
+      applyModSectionVisibility('readiness');
     });
   </script>
 

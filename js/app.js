@@ -589,6 +589,9 @@ export async function loadKpiDashboard() {
     }
 
     if (role === "PIC") {
+      if (typeof window.loadPendingCorrections === "function") {
+        window.loadPendingCorrections();
+      }
       const allCrew = json.allUsers && json.allUsers.length ? json.allUsers : leaderboardList;
       const resetNameSel = document.getElementById("picResetNameSelect");
       if (resetNameSel) {
