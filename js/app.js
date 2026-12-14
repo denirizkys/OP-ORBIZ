@@ -459,12 +459,9 @@ export async function loadKpiDashboard() {
         const pTarget = prog.patrolTarget || 3;
         const pDone = Math.min(pTarget, prog.patrolsToday || 0);
         const monDone = prog.monSubmitted;
-        const hrTarget = prog.hostReportTarget || 2;
-        const hrCount = Math.min(hrTarget, prog.hostReportsToday || 0);
 
         todayEarnedStd += Math.round((pDone / pTarget) * 60);
         if (monDone) todayEarnedStd += 140;
-        todayEarnedBonus += Math.round((hrCount / hrTarget) * 50);
 
         quests.push({
           state: pDone >= pTarget ? "done" : "pending",
@@ -484,15 +481,6 @@ export async function loadKpiDashboard() {
             : "Belum diisi • Verifikasi rekaman utuh & path folder PC lokal (tanpa Drive)",
           badge: monDone ? "1/1" : "0/1",
           unit: "Arsip"
-        });
-
-        quests.push({
-          state: hrCount >= hrTarget ? "done" : "pending",
-          icon: "",
-          title: "Bonus Hawk Eye: Host QC Spot-Check",
-          sub: `Audit performa host atau Zero Violation + bukti screenshot (+${Math.round(50 / hrTarget)} XP / laporan)`,
-          badge: `${hrCount}/${hrTarget}`,
-          unit: "Spot"
         });
       }
 

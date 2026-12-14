@@ -1,0 +1,14 @@
+# --- Turso (pakai token BARU, bukan yang pernah tertempel di kode/chat) ---
+TURSO_DATABASE_URL=libsql://op-orbiz-db-denirizkys.aws-ap-southeast-1.turso.io
+TURSO_AUTH_TOKEN=eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTcxNTY0MTMsImlkIjoiMDFhMjY5YzAtMTgwMS03NjgzLWI1YWYtYzgwNGEwYjQ3ZDViIiwia2lkIjoib0dsX2lpNnJ3WkpHQkNodzJuc0s4MEdZbGY2WGVXbmhId1lSendhTXFJUSIsInJpZCI6IjcwNTkyNDlkLWY0MWItNDRkNi04MTY4LWE3YzdlYzBlOGZlOCJ9.zAfNhLZFSvhwH0z-gQ-2Zh5R7v0_aPK-oOQMeis6HsldiREEGrdSiYKyQL0yb75bygQExMBahApvFbhOgekBAQ
+
+# --- Bridge ke Google Sheets & Drive (lihat bridge.gs) ---
+GOOGLE_SHEETS_BRIDGE_URL=https://script.google.com/macros/s/AKfycbzrBTsCOAlL-WTeszgZHX_F1KvZ2CMl1hL9sMATCj3LZ8sbi0r_O9w6KFlKIaKDHUOdUQ/exec
+GOOGLE_SHEETS_BRIDGE_TOKEN=4403330849
+
+# Isi "1" HANYA pada start pertama setelah migrasi: mencatat isi Turso saat ini
+# sebagai "sudah sama dengan sheet" tanpa mengirim ulang semuanya. Setelah itu hapus.
+
+
+PORT=8080
+RUST_LOG=orbiz_operator_backend=info,tower_http=info

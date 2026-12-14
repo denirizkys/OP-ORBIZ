@@ -1101,7 +1101,7 @@
               <section id="cardRoleMonitoring" class="bento-card" style="display: none;">
                 <div class="bento-header">
                   <div>
-                    <div class="bento-tag">1-Tap QC &bull; Host QC &bull; Archive</div>
+                    <div class="bento-tag">1-Tap QC &bull; Archive</div>
                     <h3>Monitoring Live Hub</h3>
                     <p class="bento-desc">Patroli live, QC host &amp; verifikasi rekaman lokal.</p>
                   </div>
@@ -1109,7 +1109,6 @@
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                   <button type="button" class="btn btn-vermilion" style="width: 100%;" onclick="openQcPatrolModal()">1-Tap Patroli QC Live</button>
                   <div class="btn-row">
-                    <button type="button" class="btn btn-wire" onclick="openHostReportModal()">Host QC Report</button>
                     <button type="button" class="btn btn-stark-white" onclick="openMonitoringModal()">Archive Shift Log</button>
                   </div>
                 </div>
@@ -1128,7 +1127,6 @@
               </div>
               <div class="btn-row">
                 <button type="button" class="btn btn-vermilion" onclick="openModReportAt('readiness', 'modShift')">Cek &amp; Isi Readiness</button>
-                <button type="button" class="btn btn-wire" onclick="openFacilityModal()">Facility Report</button>
               </div>
             </section>
           </div>
@@ -1870,55 +1868,6 @@
     </div>
   </div>
 
-  <div id="hostReportModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-title-bar">
-        <h3>Host QC Report</h3>
-        <button type="button" class="btn-close-x" onclick="closeHostReportModal()">&times;</button>
-      </div>
-      <div id="hrAlert" class="inline-alert"></div>
-      <form id="hostReportForm" onsubmit="submitHostReportData(event)">
-        <div class="form-group">
-          <label>Jenis Laporan</label>
-          <select id="hrModeSelect" onchange="toggleHrMode(this.value)">
-            <option value="ISSUE">Temuan Host</option>
-            <option value="PRIMA">Zero Violation</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Tanggal</label><input type="date" id="hrTanggal" required></div>
-        <div class="form-group">
-          <label>Nama Host</label>
-          <select id="hrHostSelect" required onchange="if(this.value === '__custom__'){ document.getElementById('hrHostCustom').style.display='block'; } else { document.getElementById('hrHostCustom').style.display='none'; }"></select>
-          <input type="text" id="hrHostCustom" placeholder="Nama host baru..." style="display: none; margin-top: 8px;">
-        </div>
-        <div class="form-group"><label>Brand</label><input type="text" id="hrBrand" required></div>
-        <div class="form-group"><label>Live Session</label><input type="text" id="hrSession" required></div>
-        <div class="form-group">
-          <label>Catatan QC Host</label>
-          <select id="hrIssuePreset" onchange="if(this.value !== '__custom__') document.getElementById('hrIssue').value = this.value;">
-            <option value="__custom__">Pilih template atau ketik manual</option>
-            <option value="CTA Kosong">CTA Kosong</option>
-            <option value="Banyak jeda diam">Banyak jeda diam</option>
-            <option value="Zero Violation">Zero Violation</option>
-          </select>
-          <input type="text" id="hrIssue" required style="margin-top: 8px;">
-        </div>
-        <div class="form-group">
-          <label>Evidence</label>
-          <input type="file" id="hrFileInput" accept="image/*" onchange="previewHrFile(this)">
-          <div id="hrPasteZone" tabindex="0" style="border: 1px dashed var(--border-strong); border-radius: 8px; padding: 10px; margin-top: 8px; text-align: center;">
-            <span id="hrPasteHint" style="font-size: 12px; color: var(--text-muted);">Klik lalu Ctrl+V untuk tempel screenshot</span>
-            <img id="hrPreviewImg" style="max-height: 150px; display: none; margin: 8px auto 0;">
-          </div>
-        </div>
-        <div class="modal-submit-row">
-          <button type="button" class="btn btn-wire" onclick="closeHostReportModal()">Batal</button>
-          <button type="submit" id="btnSubHr" class="btn btn-vermilion">Kirim Report</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div id="monitoringModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title-bar">
@@ -1957,43 +1906,6 @@
         <div class="modal-submit-row">
           <button type="button" class="btn btn-wire" onclick="document.getElementById('monitoringModal').style.display='none'">Batal</button>
           <button type="submit" id="btnSubMon" class="btn btn-vermilion">Submit Archive</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="facilityModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-title-bar">
-        <h3>Facility Inspection</h3>
-        <button type="button" class="btn-close-x" onclick="document.getElementById('facilityModal').style.display='none'">&times;</button>
-      </div>
-      <form onsubmit="submitFacilityData(event)">
-        <div class="form-group">
-          <label>Lantai</label>
-          <select id="facLantai" required>
-            <option value="WEEKLY LANTAI 1">WEEKLY LANTAI 1</option>
-            <option value="WEEKLY LANTAI 2">WEEKLY LANTAI 2</option>
-            <option value="WEEKLY LANTAI 3" selected>WEEKLY LANTAI 3</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Area / Studio</label><input type="text" id="facArea" required></div>
-        <div class="form-group">
-          <label>Poin Pengecekan</label>
-          <select id="facPoin" required>
-            <option value="Perangkat live">Perangkat live</option>
-            <option value="AC, listrik dan stopkontak">AC, listrik dan stopkontak</option>
-            <option value="Karpet/lantai">Karpet / lantai</option>
-            <option value="Dinding, plafon, backdrop">Dinding, plafon, backdrop</option>
-            <option value="Meja, kursi, properti">Meja, kursi, properti</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Temuan / Kerusakan</label><input type="text" id="facTemuan"></div>
-        <div class="form-group"><label>PIC Perbaikan</label><input type="text" id="facPic"></div>
-        <div class="form-group"><label>Target Selesai</label><input type="date" id="facTarget"></div>
-        <div class="modal-submit-row">
-          <button type="button" class="btn btn-wire" onclick="document.getElementById('facilityModal').style.display='none'">Batal</button>
-          <button type="submit" id="btnSubFac" class="btn btn-vermilion">Kirim Report</button>
         </div>
       </form>
     </div>

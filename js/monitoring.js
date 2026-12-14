@@ -1,5 +1,4 @@
 let patrolDraftState = {};
-let hrEvidenceBase64 = "";
 
 function openQcPatrolModal() {
   const prog = (kpiCache && kpiCache.progress) || {};
@@ -117,111 +116,6 @@ async function handleResolveQcAlert(rowIdx, alertIdx) {
   const json = await res.json();
   await showCenterToast(json.message, "QC Alert Resolved", json.success ? "success" : "error");
   if (typeof loadKpiDashboard === "function") loadKpiDashboard();
-}
-
-function toggleHrMode(mode) {
-  if (mode === "PRIMA") {
-    document.getElementById("hrBrand").value = "ALL BRANDS (MULTI-VIEW)";
-    document.getElementById("hrIssue").value = "Zero Violation - Semua Host Aktif, Enerjik & Sesuai SOP";
-  } else {
-    document.getElementById("hrBrand").value = "";
-    document.getElementById("hrIssue").value = "";
-  }
-}
-
-function openHostReportModal() {
-  document.getElementById("hostReportModal").style.display = "flex";
-  document.getElementById("hrAlert").style.display = "none";
-  document.getElementById("hrTanggal").valueAsDate = new Date();
-  if (typeof populateHostDropdown === "function") {
-    populateHostDropdown(document.getElementById("hrHostSelect"));
-  }
-  document.getElementById("hrHostCustom").style.display = "none";
-  hrEvidenceBase64 = "";
-  document.getElementById("hrPreviewImg").style.display = "none";
-  document.getElementById("hrPasteHint").style.display = "block";
-}
-
-function closeHostReportModal() {
-  document.getElementById("hostReportModal").style.display = "none";
-  document.getElementById("hostReportForm").reset();
-  if (typeof initAllCustomSelects === "function") {
-    initAllCustomSelects(document.getElementById("hostReportModal"));
-  }
-  hrEvidenceBase64 = "";
-}
-
-function previewHrFile(input) {
-  if (input.files && input.files[0]) {
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      hrEvidenceBase64 = e.target.result;
-      const img = document.getElementById("hrPreviewImg");
-      img.src = hrEvidenceBase64;
-      img.style.display = "block";
-      document.getElementById("hrPasteHint").style.display = "none";
-    };
-    reader.readAsDataURL(input.files[0]);
-  }
-}
-
-document.addEventListener("paste", function (e) {
-  const hrModal = document.getElementById("hostReportModal");
-  if (!hrModal || hrModal.style.display !== "flex") return;
-  const items = (e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData) || {}).items || [];
-  for (const item of items) {
-    if (item.type && item.type.indexOf("image") !== -1) {
-      const blob = item.getAsFile();
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        hrEvidenceBase64 = ev.target.result;
-        const img = document.getElementById("hrPreviewImg");
-        img.src = hrEvidenceBase64;
-        img.style.display = "block";
-        document.getElementById("hrPasteHint").style.display = "none";
-      };
-      reader.readAsDataURL(blob);
-    }
-  }
-});
-
-async function submitHostReportData(e) {
-  e.preventDefault();
-  const btn = document.getElementById("btnSubHr");
-  btn.disabled = true;
-  btn.innerText = "Mengunggah...";
-  try {
-    const hrHostVal = document.getElementById("hrHostSelect").value;
-    const hrHostFinal = hrHostVal === "__custom__" ? document.getElementById("hrHostCustom").value.trim() : hrHostVal;
-    const hrTarget = (kpiCache && kpiCache.progress && kpiCache.progress.hostReportTarget) || 2;
-    const res = await fetch(API_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "submitHostReport",
-        monitoringName: currentUser.name,
-        hostReportTarget: hrTarget,
-        tanggal: document.getElementById("hrTanggal").value,
-        host: hrHostFinal,
-        brand: document.getElementById("hrBrand").value,
-        liveSession: document.getElementById("hrSession").value,
-        issue: document.getElementById("hrIssue").value,
-        evidenceBase64: hrEvidenceBase64
-      })
-    });
-    const json = await res.json();
-    if (json.success) {
-      await showCenterToast(json.message, "Host QC Report Tersimpan", "success");
-      closeHostReportModal();
-      if (typeof loadKpiDashboard === "function") loadKpiDashboard();
-    } else {
-      await showCenterToast(json.message, "Gagal Host QC Report", "error");
-    }
-  } catch (err) {
-    await showCenterToast("Error koneksi: " + err.message, "Error Koneksi", "error");
-  } finally {
-    btn.disabled = false;
-    btn.innerText = "Kirim Host QC Report";
-  }
 }
 
 function openMonitoringModal() {

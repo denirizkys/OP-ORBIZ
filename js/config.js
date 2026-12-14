@@ -3,8 +3,8 @@
    Application Configuration & Pure Utility Helpers
    ========================================================================== */
 
-export const API_URL =
-  "https://script.google.com/macros/s/AKfycbxW_eNzTo8RjpGsXzf0ceyOlLtS4x4zhCR9uNYiaLLDn-KqCUeqi-VKOQZNuC1eGf-t/exec";
+// Backend Rust (Turso). Ganti dengan URL deploy kamu; path /api wajib.
+export const API_URL = "https://op-orbiz-backend-production.up.railway.app/api";
 
 export const EARLY_OPEN_HOURS = 0.25;
 
