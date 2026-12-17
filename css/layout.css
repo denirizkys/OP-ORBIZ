@@ -668,6 +668,12 @@
     width: 100%;
   }
 
+  .app-shell.sidebar-collapsed .sidebar-header > div:last-child,
+  .app-shell[data-sidebar="collapsed"] .sidebar-header > div:last-child {
+    flex-direction: column;
+    gap: 6px;
+  }
+
   .app-shell.sidebar-collapsed .sidebar-toggle-btn,
   .app-shell[data-sidebar="collapsed"] .sidebar-toggle-btn {
     width: 36px;

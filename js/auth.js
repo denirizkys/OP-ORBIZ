@@ -279,7 +279,7 @@ export function initUserWorkspace() {
   if (sidebarUserRole) sidebarUserRole.innerText = role;
 
   const rpgDeck = document.getElementById("rpgQuestDeck");
-  if (rpgDeck) rpgDeck.style.display = role === "PIC" ? "none" : "block";
+  if (rpgDeck) rpgDeck.style.display = "block";
 
   const xpHeaderBadge = document.getElementById("xpHeaderBadge");
   if (xpHeaderBadge) {
@@ -390,6 +390,9 @@ export function openProfileModal() {
   const kpi = store.kpiCache;
   const prog = (kpi && kpi.progress) || {};
   const xp = Number((kpi && kpi.totalXP) ?? user.totalXP ?? 0);
+  const lb = Array.isArray(kpi?.leaderboard) ? kpi.leaderboard : [];
+  const rankIdx = lb.findIndex((item) => String(item.name || "").trim().toLowerCase() === String(user.name || "").trim().toLowerCase());
+  const rankLabel = rankIdx >= 0 ? `#${rankIdx + 1} / ${lb.length}` : "-";
   const actTitle =
     role === "OPERATOR"
       ? "RUNNING BULAN INI"
@@ -406,6 +409,10 @@ export function openProfileModal() {
   const statsGrid = document.getElementById("profStatsGrid");
   if (statsGrid) {
     statsGrid.innerHTML = `
+      <div class="points-stat-box">
+        <div class="points-stat-label">RANKING SAAT INI</div>
+        <div class="points-stat-val" style="color: #4f46e5;">${rankLabel}</div>
+      </div>
       <div class="points-stat-box">
         <div class="points-stat-label">TOTAL POIN BULAN INI</div>
         <div class="points-stat-val" style="color: #fbbf24;">${xp.toLocaleString("id-ID")} XP</div>

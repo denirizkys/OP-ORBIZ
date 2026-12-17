@@ -298,6 +298,29 @@
       flex-direction: column;
       gap: 10px;
     }
+    #handoverHistoryList.handover-feed-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    #handoverHistoryList .handover-note-card {
+      display: flex;
+      flex-direction: column;
+      height: 178px;
+      background: #f1f5f9;
+      border-width: 1.5px;
+      border-color: #94a3b8;
+    }
+    #handoverHistoryList .handover-note-body {
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+    }
     .handover-note-card {
       border-radius: 14px;
       padding: 13px 14px;
@@ -311,10 +334,25 @@
     }
     .handover-note-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+    }
+    .handover-dot-indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .handover-dot-indicator.is-done {
+      background: #22c55e;
+    }
+    .handover-dot-indicator.is-pending {
+      background: #ef4444;
     }
     .handover-author-line {
       font-size: 13px;
@@ -807,9 +845,14 @@
           <img src="assets/ORBIZ-LOGO.png" alt="Logo Orbiz" aria-hidden="true" style="width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; display: block;">
           <span class="sidebar-brand-text">OPERATOR CONSOLE</span>
         </div>
-        <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar" aria-expanded="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-        </button>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button type="button" class="sidebar-toggle-btn theme-toggle-btn" onclick="toggleThemeMode()" title="Ganti Tema (Light/Dark)" aria-label="Ganti Tema">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar" aria-expanded="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+        </div>
       </div>
 
       <nav class="sidebar-nav">
@@ -834,7 +877,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span class="sidebar-nav-label">Logbook</span>
         </button>
-        <button type="button" class="sidebar-nav-item" data-roles="PIC" onclick="switchConsoleView('siaran', 'picApprovalSection')">
+        <button type="button" class="sidebar-nav-item" data-nav-tab="pic" data-roles="PIC" onclick="switchConsoleView('pic')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span class="sidebar-nav-label">PIC Console</span>
         </button>
@@ -861,6 +904,10 @@
         <span class="app-topbar-title">OPERATOR CONSOLE</span>
       </div>
       <div class="app-topbar-actions">
+        <button type="button" class="sidebar-toggle-btn theme-toggle-btn" onclick="toggleThemeMode()" title="Ganti Tema (Light/Dark)" aria-label="Ganti Tema" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-glass); color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button type="button" class="btn-masthead-logout" data-roles="PIC" onclick="switchConsoleView('pic')" style="color: var(--accent-primary); border-color: var(--border-strong);">PIC</button>
         <span id="topbarAvatarContainer" onclick="openProfileModal()" style="cursor: pointer;" title="Buka Profil"></span>
         <button type="button" class="btn-masthead-logout" onclick="handleLogout()">Keluar</button>
       </div>
@@ -884,18 +931,18 @@
           <div id="dynamicAlertDock"></div>
 
           <section class="kpi-pastel-grid" aria-label="Ringkasan Harian">
-            <div class="kpi-pastel-card is-lavender">
+            <div class="kpi-pastel-card is-lavender" style="cursor: pointer;" onclick="switchConsoleView('siaran')">
               <div class="kpi-top-row">
                 <span class="kpi-icon-badge">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
                 </span>
-                <span id="kpiTasksDoneVal" class="kpi-metric-value tabular-num">6</span>
+                <span id="kpiTasksDoneVal" class="kpi-metric-value tabular-num">0</span>
               </div>
               <div class="kpi-card-title">Misi Selesai</div>
               <div class="kpi-card-sub">Shift Tasks</div>
             </div>
 
-            <div class="kpi-pastel-card is-sky">
+            <div class="kpi-pastel-card is-sky" style="cursor: pointer;" onclick="switchConsoleView('absen')">
               <div class="kpi-top-row">
                 <span class="kpi-icon-badge">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -906,19 +953,19 @@
               <div class="kpi-card-sub">Active Shift</div>
             </div>
 
-            <div class="kpi-pastel-card is-peach">
+            <div class="kpi-pastel-card is-peach" style="cursor: pointer;" onclick="switchConsoleView('analytics')">
               <div class="kpi-top-row">
                 <span class="kpi-icon-badge">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2c3 4 6 6.5 6 11a6 6 0 1 1-12 0c0-3 2-5.5 6-11Z"/></svg>
                 </span>
-                <span id="kpiAttendanceVal" class="kpi-metric-value tabular-num">96%</span>
+                <span id="kpiAttendanceVal" class="kpi-metric-value tabular-num">0%</span>
               </div>
               <div class="kpi-card-title">Presensi</div>
               <div class="kpi-card-sub">Attendance Rate</div>
             </div>
           </section>
 
-          <section class="today-goal-card" aria-label="Target Shift Hari Ini">
+          <section class="today-goal-card" aria-label="Target Shift Hari Ini" style="cursor: pointer;" onclick="switchConsoleView('analytics')">
             <div class="today-goal-top">
               <div>
                 <div class="today-goal-eyebrow">Today's Goal &bull; <span id="rpgLevelText">LEVEL 1</span></div>
@@ -946,53 +993,6 @@
             </div>
             <div id="dailyQuestContainer" class="mission-stack"></div>
           </div>
-
-          <div class="bento-grid" style="margin-top: 18px;">
-            <section class="bento-card">
-              <div class="bento-header">
-                <div>
-                  <div class="bento-tag">GAMIFICATION &bull; MILESTONE</div>
-                  <h3>Milestone Badges</h3>
-                </div>
-              </div>
-              <div id="milestoneBadgesContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px;"></div>
-            </section>
-
-            <section class="bento-card">
-              <div class="bento-header">
-                <div>
-                  <div class="bento-tag">PIC CHALLENGE &bull; 3 HARI</div>
-                  <h3>1v1 Rival Challenge</h3>
-                </div>
-              </div>
-              <div id="rivalChallengeContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
-            </section>
-
-            <section class="bento-card bento-span-full">
-              <div class="bento-header">
-                <div>
-                  <div class="bento-tag">TANPA BATAS &bull; +10 POIN</div>
-                  <h3>Catatan Pribadi &amp; Aktivitas Ekstra</h3>
-                  <p class="bento-desc">Tambah catatan pribadi atau aktivitas ekstra (Running Live, Audit SKU, Insert GMV, dll) untuk poin tambahan.</p>
-                </div>
-              </div>
-              <form id="personalNoteForm" onsubmit="submitPersonalNote(event)">
-                <div class="sku-claim-grid" style="margin-bottom: 10px;">
-                  <select id="personalNoteCategory">
-                    <option value="PERSONAL_NOTE">Catatan Pribadi</option>
-                    <option value="RUNNING_LIVE">Running Live</option>
-                    <option value="SKU_AUDIT">Audit SKU</option>
-                    <option value="INSERT_GMV">Insert GMV</option>
-                    <option value="OTHER">Aktivitas Lainnya</option>
-                  </select>
-                  <input type="text" id="personalNoteTitle" placeholder="Judul singkat aktivitas / catatan">
-                  <button type="submit" id="btnSubmitPersonalNote" class="btn btn-vermilion" style="min-height: 40px;">Simpan &amp; Klaim +10 Poin</button>
-                </div>
-                <textarea id="personalNoteBody" rows="2" placeholder="Detail catatan pribadi atau progres aktivitas ekstra..."></textarea>
-              </form>
-              <div id="personalNotesList" style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;"></div>
-            </section>
-          </div>
         </div>
 
         <div id="viewSiaranPanel" class="is-hidden">
@@ -1018,6 +1018,11 @@
             <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="running" onclick="switchActivityMainTab('running')">
               <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
               <span>Running Live</span>
+            </button>
+
+            <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="monitoring" onclick="switchActivityMainTab('monitoring')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Monitoring QC</span>
             </button>
 
             <button type="button" class="activity-nav-tab" role="tab" aria-selected="false" data-activity-tab="readiness" onclick="switchActivityMainTab('readiness')">
@@ -1100,10 +1105,10 @@
 
           <div id="activityPaneRunning" class="activity-tab-pane" role="tabpanel">
             <div class="bento-grid">
-              <section id="cardRoleOperator" class="bento-card">
+              <section id="cardRoleOperator" class="bento-card bento-span-full">
                 <div class="bento-header">
                   <div>
-                    <div class="bento-tag">Rasio 1:5 &bull; Live Session</div>
+                    <div class="bento-tag">Tanpa Batas Sesi &bull; Live Session</div>
                     <h3>Running Live</h3>
                     <p class="bento-desc">Catat sesi LIVE berjalan, status audio/visual, atau log backup host.</p>
                   </div>
@@ -1114,22 +1119,66 @@
                 </div>
               </section>
 
-              <section id="cardRoleMonitoring" class="bento-card" style="display: none;">
-                <div class="bento-header">
+              <section class="bento-card bento-span-full">
+                <div class="handover-section-top">
                   <div>
-                    <div class="bento-tag">1-Tap QC &bull; Archive</div>
-                    <h3>Monitoring Live Hub</h3>
-                    <p class="bento-desc">Patroli live, QC host &amp; verifikasi rekaman lokal.</p>
+                    <div class="bento-tag">Extra Points &bull; Tanpa Batas</div>
+                    <h3 style="margin-top: 2px;">Other Activity &amp; Personal Notes</h3>
                   </div>
+                  <button type="button" id="btnToggleOtherActivity" class="btn-add-handover" onclick="toggleOtherActivityComposer()">
+                    <span>+</span>
+                    <span>Add Other Activity</span>
+                  </button>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 10px;">
-                  <button type="button" class="btn btn-vermilion" style="width: 100%;" onclick="openQcPatrolModal()">1-Tap Patroli QC Live</button>
-                  <div class="btn-row">
-                    <button type="button" class="btn btn-stark-white" onclick="openMonitoringModal()">Archive Shift Log</button>
-                  </div>
+
+                <div id="otherActivityComposerBox" class="handover-composer-box" style="display: none;">
+                  <form id="personalNoteForm" onsubmit="submitPersonalNote(event)">
+                    <div class="form-group">
+                      <label for="personalNoteCategory">Kategori Aktivitas</label>
+                      <select id="personalNoteCategory">
+                        <option value="RUNNING_LIVE">Running Live</option>
+                        <option value="SKU_AUDIT">Audit SKU</option>
+                        <option value="INSERT_GMV">Insert GMV</option>
+                        <option value="PERSONAL_NOTE">Catatan Pribadi</option>
+                        <option value="OTHER">Aktivitas Lainnya</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="personalNoteTitle">Judul Aktivitas / Catatan</label>
+                      <input type="text" id="personalNoteTitle" placeholder="Contoh: Bantu setup lighting Studio 2">
+                    </div>
+                    <div class="form-group">
+                      <label for="personalNoteBody">Catatan Manual</label>
+                      <textarea id="personalNoteBody" rows="3" placeholder="Tulis catatan pribadi atau detail aktivitas tambahan..." required></textarea>
+                    </div>
+                    <div class="btn-row">
+                      <button type="submit" id="btnSubmitPersonalNote" class="btn btn-vermilion">Simpan Aktivitas</button>
+                      <button type="button" class="btn btn-wire" onclick="toggleOtherActivityComposer(false)">Batal</button>
+                    </div>
+                  </form>
                 </div>
+
+                <div id="personalNotesList" class="handover-feed-list"></div>
               </section>
             </div>
+          </div>
+
+          <div id="activityPaneMonitoring" class="activity-tab-pane" role="tabpanel">
+            <section id="cardRoleMonitoring" class="bento-card">
+              <div class="bento-header">
+                <div>
+                  <div class="bento-tag">Role Monitoring &bull; 1-Tap QC &amp; Archive</div>
+                  <h3>Monitoring Live Hub</h3>
+                  <p class="bento-desc">Patroli live, QC host &amp; verifikasi rekaman lokal.</p>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" class="btn btn-vermilion" style="width: 100%;" onclick="openQcPatrolModal()">1-Tap Patroli QC Live</button>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-stark-white" onclick="openMonitoringModal()">Archive Shift Log</button>
+                </div>
+              </div>
+            </section>
           </div>
 
           <div id="activityPaneReadiness" class="activity-tab-pane" role="tabpanel">
@@ -1257,29 +1306,75 @@
               <div id="importedScheduleSummary" style="margin-top: 10px; font-size: 12px; color: var(--text-secondary);"></div>
             </section>
           </div>
+        </div>
 
-          <div id="picApprovalSection" style="display: none; margin-top: 16px;">
+        <div id="viewPicPanel" class="is-hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <div>
+              <p class="console-greeting-sub">Kontrol Operasional &amp; Audit Studio</p>
+              <h2 class="console-greeting-title" style="font-size: 22px;">PIC Console</h2>
+            </div>
+            <button type="button" class="btn btn-wire" onclick="switchConsoleView('home')">Kembali ke Home</button>
+          </div>
+
+          <div id="picApprovalSection" style="display: none;">
             <div class="bento-section-label">PIC Control &amp; Audit</div>
-            <div class="bento-grid">
-              <section class="bento-card bento-span-2">
-                <div class="bento-tag">Season Governance</div>
-                <h3 style="font-size: 16px; margin-bottom: 10px;">Reset Poin XP Kru</h3>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                  <select id="picResetNameSelect" style="flex: 1; min-width: 180px;"></select>
-                  <button type="button" id="btnPicResetName" class="btn btn-danger" onclick="handleResetRolePoints('name')">Reset Kru</button>
+            <div class="activity-nav-strip" role="tablist" aria-label="Menu PIC Control">
+              <button type="button" class="activity-nav-tab is-active" data-pic-tab="koreksi" onclick="switchPicSubTab('koreksi')"><span>Koreksi Absen</span></button>
+              <button type="button" class="activity-nav-tab" data-pic-tab="overtime" onclick="switchPicSubTab('overtime')"><span>Approval Overtime</span></button>
+              <button type="button" class="activity-nav-tab" data-pic-tab="rival" onclick="switchPicSubTab('rival')"><span>1v1 Rival</span></button>
+              <button type="button" class="activity-nav-tab" data-pic-tab="glitch" onclick="switchPicSubTab('glitch')"><span>Audit Glitch</span></button>
+              <button type="button" class="activity-nav-tab" data-pic-tab="reset" onclick="switchPicSubTab('reset')"><span>Reset XP Kru</span></button>
+            </div>
+
+            <div id="picPaneKoreksi" class="activity-tab-pane is-active">
+              <section class="bento-card">
+                <div class="logbook-deck-header">
+                  <h3 style="font-size: 16px;">Koreksi Absen</h3>
+                  <button type="button" onclick="loadPendingCorrections()" class="btn-export-pill">Muat Ulang</button>
                 </div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <select id="picResetRoleSelect" style="flex: 1; min-width: 180px;">
-                    <option value="">-- Pilih Target Role --</option>
-                    <option value="ALL">Reset SEMUA KRU</option>
-                    <option value="OPERATOR">Reset Role OPERATOR</option>
-                    <option value="MOD">Reset Role MOD</option>
-                    <option value="MONITORING">Reset Role MONITORING</option>
-                  </select>
-                  <button type="button" id="btnPicResetRole" class="btn btn-danger" onclick="handleResetRolePoints('role')">Reset Role</button>
+                <div class="table-viewport-box">
+                  <table>
+                    <thead><tr><th>Nama</th><th>Tanggal</th><th>Jenis</th><th>Jam</th><th>Alasan</th><th>Bukti</th><th>Aksi</th></tr></thead>
+                    <tbody id="approvalTableBody"></tbody>
+                  </table>
                 </div>
               </section>
+            </div>
 
+            <div id="picPaneOvertime" class="activity-tab-pane">
+              <section class="bento-card">
+                <div class="logbook-deck-header">
+                  <h3 style="font-size: 16px;">Approval Jam Over (&gt; 8 Jam)</h3>
+                  <button type="button" onclick="loadKpiDashboard()" class="btn-export-pill">Muat Ulang</button>
+                </div>
+                <div class="table-viewport-box">
+                  <table>
+                    <thead><tr><th>Nama</th><th>Tanggal</th><th>Durasi Raw</th><th>Aksi</th></tr></thead>
+                    <tbody id="overtimeTableBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <div id="picPaneRival" class="activity-tab-pane">
+              <section class="bento-card">
+                <div class="logbook-deck-header">
+                  <h3 style="font-size: 16px;">Assign 1v1 Rival Challenge (3 Hari)</h3>
+                </div>
+                <div class="sku-claim-grid" style="margin-top: 8px;">
+                  <select id="picRivalChallengerSelect"></select>
+                  <select id="picRivalOpponentSelect"></select>
+                  <select id="picRivalMetricSelect">
+                    <option value="XP">Metrik: Total XP</option>
+                    <option value="LIVE">Metrik: Running Live</option>
+                  </select>
+                </div>
+                <button type="button" id="btnCreateRivalChallenge" onclick="handleCreateRivalChallenge()" class="btn btn-vermilion" style="margin-top: 8px;">Mulai Duel 1v1</button>
+              </section>
+            </div>
+
+            <div id="picPaneGlitch" class="activity-tab-pane">
               <section class="bento-card">
                 <div class="bento-tag">Audit Glitch</div>
                 <h3 style="font-size: 16px; margin-bottom: 10px;">Catat Glitch / Komplain</h3>
@@ -1296,45 +1391,25 @@
                 <div class="form-group"><input type="text" id="glitchKeterangan" placeholder="Detail kejadian"></div>
                 <button type="button" class="btn btn-danger" style="width: 100%;" onclick="submitGlitchData()">Simpan Audit Glitch</button>
               </section>
+            </div>
 
-              <section class="bento-card bento-span-2">
-                <div class="logbook-deck-header">
-                  <h3 style="font-size: 16px;">Approval Jam Over (&gt; 8 Jam)</h3>
-                  <button type="button" onclick="loadKpiDashboard()" class="btn-export-pill">Muat Ulang</button>
+            <div id="picPaneReset" class="activity-tab-pane">
+              <section class="bento-card">
+                <div class="bento-tag">Season Governance</div>
+                <h3 style="font-size: 16px; margin-bottom: 10px;">Reset Poin XP Kru</h3>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                  <select id="picResetNameSelect" style="flex: 1; min-width: 180px;"></select>
+                  <button type="button" id="btnPicResetName" class="btn btn-danger" onclick="handleResetRolePoints('name')">Reset Kru</button>
                 </div>
-                <div class="table-viewport-box">
-                  <table>
-                    <thead><tr><th>Nama</th><th>Tanggal</th><th>Durasi Raw</th><th>Aksi</th></tr></thead>
-                    <tbody id="overtimeTableBody"></tbody>
-                  </table>
-                </div>
-              </section>
-
-              <section class="bento-card bento-span-full">
-                <div class="logbook-deck-header">
-                  <h3 style="font-size: 16px;">Assign 1v1 Rival Challenge (3 Hari)</h3>
-                </div>
-                <div class="sku-claim-grid" style="margin-top: 8px;">
-                  <select id="picRivalChallengerSelect"></select>
-                  <select id="picRivalOpponentSelect"></select>
-                  <select id="picRivalMetricSelect">
-                    <option value="XP">Metrik: Total XP</option>
-                    <option value="LIVE">Metrik: Running Live</option>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <select id="picResetRoleSelect" style="flex: 1; min-width: 180px;">
+                    <option value="">-- Pilih Target Role --</option>
+                    <option value="ALL">Reset SEMUA KRU</option>
+                    <option value="OPERATOR">Reset Role OPERATOR</option>
+                    <option value="MOD">Reset Role MOD</option>
+                    <option value="MONITORING">Reset Role MONITORING</option>
                   </select>
-                </div>
-                <button type="button" id="btnCreateRivalChallenge" onclick="handleCreateRivalChallenge()" class="btn btn-vermilion" style="margin-top: 8px;">Mulai Duel 1v1</button>
-              </section>
-
-              <section class="bento-card bento-span-full">
-                <div class="logbook-deck-header">
-                  <h3 style="font-size: 16px;">Koreksi Absen</h3>
-                  <button type="button" onclick="loadPendingCorrections()" class="btn-export-pill">Muat Ulang</button>
-                </div>
-                <div class="table-viewport-box">
-                  <table>
-                    <thead><tr><th>Nama</th><th>Tanggal</th><th>Jenis</th><th>Jam</th><th>Alasan</th><th>Bukti</th><th>Aksi</th></tr></thead>
-                    <tbody id="approvalTableBody"></tbody>
-                  </table>
+                  <button type="button" id="btnPicResetRole" class="btn btn-danger" onclick="handleResetRolePoints('role')">Reset Role</button>
                 </div>
               </section>
             </div>
@@ -1942,6 +2017,17 @@
     </div>
   </div>
 
+  <div id="handoverDetailModal" class="modal-backdrop" style="z-index: 2400;" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-title-bar">
+        <h3 id="handoverDetailTitle">Detail Handover</h3>
+        <button type="button" class="btn-close-x" onclick="document.getElementById('handoverDetailModal').style.display='none'">&times;</button>
+      </div>
+      <div id="handoverDetailMeta" style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px;"></div>
+      <div id="handoverDetailBody" style="font-size: 13.5px; line-height: 1.6; color: var(--text-white); white-space: pre-line; max-height: 60vh; overflow-y: auto;"></div>
+    </div>
+  </div>
+
   <div id="confirmModal" class="modal-backdrop" style="z-index: 2500;">
     <div class="modal-box" style="max-width: 400px;">
       <div class="modal-title-bar">
@@ -1997,11 +2083,39 @@
       handover: 'activityPaneHandover',
       rundown: 'activityPaneRundown',
       running: 'activityPaneRunning',
+      monitoring: 'activityPaneMonitoring',
       readiness: 'activityPaneReadiness',
       sku: 'activityPaneSku',
       gmv: 'activityPaneGmv',
       import: 'activityPaneImport'
     };
+
+    function toggleOtherActivityComposer(forceOpen) {
+      const box = document.getElementById('otherActivityComposerBox');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.style.display === 'none';
+      box.style.display = shouldOpen ? 'block' : 'none';
+    }
+    window.toggleOtherActivityComposer = toggleOtherActivityComposer;
+
+    const PIC_SUB_TAB_MAP = {
+      koreksi: 'picPaneKoreksi',
+      overtime: 'picPaneOvertime',
+      rival: 'picPaneRival',
+      glitch: 'picPaneGlitch',
+      reset: 'picPaneReset'
+    };
+
+    function switchPicSubTab(tabKey) {
+      const activeKey = Object.keys(PIC_SUB_TAB_MAP).includes(tabKey) ? tabKey : 'koreksi';
+      document.querySelectorAll('#picApprovalSection .activity-nav-tab[data-pic-tab]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.picTab === activeKey);
+      });
+      Object.entries(PIC_SUB_TAB_MAP).forEach(([key, paneId]) => {
+        document.getElementById(paneId)?.classList.toggle('is-active', key === activeKey);
+      });
+    }
+    window.switchPicSubTab = switchPicSubTab;
 
     const MOD_TAB_SECTION_MAP = {
       readiness: {
@@ -3095,16 +3209,18 @@
         const toggleLabel = isDone ? 'Tandai Belum Selesai' : 'Tandai Selesai';
         const targetMeta = item.target ? ` &rarr; ${escapeHandoverHtml(item.target)}` : '';
 
+        const dotClass = isDone ? 'handover-dot-indicator is-done' : 'handover-dot-indicator is-pending';
+
         return `
           <article class="${cardClass}" data-handover-id="${escapeHandoverHtml(item.id)}">
             <div class="handover-note-header">
-              <div>
-                <div class="handover-author-line">${escapeHandoverHtml(item.author || 'MOD / PIC')}${targetMeta}</div>
-                <div class="handover-date-line">${escapeHandoverHtml(item.dateLabel || formatHandoverDate(item.createdAt))}</div>
+              <div style="display: flex; align-items: center; gap: 7px;">
+                <span class="${dotClass}" aria-hidden="true"></span>
+                <div class="handover-date-line" style="margin-top: 0; font-weight: 800; font-size: 12px; color: var(--text-white);">${escapeHandoverHtml(item.dateLabel || formatHandoverDate(item.createdAt))}</div>
               </div>
               <span class="handover-status-pill">${statusLabel}</span>
             </div>
-            <div class="handover-note-body">${escapeHandoverHtml(item.note)}</div>
+            <div class="handover-note-body" title="Klik untuk melihat catatan lengkap" onclick="openHandoverDetailModal('${escapeHandoverHtml(item.id)}')">${escapeHandoverHtml(item.note)}</div>
             <div class="handover-note-actions">
               <button type="button" class="handover-action-btn" onclick="toggleHandoverDone('${escapeHandoverHtml(item.id)}')">${toggleLabel}</button>
               <button type="button" class="handover-action-btn" onclick="editHandoverItem('${escapeHandoverHtml(item.id)}')">Edit</button>
@@ -3114,6 +3230,20 @@
         `;
       }).join('');
     }
+
+    function openHandoverDetailModal(id) {
+      const item = handoverEntries.find((x) => x.id === id);
+      if (!item) return;
+      const modal = document.getElementById('handoverDetailModal');
+      const titleEl = document.getElementById('handoverDetailTitle');
+      const metaEl = document.getElementById('handoverDetailMeta');
+      const bodyEl = document.getElementById('handoverDetailBody');
+      if (titleEl) titleEl.textContent = item.done ? 'Handover (Selesai)' : 'Handover (Belum Selesai)';
+      if (metaEl) metaEl.textContent = `${item.dateLabel || formatHandoverDate(item.createdAt)}${item.author ? ' • ' + item.author : ''}${item.target ? ' → ' + item.target : ''}`;
+      if (bodyEl) bodyEl.textContent = item.note || '';
+      if (modal) modal.style.display = 'flex';
+    }
+    window.openHandoverDetailModal = openHandoverDetailModal;
 
     async function submitQuickHandover(event) {
       if (event) event.preventDefault();
@@ -3781,7 +3911,6 @@
                 <span class="mission-counter-num tabular-num">${item.current}</span>
                 <span class="mission-counter-unit">${item.unit}</span>
               </div>
-              ${!item.isAttendance ? `<button type="button" class="btn-mission-step" onclick="incrementConsoleMission(${idx})" aria-label="Tambah ${item.title}">+</button>` : ''}
             </div>
           </div>
         `;
@@ -3866,25 +3995,34 @@
       const todayItemIdx = monthlyAnalyticsSeries.findIndex((x, idx) => !x.isFuture && (idx === monthlyAnalyticsSeries.length - 1 || monthlyAnalyticsSeries[idx + 1].isFuture));
       const todayPt = todayItemIdx >= 0 ? pts[todayItemIdx] : null;
 
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const strokeCol = isDark ? '#8ec4f9' : '#4f46e5';
+      const gridCol = isDark ? '#2b332f' : '#e2e8f0';
+      const dotRing = isDark ? '#1e2320' : '#ffffff';
+
       svg.innerHTML = `
         <defs>
           <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.02"/>
+            <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.03"/>
           </linearGradient>
         </defs>
-        <line x1="0" y1="${topPad + plotH}" x2="${w}" y2="${topPad + plotH}" stroke="#e2e8f0" stroke-width="1"></line>
+        <line x1="0" y1="${(topPad + plotH * 0.25).toFixed(1)}" x2="${w}" y2="${(topPad + plotH * 0.25).toFixed(1)}" stroke="${gridCol}" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"></line>
+        <line x1="0" y1="${(topPad + plotH * 0.5).toFixed(1)}" x2="${w}" y2="${(topPad + plotH * 0.5).toFixed(1)}" stroke="${gridCol}" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"></line>
+        <line x1="0" y1="${(topPad + plotH * 0.75).toFixed(1)}" x2="${w}" y2="${(topPad + plotH * 0.75).toFixed(1)}" stroke="${gridCol}" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"></line>
+        <line x1="0" y1="${topPad + plotH}" x2="${w}" y2="${topPad + plotH}" stroke="${gridCol}" stroke-width="1"></line>
         <path d="${areaPath}" fill="url(#areaGrad)"></path>
-        <path d="${linePath}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
         ${todayPt && !isMonthlySlidingActive ? `
-          <circle cx="${todayPt[0].toFixed(1)}" cy="${todayPt[1].toFixed(1)}" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"></circle>
+          <circle cx="${todayPt[0].toFixed(1)}" cy="${todayPt[1].toFixed(1)}" r="4.5" fill="${strokeCol}" stroke="${dotRing}" stroke-width="2"></circle>
         ` : ''}
         ${isMonthlySlidingActive ? `
-          <line x1="${ax.toFixed(1)}" y1="6" x2="${ax.toFixed(1)}" y2="${topPad + plotH}" stroke="#4f46e5" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"></line>
-          <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5.5" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5"></circle>
+          <line x1="${ax.toFixed(1)}" y1="6" x2="${ax.toFixed(1)}" y2="${topPad + plotH}" stroke="${strokeCol}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"></line>
+          <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5.5" fill="${dotRing}" stroke="${strokeCol}" stroke-width="2.5"></circle>
         ` : ''}
       `;
     }
+    window.renderMonthlyAreaChart = renderMonthlyAreaChart;
 
     function syncAbsenCardForUser(json) {
       const nameEl = document.getElementById('absenOperatorName');
@@ -3986,6 +4124,7 @@
       const shell = document.getElementById('dashboardSection');
       const homePanel = document.getElementById('viewHomePanel');
       const siaranPanel = document.getElementById('viewSiaranPanel');
+      const picPanel = document.getElementById('viewPicPanel');
       const analyticsPanel = document.getElementById('viewAnalyticsPanel');
       const logbookPanel = document.getElementById('viewLogbookPanel');
       const absenPanel = document.getElementById('viewAbsenPanel');
@@ -4003,6 +4142,7 @@
         shell?.classList.add('hide-bottom-nav');
         homePanel?.classList.add('is-hidden');
         siaranPanel?.classList.add('is-hidden');
+        picPanel?.classList.add('is-hidden');
         analyticsPanel?.classList.add('is-hidden');
         logbookPanel?.classList.add('is-hidden');
         absenPanel?.classList.remove('is-hidden');
@@ -4013,8 +4153,22 @@
       shell?.classList.remove('hide-bottom-nav');
       absenPanel?.classList.add('is-hidden');
 
+      if (tabName === 'pic') {
+        homePanel?.classList.add('is-hidden');
+        siaranPanel?.classList.add('is-hidden');
+        analyticsPanel?.classList.add('is-hidden');
+        logbookPanel?.classList.add('is-hidden');
+        picPanel?.classList.remove('is-hidden');
+        if (typeof window.loadPendingCorrections === 'function') {
+          window.loadPendingCorrections();
+        }
+        window.scrollTo(0, 0);
+        return;
+      }
+
       if (tabName === 'siaran') {
         homePanel?.classList.add('is-hidden');
+        picPanel?.classList.add('is-hidden');
         analyticsPanel?.classList.add('is-hidden');
         logbookPanel?.classList.add('is-hidden');
         siaranPanel?.classList.remove('is-hidden');
@@ -4038,9 +4192,10 @@
       if (tabName === 'analytics') {
         homePanel?.classList.add('is-hidden');
         siaranPanel?.classList.add('is-hidden');
+        picPanel?.classList.add('is-hidden');
         logbookPanel?.classList.add('is-hidden');
         analyticsPanel?.classList.remove('is-hidden');
-        renderMonthlyAreaChart(currentChartActiveIdx);
+        requestAnimationFrame(() => renderMonthlyAreaChart(currentChartActiveIdx));
         if (scrollTargetId) {
           document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
@@ -4052,6 +4207,7 @@
       if (tabName === 'logbook') {
         homePanel?.classList.add('is-hidden');
         siaranPanel?.classList.add('is-hidden');
+        picPanel?.classList.add('is-hidden');
         analyticsPanel?.classList.add('is-hidden');
         logbookPanel?.classList.remove('is-hidden');
         if (window.currentUser && window.currentUser.name && typeof window.loadOperatorLogbookData === 'function') {
@@ -4062,6 +4218,7 @@
       }
 
       siaranPanel?.classList.add('is-hidden');
+      picPanel?.classList.add('is-hidden');
       analyticsPanel?.classList.add('is-hidden');
       logbookPanel?.classList.add('is-hidden');
       homePanel?.classList.remove('is-hidden');
@@ -4090,8 +4247,6 @@
         currentChartActiveIdx = todayIdx;
         renderMonthlyAreaChart(currentChartActiveIdx);
       }
-
-      if (role === 'PIC') return;
 
       if (Array.isArray(quests) && quests.length > 0) {
         consoleMissions.length = 0;

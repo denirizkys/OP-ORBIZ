@@ -35,7 +35,7 @@ function openQcPatrolModal() {
       <div class="patrol-row" id="prow-${item.key}">
         <div class="patrol-row-head">
           <div>
-            <div style="font-weight: 600; color: #fff; font-size: 13.5px;">${item.brand}</div>
+            <div style="font-weight: 600; color: var(--text-white); font-size: 13.5px;">${item.brand}</div>
             <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">${item.sesi} &bull; ${item.studio}</div>
           </div>
           <div class="patrol-actions">

@@ -279,6 +279,35 @@ export function renderDynamicAlertDock(json, role) {
     }
   }
 
+  const rivals = Array.isArray(json.rivalChallenges) ? json.rivalChallenges : [];
+  const activeUserName = String((store.currentUser && store.currentUser.name) || "").trim().toLowerCase();
+  const visibleRivals = rivals.filter((c) => {
+    if (role === "PIC") return true;
+    const ch = String(c.challenger || "").trim().toLowerCase();
+    const op = String(c.opponent || "").trim().toLowerCase();
+    return ch === activeUserName || op === activeUserName;
+  });
+  if (visibleRivals.length > 0) {
+    html += visibleRivals
+      .slice(0, 2)
+      .map((c) => {
+        const isDone = c.status === "ANNOUNCED";
+        return `
+        <div class="ops-alert-banner ${isDone ? "" : "warning"}" style="${isDone ? "background:#f0fdf4;border-color:#bbf7d0;" : ""}">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: ${isDone ? "#15803d" : "#b45309"};">
+              1V1 RIVAL CHALLENGE &bull; ${isDone ? "HASIL DIUMUMKAN" : "AKTIF S/D " + c.endDate}
+            </div>
+            <div style="margin-top: 2px;">
+              <strong>${c.challenger}</strong> (${c.challengerScore} ${c.metric}) vs <strong>${c.opponent}</strong> (${c.opponentScore} ${c.metric})
+              ${isDone ? ` &mdash; Pemenang: <strong>${c.winner}</strong>` : ""}
+            </div>
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+
   dock.innerHTML = html;
 }
 
@@ -320,7 +349,21 @@ export async function loadKpiDashboard() {
     const role = String(user.role || "OPERATOR").toUpperCase();
     renderDynamicAlertDock(json, role);
 
-    if (role !== "PIC") {
+    const series = Array.isArray(json.dailyAnalytics?.series) ? json.dailyAnalytics.series : [];
+    const todayDayNum = Number(json.dailyAnalytics?.todayDay || series.length || 1);
+    const pastDays = series.filter((d) => Number(d.day || 0) <= todayDayNum);
+    const presentDays = pastDays.filter((d) => d.hasAbsen).length;
+    const attPctEl = document.getElementById("kpiAttendanceVal");
+    if (attPctEl) {
+      const pct = pastDays.length ? Math.round((presentDays / pastDays.length) * 100) : (json.todayAbsen?.checkIn ? 100 : 0);
+      attPctEl.textContent = `${pct}%`;
+    }
+    const focusEl = document.getElementById("kpiFocusTimeVal");
+    if (focusEl && json.todayAbsen?.durasiValid) {
+      focusEl.textContent = `${json.todayAbsen.durasiValid}h`;
+    }
+
+    {
       const xp = Number(json.totalXP || 0);
       const lvl = Math.floor(xp / 500) + 1;
       const rem = xp % 500;
@@ -466,22 +509,34 @@ export async function loadKpiDashboard() {
           });
         }
       } else if (role === "MOD") {
-        const modDone = prog.modSubmitted;
-        if (modDone) todayEarnedStd += 250;
+        const modDone = Boolean(prog.modSubmitted);
+        const readinessDone = Boolean(prog.readinessSubmitted || modDone);
+        if (readinessDone) todayEarnedStd += 100;
+        if (modDone) todayEarnedStd += 150;
+        quests.push({
+          state: readinessDone ? "done" : "pending",
+          icon: "",
+          title: "Check Live Readiness",
+          sub: readinessDone
+            ? "Kesiapan studio, perangkat & host sudah dicek hari ini."
+            : "Belum diisi • Pastikan koneksi, audio/visual & host siap sebelum live",
+          badge: readinessDone ? "1/1" : "0/1",
+          unit: "Cek"
+        });
         quests.push({
           state: modDone ? "done" : "pending",
           icon: "",
-          title: "MOD Shift Report & Handover Log",
+          title: "MOD Shift Report",
           sub: modDone
-            ? "Sudah terisi hari ini."
-            : `Belum diisi • Kawal ${zoneSessions || "seluruh"} sesi live shift ${zoneName} & handover transparan`,
+            ? "Laporan shift MOD sudah terisi hari ini."
+            : `Belum diisi • Kawal ${zoneSessions || "seluruh"} sesi live shift ${zoneName}`,
           badge: modDone ? "1/1" : "0/1",
           unit: "Report"
         });
       } else if (role === "MONITORING") {
         const pTarget = prog.patrolTarget || 3;
         const pDone = Math.min(pTarget, prog.patrolsToday || 0);
-        const monDone = prog.monSubmitted;
+        const monDone = Boolean(prog.monSubmitted);
 
         todayEarnedStd += Math.round((pDone / pTarget) * 60);
         if (monDone) todayEarnedStd += 140;
@@ -489,7 +544,7 @@ export async function loadKpiDashboard() {
         quests.push({
           state: pDone >= pTarget ? "done" : "pending",
           icon: "",
-          title: "1-Tap Live Stream QC Patrol",
+          title: "Patroli QC Live",
           sub: `Patroli kualitas audio/visual studio (${pTarget}x putaran untuk ${zoneSessions || "reguler"} sesi shift ${zoneName})`,
           badge: `${pDone}/${pTarget}`,
           unit: "Putaran"
@@ -498,16 +553,101 @@ export async function loadKpiDashboard() {
         quests.push({
           state: monDone ? "done" : "pending",
           icon: "",
-          title: "Screen Record & Local PC Storage Custodian",
+          title: "Screen Record",
           sub: monDone
-            ? "Arsip lokal PC & rekaman utuh sudah terverifikasi."
-            : "Belum diisi • Verifikasi rekaman utuh & path folder PC lokal (tanpa Drive)",
+            ? "Rekaman screen record seluruh sesi sudah terverifikasi."
+            : "Belum diisi • Pastikan seluruh sesi live terekam utuh",
+          badge: monDone ? "1/1" : "0/1",
+          unit: "Rekam"
+        });
+
+        quests.push({
+          state: monDone ? "done" : "pending",
+          icon: "",
+          title: "Database Screen Record",
+          sub: monDone
+            ? "Path folder arsip lokal PC sudah tersimpan di database."
+            : "Belum diisi • Simpan path folder arsip rekaman lokal PC",
           badge: monDone ? "1/1" : "0/1",
           unit: "Arsip"
         });
       }
 
+      const todayIso = String(json.todayDate || "");
+      const userLower = String(user.name || "").trim().toLowerCase();
+
+      // Aktivitas di luar misi utama: hanya muncul setelah ada pengisian hari ini
+      if (role !== "OPERATOR" && (prog.sessionsToday || 0) > 0) {
+        const runCnt = prog.sessionsToday || 0;
+        todayEarnedBonus += runCnt * 15;
+        quests.push({
+          state: "done",
+          icon: "",
+          title: "Aktivitas Tambahan: Running Live",
+          sub: `Menjalankan ${runCnt} sesi live di luar misi utama (+${runCnt * 15} XP)`,
+          badge: `${runCnt}/${runCnt}`,
+          unit: "Sesi"
+        });
+      }
+
+      if (role !== "MOD" && prog.gmvSubmittedToday) {
+        todayEarnedBonus += 15;
+        quests.push({
+          state: "done",
+          icon: "",
+          title: "Aktivitas Tambahan: Insert GMV",
+          sub: "Data GMV & brand ownership tercatat hari ini (+15 XP)",
+          badge: "1/1",
+          unit: "GMV"
+        });
+      }
+
+      const todaySkuCount = Array.isArray(json.skuArchives)
+        ? json.skuArchives.filter((s) => String(s.tanggal || "").slice(0, 10) === todayIso && String(s.author || "").trim().toLowerCase() === userLower).length
+        : 0;
+      if (todaySkuCount > 0) {
+        todayEarnedBonus += todaySkuCount * 15;
+        quests.push({
+          state: "done",
+          icon: "",
+          title: "Aktivitas Tambahan: Audit SKU",
+          sub: `${todaySkuCount} laporan SKU tercatat hari ini (+${todaySkuCount * 15} XP)`,
+          badge: `${todaySkuCount}/${todaySkuCount}`,
+          unit: "SKU"
+        });
+      }
+
+      const todayHandoverCount = Array.isArray(json.handoverArchives)
+        ? json.handoverArchives.filter((h) => String(h.tanggal || "").slice(0, 10) === todayIso && String(h.author || "").trim().toLowerCase() === userLower).length
+        : 0;
+      if (todayHandoverCount > 0) {
+        todayEarnedBonus += todayHandoverCount * 15;
+        quests.push({
+          state: "done",
+          icon: "",
+          title: "Aktivitas Tambahan: Handover",
+          sub: `${todayHandoverCount} catatan handover tercatat hari ini (+${todayHandoverCount * 15} XP)`,
+          badge: `${todayHandoverCount}/${todayHandoverCount}`,
+          unit: "Handover"
+        });
+      }
+
       const totalToday = todayEarnedStd + todayEarnedBonus;
+
+      const todayNotesCount = Array.isArray(json.personalNotes)
+        ? json.personalNotes.filter((n) => String(n.tanggal || "") === todayIso).length
+        : 0;
+      if (todayNotesCount > 0) {
+        quests.push({
+          state: "done",
+          icon: "",
+          title: "Aktivitas Ekstra & Catatan Pribadi",
+          sub: `${todayNotesCount} aktivitas/catatan ekstra tercatat hari ini (+${todayNotesCount * 10} XP)`,
+          badge: `${todayNotesCount}/${todayNotesCount}`,
+          unit: "Aktivitas"
+        });
+      }
+
       if (typeof window.syncLiveKpiToConsole === "function") {
         window.syncLiveKpiToConsole({
           json,
@@ -517,8 +657,6 @@ export async function loadKpiDashboard() {
           xp
         });
       }
-    } else if (typeof window.syncAbsenCardForUser === "function") {
-      window.syncAbsenCardForUser(json);
     }
 
     if (json.todayAbsen) {
@@ -616,8 +754,18 @@ export async function loadKpiDashboard() {
           .join("");
       const rivalChSel = document.getElementById("picRivalChallengerSelect");
       const rivalOpSel = document.getElementById("picRivalOpponentSelect");
-      if (rivalChSel) rivalChSel.innerHTML = crewOptsHtml;
-      if (rivalOpSel) rivalOpSel.innerHTML = crewOptsHtml;
+      const rivalMetricSel = document.getElementById("picRivalMetricSelect");
+      if (rivalChSel) {
+        rivalChSel.innerHTML = crewOptsHtml;
+        syncCustomSelect(rivalChSel);
+      }
+      if (rivalOpSel) {
+        rivalOpSel.innerHTML = crewOptsHtml;
+        syncCustomSelect(rivalOpSel);
+      }
+      if (rivalMetricSel) {
+        syncCustomSelect(rivalMetricSel);
+      }
       const resetNameSel = document.getElementById("picResetNameSelect");
       if (resetNameSel) {
         resetNameSel.innerHTML =
@@ -813,61 +961,26 @@ function escapePrdHtml(str) {
 }
 
 function renderPrdGamificationAndNotes(json) {
-  const badgesBox = document.getElementById("milestoneBadgesContainer");
-  if (badgesBox) {
-    const badges = Array.isArray(json?.earnedBadges) ? json.earnedBadges : [];
-    badgesBox.innerHTML = badges.length
-      ? badges
-          .map(
-            (b) => `
-          <div style="padding: 8px 11px; border-radius: 12px; border: 1px solid ${b.earned ? "#fcd34d" : "var(--border-subtle)"}; background: ${b.earned ? "#fffbeb" : "var(--surface-input)"}; opacity: ${b.earned ? "1" : "0.6"};">
-            <div style="font-size: 12px; font-weight: 700; color: ${b.earned ? "#b45309" : "var(--text-muted)"};">${b.earned ? "★ " : ""}${escapePrdHtml(b.label)}</div>
-            <div style="font-size: 10.5px; color: var(--text-secondary); margin-top: 2px;">${escapePrdHtml(b.desc)}</div>
-          </div>`
-          )
-          .join("")
-      : `<span style="font-size: 12px; color: var(--text-muted);">Belum ada badge.</span>`;
-  }
-
-  const rivalBox = document.getElementById("rivalChallengeContainer");
-  if (rivalBox) {
-    const list = Array.isArray(json?.rivalChallenges) ? json.rivalChallenges : [];
-    rivalBox.innerHTML = list.length
-      ? list
-          .slice(0, 4)
-          .map((c) => {
-            const isDone = c.status === "ANNOUNCED";
-            return `
-            <div style="padding: 10px 12px; border-radius: 12px; border: 1px solid ${isDone ? "#bbf7d0" : "#c7d2fe"}; background: ${isDone ? "#f0fdf4" : "#eef2ff"};">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <strong style="font-size: 12.5px; color: var(--text-white);">${escapePrdHtml(c.challenger)} (${c.challengerScore}) vs ${escapePrdHtml(c.opponent)} (${c.opponentScore})</strong>
-                <span style="font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: ${isDone ? "#15803d" : "#4338ca"};">${isDone ? "HASIL: " + escapePrdHtml(c.winner) : "DUEL " + escapePrdHtml(c.metric) + " &bull; s/d " + escapePrdHtml(c.endDate)}</span>
-              </div>
-            </div>`;
-          })
-          .join("")
-      : `<span style="font-size: 12px; color: var(--text-muted);">Belum ada duel 1v1 aktif dari PIC.</span>`;
-  }
-
   const notesBox = document.getElementById("personalNotesList");
-  if (notesBox) {
-    const notes = Array.isArray(json?.personalNotes) ? json.personalNotes : [];
-    notesBox.innerHTML = notes.length
-      ? notes
-          .map(
-            (n) => `
-          <div style="padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border-subtle); background: #ffffff;">
-            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
-              <span>${escapePrdHtml(n.category)} &bull; ${escapePrdHtml(n.tanggal)}</span>
-              <span style="color: #16a34a; font-weight: 700;">+${Number(n.pointsAwarded || 10)} POIN</span>
+  if (!notesBox) return;
+  const notes = Array.isArray(json?.personalNotes) ? json.personalNotes : [];
+  notesBox.innerHTML = notes.length
+    ? notes
+        .map(
+          (n) => `
+        <article class="handover-note-card">
+          <div class="handover-note-header">
+            <div>
+              <div class="handover-author-line">${escapePrdHtml(n.title)}</div>
+              <div class="handover-date-line">${escapePrdHtml(n.category)} &bull; ${escapePrdHtml(n.tanggal)}</div>
             </div>
-            <div style="font-size: 12.5px; font-weight: 700; color: var(--text-white); margin-top: 2px;">${escapePrdHtml(n.title)}</div>
-            ${n.note ? `<div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">${escapePrdHtml(n.note)}</div>` : ""}
-          </div>`
-          )
-          .join("")
-      : `<span style="font-size: 12px; color: var(--text-muted);">Belum ada catatan pribadi atau aktivitas ekstra.</span>`;
-  }
+            <span class="handover-status-pill">+${Number(n.pointsAwarded || 10)} POIN</span>
+          </div>
+          ${n.note ? `<div class="handover-note-body">${escapePrdHtml(n.note)}</div>` : ""}
+        </article>`
+        )
+        .join("")
+    : `<div class="handover-note-card" style="text-align: center; color: var(--text-muted); font-size: 12.5px;">Belum ada catatan pribadi atau aktivitas ekstra.</div>`;
 }
 
 export async function submitPersonalNote(event) {
@@ -897,6 +1010,9 @@ export async function submitPersonalNote(event) {
     await showCenterToast(res.message, res.success ? "Poin Ditambahkan" : "Gagal", res.success ? "success" : "error");
     if (res.success) {
       document.getElementById("personalNoteForm")?.reset();
+      if (typeof window.toggleOtherActivityComposer === "function") {
+        window.toggleOtherActivityComposer(false);
+      }
       loadKpiDashboard();
     }
   } catch (err) {
@@ -906,6 +1022,34 @@ export async function submitPersonalNote(event) {
       btn.disabled = false;
       btn.innerText = "Simpan & Klaim +10 Poin";
     }
+  }
+}
+
+const THEME_STORAGE_KEY = "orbiz_theme_mode";
+
+function applyThemeMode(mode) {
+  const isDark = mode === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  const iconSvg = isDark
+    ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+    btn.innerHTML = iconSvg;
+    btn.setAttribute("aria-pressed", String(isDark));
+  });
+  if (typeof window.renderMonthlyAreaChart === "function") {
+    window.renderMonthlyAreaChart();
+  }
+}
+
+export function toggleThemeMode() {
+  const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  const next = current === "dark" ? "light" : "dark";
+  applyThemeMode(next);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // Ignore storage error
   }
 }
 
@@ -987,6 +1131,7 @@ Object.assign(window, {
   handleRegister,
   handleRecoverPassword,
   submitPersonalNote,
+  toggleThemeMode,
   initUserWorkspace: () => {
     setKpiCache(null);
     if (typeof window.syncAbsenCardForUser === "function") {
@@ -1040,6 +1185,11 @@ if (!Object.getOwnPropertyDescriptor(window, "kpiCache")) {
    ========================================================================== */
 
 function bootstrapApp() {
+  try {
+    applyThemeMode(localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light");
+  } catch {
+    applyThemeMode("light");
+  }
   initAllCustomSelects();
   if (document.body) {
     selectObserver.observe(document.body, { childList: true, subtree: true });
