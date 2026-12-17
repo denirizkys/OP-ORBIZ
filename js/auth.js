@@ -121,6 +121,118 @@ export async function handleLogin(event) {
   }
 }
 
+export function switchAuthMode(mode = "login") {
+  const loginForm = document.getElementById("loginForm");
+  const regForm = document.getElementById("registerForm");
+  const recForm = document.getElementById("recoveryForm");
+  const errElem = document.getElementById("loginError");
+  if (errElem) errElem.innerText = "";
+
+  if (loginForm) loginForm.classList.toggle("is-hidden", mode !== "login");
+  if (regForm) regForm.classList.toggle("is-hidden", mode !== "register");
+  if (recForm) recForm.classList.toggle("is-hidden", mode !== "recover");
+}
+
+export async function handleRegister(event) {
+  if (event) event.preventDefault();
+  const nama = document.getElementById("regNameInput")?.value.trim() || "";
+  const username = document.getElementById("regUsernameInput")?.value.trim() || "";
+  const password = document.getElementById("regPasswordInput")?.value.trim() || "";
+  const recoveryCode = document.getElementById("regRecoveryInput")?.value.trim() || "";
+  const role = document.getElementById("regRoleSelect")?.value || "OPERATOR";
+  const errElem = document.getElementById("loginError");
+  const btn = document.getElementById("btnRegisterSubmit");
+
+  if (!nama || username.length < 3 || password.length < 4 || recoveryCode.length < 3) {
+    if (errElem) {
+      errElem.style.color = "#f87171";
+      errElem.innerText = "Lengkapi nama, username (min 3), password (min 4), dan kode pemulihan (min 3).";
+    }
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Mendaftarkan...";
+  }
+  try {
+    const res = await postApi("registerAccount", { nama, username, password, recoveryCode, role });
+    if (errElem) {
+      errElem.style.color = res.success ? "#16a34a" : "#f87171";
+      errElem.innerText = res.message || (res.success ? "Akun berhasil dibuat." : "Gagal mendaftar.");
+    }
+    if (res.success) {
+      const uIn = document.getElementById("usernameInput");
+      if (uIn) uIn.value = username;
+      document.getElementById("registerForm")?.reset();
+      switchAuthMode("login");
+      if (errElem) {
+        errElem.style.color = "#16a34a";
+        errElem.innerText = res.message;
+      }
+    }
+  } catch (err) {
+    if (errElem) {
+      errElem.style.color = "#f87171";
+      errElem.innerText = "Gagal terhubung: " + (err?.message || "Unknown error");
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "Buat Akun";
+    }
+  }
+}
+
+export async function handleRecoverPassword(event) {
+  if (event) event.preventDefault();
+  const username = document.getElementById("recUsernameInput")?.value.trim() || "";
+  const recoveryCode = document.getElementById("recCodeInput")?.value.trim() || "";
+  const newPassword = document.getElementById("recNewPasswordInput")?.value.trim() || "";
+  const errElem = document.getElementById("loginError");
+  const btn = document.getElementById("btnRecoverSubmit");
+
+  if (!username || !recoveryCode || newPassword.length < 4) {
+    if (errElem) {
+      errElem.style.color = "#f87171";
+      errElem.innerText = "Isi username, kode pemulihan/nama, dan password baru (min 4 karakter).";
+    }
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Memproses...";
+  }
+  try {
+    const res = await postApi("recoverPassword", { username, recoveryCode, newPassword });
+    if (errElem) {
+      errElem.style.color = res.success ? "#16a34a" : "#f87171";
+      errElem.innerText = res.message || (res.success ? "Password diperbarui." : "Gagal reset password.");
+    }
+    if (res.success) {
+      const uIn = document.getElementById("usernameInput");
+      if (uIn) uIn.value = username;
+      document.getElementById("recoveryForm")?.reset();
+      switchAuthMode("login");
+      if (errElem) {
+        errElem.style.color = "#16a34a";
+        errElem.innerText = res.message;
+      }
+    }
+  } catch (err) {
+    if (errElem) {
+      errElem.style.color = "#f87171";
+      errElem.innerText = "Gagal terhubung: " + (err?.message || "Unknown error");
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "Reset Password";
+    }
+  }
+}
+
 /**
  * Reveal workspace shell and configure role-based cards & navigation items.
  */
@@ -177,20 +289,19 @@ export function initUserWorkspace() {
         : `${Number(user.totalXP || 0).toLocaleString("id-ID")} POIN`;
   }
 
-  // Kartu Running Live aktif untuk semua role (OPERATOR, MOD, MONITORING, PIC)
-  const allRolesWithRunningLive = ["OPERATOR", "MOD", "MONITORING", "PIC"];
+  // PRD RBA: Semua role dapat mengakses seluruh fitur operasional kecuali PIC Control System
+  const allRoles = ["OPERATOR", "MOD", "MONITORING", "PIC"];
   const cardOp = document.getElementById("cardRoleOperator");
   const cardMod = document.getElementById("cardRoleMOD");
   const cardMon = document.getElementById("cardRoleMonitoring");
   const cardSched = document.getElementById("sharedScheduleUploadCard");
   const picSection = document.getElementById("picApprovalSection");
 
-  if (cardOp) {
-    cardOp.style.display = allRolesWithRunningLive.includes(role) ? "block" : "none";
-  }
-  if (cardMod) cardMod.style.display = role === "MOD" ? "block" : "none";
-  if (cardMon) cardMon.style.display = role === "MONITORING" ? "block" : "none";
-  if (cardSched) cardSched.style.display = role === "PIC" || role === "MOD" ? "block" : "none";
+  const hasAccess = allRoles.includes(role);
+  if (cardOp) cardOp.style.display = hasAccess ? "block" : "none";
+  if (cardMod) cardMod.style.display = hasAccess ? "block" : "none";
+  if (cardMon) cardMon.style.display = hasAccess ? "block" : "none";
+  if (cardSched) cardSched.style.display = hasAccess ? "block" : "none";
 
   document.querySelectorAll("[data-roles]").forEach((el) => {
     const allowed = String(el.getAttribute("data-roles") || "")

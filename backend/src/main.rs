@@ -52,6 +52,7 @@ const LATE_FEATURE_ENABLED: bool = false;
 struct AppState {
     db: libsql::Connection,
     remote: Option<(String, String)>,
+    turso_client: Option<reqwest::Client>,
     http: Client,
     sheets_bridge_url: Option<String>,
     sheets_bridge_token: Option<String>,
@@ -257,6 +258,13 @@ struct ApiRequest {
     decision: Option<String>,
     photo_base64: Option<String>,
     media_type: Option<String>,
+    recovery_code: Option<String>,
+    new_password: Option<String>,
+    title: Option<String>,
+    category: Option<String>,
+    challenger: Option<String>,
+    opponent: Option<String>,
+    metric: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, Default)]
@@ -352,6 +360,15 @@ async fn async_main() {
 
     let state = Arc::new(AppState {
         db,
+        turso_client: remote_cfg.as_ref().map(|_| {
+            reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(30))
+                // Tutup koneksi menganggur lebih cepat daripada server Turso, agar tidak memakai koneksi basi.
+                .pool_idle_timeout(std::time::Duration::from_secs(4))
+                .pool_max_idle_per_host(4)
+                .build()
+                .expect("Gagal membuat HTTP client Turso")
+        }),
         remote: remote_cfg,
         http: Client::builder()
             .timeout(std::time::Duration::from_secs(90))
@@ -372,6 +389,7 @@ async fn async_main() {
         .route("/api", post(dispatch_handler))
         .with_state(state.clone())
         .layer(DefaultBodyLimit::max(15 * 1024 * 1024))
+        .layer(tower_http::compression::CompressionLayer::new())
         .layer(cors)
         .layer(TraceLayer::new_for_http());
 
@@ -427,7 +445,10 @@ fn env_clean(name: &str) -> Option<String> {
     if v.is_empty() { None } else { Some(v.to_string()) }
 }
 
-const BUILD_TAG: &str = "2026-12-14-diag2";
+/// Bulan terakhir yang sudah dipastikan ditangani oleh pengecekan reset bulanan (lihat dashboard).
+static MONTH_CHECKED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+const BUILD_TAG: &str = "2026-12-15-batch3";
 
 /// Diagnosis (dilindungi ?token=<GOOGLE_SHEETS_BRIDGE_TOKEN>): database mana yang dibaca backend ini.
 async fn diag_handler(
@@ -497,9 +518,11 @@ async fn dispatch_handler(
     let db = open_db(&state).await;
     let res = match action.as_str() {
         "login" => handle_login(&db, req).await,
+        "registerAccount" => handle_register_account(&db, req).await,
+        "recoverPassword" => handle_recover_password(&db, req).await,
         "uploadProfilePhoto" => handle_upload_profile_photo(&db, req).await,
         "getKpiDashboard" | "getDashboardData" | "loadKpiDashboard" => {
-            handle_get_kpi_dashboard(&db, req).await
+            handle_get_kpi_dashboard(&state, &db, req).await
         }
         "saveRunningLive" => handle_save_running_live(&db, req).await,
         "logBackupHost" => handle_log_backup_host(&db, req).await,
@@ -526,6 +549,8 @@ async fn dispatch_handler(
         "submitAuditGlitch" => handle_submit_audit_glitch(&db, req).await,
         "approveOvertime" => handle_approve_overtime(&db, req).await,
         "resetRolePoints" => handle_reset_role_points(&db, req).await,
+        "savePersonalNote" => handle_save_personal_note(&db, req).await,
+        "createRivalChallenge" => handle_create_rival_challenge(&db, req).await,
         other => Ok(json!({
             "success": false,
             "message": format!("Aksi tidak dikenal: {}", other)
@@ -556,6 +581,208 @@ async fn dispatch_handler(
             )
         }
     }
+}
+
+// ============================================================================
+// BATCH SELECT: banyak query dalam SATU permintaan HTTP (Hrana pipeline) + koneksi dipakai ulang.
+// Library libsql membuka koneksi baru untuk setiap query dan menjalankannya berurutan, sehingga
+// dashboard (±20 query) harus menunggu ±20 perjalanan jaringan. Di sini semuanya dikirim sekaligus.
+// ============================================================================
+#[derive(Clone, Debug)]
+enum Cell {
+    Null,
+    Int(i64),
+    Real(f64),
+    Text(String),
+}
+
+struct MemRow(Vec<Cell>);
+
+trait FromCell: Sized {
+    fn from_cell(c: &Cell) -> Result<Self, libsql::Error>;
+}
+impl FromCell for String {
+    fn from_cell(c: &Cell) -> Result<Self, libsql::Error> {
+        match c {
+            Cell::Text(t) => Ok(t.clone()),
+            Cell::Null => Err(libsql::Error::NullValue),
+            _ => Err(libsql::Error::InvalidColumnType),
+        }
+    }
+}
+impl FromCell for i64 {
+    fn from_cell(c: &Cell) -> Result<Self, libsql::Error> {
+        match c {
+            Cell::Int(i) => Ok(*i),
+            Cell::Real(f) => Ok(*f as i64),
+            Cell::Null => Err(libsql::Error::NullValue),
+            _ => Err(libsql::Error::InvalidColumnType),
+        }
+    }
+}
+impl FromCell for f64 {
+    fn from_cell(c: &Cell) -> Result<Self, libsql::Error> {
+        match c {
+            Cell::Real(f) => Ok(*f),
+            Cell::Int(i) => Ok(*i as f64),
+            Cell::Null => Err(libsql::Error::NullValue),
+            _ => Err(libsql::Error::InvalidColumnType),
+        }
+    }
+}
+impl MemRow {
+    fn get<T: FromCell>(&self, idx: i32) -> Result<T, libsql::Error> {
+        match self.0.get(idx as usize) {
+            Some(c) => T::from_cell(c),
+            None => Err(libsql::Error::InvalidColumnIndex),
+        }
+    }
+}
+
+struct MemRows {
+    it: std::vec::IntoIter<MemRow>,
+}
+impl MemRows {
+    async fn next(&mut self) -> Result<Option<MemRow>, libsql::Error> {
+        Ok(self.it.next())
+    }
+}
+
+fn turso_http_base(url: &str) -> String {
+    let u = url.trim().trim_end_matches('/');
+    if let Some(rest) = u.strip_prefix("libsql://").or_else(|| u.strip_prefix("wss://")) {
+        format!("https://{}", rest)
+    } else if let Some(rest) = u.strip_prefix("ws://") {
+        format!("http://{}", rest)
+    } else {
+        u.to_string()
+    }
+}
+
+fn cell_from_json(v: &Value) -> Cell {
+    match v.get("type").and_then(|t| t.as_str()) {
+        Some("integer") => Cell::Int(
+            v.get("value")
+                .and_then(|x| x.as_str().and_then(|s| s.parse::<i64>().ok()).or_else(|| x.as_i64()))
+                .unwrap_or(0),
+        ),
+        Some("float") => Cell::Real(v.get("value").and_then(|x| x.as_f64()).unwrap_or(0.0)),
+        Some("text") => Cell::Text(v.get("value").and_then(|x| x.as_str()).unwrap_or("").to_string()),
+        _ => Cell::Null,
+    }
+}
+
+fn parse_pipeline(txt: &str, n: usize) -> Result<Vec<MemRows>, libsql::Error> {
+    let v: Value = serde_json::from_str(txt)
+        .map_err(|e| libsql::Error::Misuse(format!("balasan Turso bukan JSON: {}", e)))?;
+    let results = v
+        .get("results")
+        .and_then(|r| r.as_array())
+        .ok_or_else(|| libsql::Error::Misuse("balasan Turso tanpa 'results'".to_string()))?;
+    let mut out = Vec::with_capacity(n);
+    for i in 0..n {
+        let item = results
+            .get(i)
+            .ok_or_else(|| libsql::Error::Misuse("balasan Turso kurang lengkap".to_string()))?;
+        if item.get("type").and_then(|t| t.as_str()) == Some("error") {
+            let msg = item
+                .get("error")
+                .and_then(|e| e.get("message"))
+                .and_then(|m| m.as_str())
+                .unwrap_or("error tak dikenal");
+            return Err(libsql::Error::Misuse(format!("query ke-{} gagal: {}", i, msg)));
+        }
+        let rows_json = item
+            .get("response")
+            .and_then(|r| r.get("result"))
+            .and_then(|r| r.get("rows"))
+            .and_then(|r| r.as_array())
+            .cloned()
+            .unwrap_or_default();
+        let rows: Vec<MemRow> = rows_json
+            .iter()
+            .map(|row| MemRow(row.as_array().map(|cells| cells.iter().map(cell_from_json).collect()).unwrap_or_default()))
+            .collect();
+        out.push(MemRows { it: rows.into_iter() });
+    }
+    Ok(out)
+}
+
+/// Jalankan satu query lewat koneksi libsql biasa dan simpan hasilnya di memori (mode lokal / cadangan).
+async fn mem_query(db: &libsql::Connection, sql: &str, args: Vec<String>) -> Result<MemRows, libsql::Error> {
+    let params: Vec<libsql::Value> = args.into_iter().map(libsql::Value::Text).collect();
+    let mut rows = db.query(sql, libsql::params_from_iter(params)).await?;
+    let ncols = rows.column_count();
+    let mut out = Vec::new();
+    while let Some(r) = rows.next().await? {
+        let mut cells = Vec::with_capacity(ncols as usize);
+        for i in 0..ncols {
+            cells.push(match r.get_value(i)? {
+                libsql::Value::Null => Cell::Null,
+                libsql::Value::Integer(n) => Cell::Int(n),
+                libsql::Value::Real(f) => Cell::Real(f),
+                libsql::Value::Text(t) => Cell::Text(t),
+                libsql::Value::Blob(_) => Cell::Null,
+            });
+        }
+        out.push(MemRow(cells));
+    }
+    Ok(MemRows { it: out.into_iter() })
+}
+
+/// Semua SELECT dikirim dalam satu permintaan HTTP ke Turso. Tanpa Turso remote (mode lokal), dijalankan berurutan.
+async fn select_batch(
+    state: &AppState,
+    db: &libsql::Connection,
+    stmts: Vec<(&str, Vec<String>)>,
+) -> Result<Vec<MemRows>, libsql::Error> {
+    if let (Some((url, token)), Some(client)) = (&state.remote, &state.turso_client) {
+        let mut reqs: Vec<Value> = stmts
+            .iter()
+            .map(|(sql, args)| {
+                json!({
+                    "type": "execute",
+                    "stmt": {
+                        "sql": sql,
+                        "args": args.iter().map(|a| json!({"type": "text", "value": a})).collect::<Vec<_>>()
+                    }
+                })
+            })
+            .collect();
+        reqs.push(json!({ "type": "close" }));
+        let body = json!({ "requests": reqs }).to_string();
+        let endpoint = format!("{}/v2/pipeline", turso_http_base(url));
+
+        let mut last = String::new();
+        for attempt in 0..3u64 {
+            match client
+                .post(&endpoint)
+                .bearer_auth(token)
+                .header("Content-Type", "application/json")
+                .body(body.clone())
+                .send()
+                .await
+            {
+                Ok(resp) => {
+                    let status = resp.status();
+                    match resp.text().await {
+                        Ok(txt) if status.is_success() => return parse_pipeline(&txt, stmts.len()),
+                        Ok(txt) => last = format!("HTTP {}: {}", status, txt.chars().take(200).collect::<String>()),
+                        Err(e) => last = e.to_string(),
+                    }
+                }
+                Err(e) => last = e.to_string(),
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(150 * (attempt + 1))).await;
+        }
+        return Err(libsql::Error::Misuse(format!("batch ke Turso gagal: {}", last)));
+    }
+
+    let mut out = Vec::with_capacity(stmts.len());
+    for (sql, args) in stmts {
+        out.push(mem_query(db, sql, args).await?);
+    }
+    Ok(out)
 }
 
 // ============================================================================
@@ -753,11 +980,37 @@ async fn init_schema(db: &libsql::Connection) -> Result<(), libsql::Error> {
             hash TEXT NOT NULL,
             PRIMARY KEY (table_name, row_id)
         )",
+        "CREATE TABLE IF NOT EXISTS personal_notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tanggal TEXT NOT NULL,
+            nama TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'OPERATOR',
+            category TEXT NOT NULL DEFAULT 'PERSONAL_NOTE',
+            title TEXT NOT NULL,
+            note TEXT NOT NULL,
+            points_awarded INTEGER NOT NULL DEFAULT 10,
+            created_at TEXT NOT NULL
+        )",
+        "CREATE TABLE IF NOT EXISTS rival_challenges (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            challenger TEXT NOT NULL,
+            opponent TEXT NOT NULL,
+            metric TEXT NOT NULL DEFAULT 'XP',
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'ACTIVE',
+            winner TEXT NOT NULL DEFAULT '',
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )",
     ];
 
     for sql in statements {
         db.execute(sql, ()).await?;
     }
+    let _ = db
+        .execute("ALTER TABLE users ADD COLUMN recovery_code TEXT NOT NULL DEFAULT ''", ())
+        .await;
 
     Ok(())
 }
@@ -1301,6 +1554,100 @@ async fn handle_login(db: &libsql::Connection, req: ApiRequest) -> Result<Value,
     }))
 }
 
+async fn handle_register_account(db: &libsql::Connection, req: ApiRequest) -> Result<Value, libsql::Error> {
+    let nama = req.nama.or(req.name).unwrap_or_default().trim().to_string();
+    let username = req.username.unwrap_or_default().trim().to_lowercase();
+    let password = req.password.unwrap_or_default().trim().to_string();
+    let recovery_code = req.recovery_code.unwrap_or_default().trim().to_string();
+    let raw_role = req.role.unwrap_or_else(|| "OPERATOR".to_string()).trim().to_uppercase();
+    let role = match raw_role.as_str() {
+        "MOD" | "MONITORING" => raw_role,
+        _ => "OPERATOR".to_string(),
+    };
+
+    if nama.is_empty() || username.len() < 3 || password.len() < 4 || recovery_code.len() < 3 {
+        return Ok(json!({
+            "success": false,
+            "message": "Lengkapi nama, username (min 3 karakter), password (min 4), dan kode pemulihan (min 3)."
+        }));
+    }
+
+    let mut existing = db
+        .query(
+            "SELECT id FROM users WHERE lower(trim(username)) = ?1 LIMIT 1",
+            libsql::params![username.clone()],
+        )
+        .await?;
+    if existing.next().await?.is_some() {
+        return Ok(json!({ "success": false, "message": "Username sudah terdaftar." }));
+    }
+
+    let salt = SaltString::generate(&mut OsRng);
+    let Ok(hashed) = Argon2::default().hash_password(password.as_bytes(), &salt) else {
+        return Ok(json!({ "success": false, "message": "Gagal mengenkripsi password." }));
+    };
+
+    db.execute(
+        "INSERT INTO users (nama, username, password, role, total_xp, recovery_code)
+         VALUES (?1, ?2, ?3, ?4, 0, ?5)",
+        libsql::params![nama.clone(), username.clone(), hashed.to_string(), role.clone(), recovery_code],
+    )
+    .await?;
+
+    Ok(json!({
+        "success": true,
+        "message": format!("Akun {} ({}) berhasil dibuat! Silakan login.", nama, role)
+    }))
+}
+
+async fn handle_recover_password(db: &libsql::Connection, req: ApiRequest) -> Result<Value, libsql::Error> {
+    let username = req.username.unwrap_or_default().trim().to_lowercase();
+    let recovery_in = req.recovery_code.unwrap_or_default().trim().to_string();
+    let new_pass = req.new_password.or(req.password).unwrap_or_default().trim().to_string();
+
+    if username.is_empty() || recovery_in.is_empty() || new_pass.len() < 4 {
+        return Ok(json!({
+            "success": false,
+            "message": "Masukkan username, kode pemulihan, dan password baru (min 4 karakter)."
+        }));
+    }
+
+    let mut rows = db
+        .query(
+            "SELECT id, nama, recovery_code FROM users WHERE lower(trim(username)) = ?1 LIMIT 1",
+            libsql::params![username],
+        )
+        .await?;
+    let Some(r) = rows.next().await? else {
+        return Ok(json!({ "success": false, "message": "Username tidak ditemukan." }));
+    };
+
+    let uid: i64 = r.get(0).unwrap_or(0);
+    let stored_nama: String = r.get(1).unwrap_or_default();
+    let stored_code: String = r.get(2).unwrap_or_default();
+
+    let verified = if !stored_code.trim().is_empty() {
+        stored_code.trim() == recovery_in
+    } else {
+        is_same_person_name(&stored_nama, &recovery_in)
+    };
+    if !verified {
+        return Ok(json!({ "success": false, "message": "Kode pemulihan atau nama verifikasi tidak cocok." }));
+    }
+
+    let salt = SaltString::generate(&mut OsRng);
+    let Ok(hashed) = Argon2::default().hash_password(new_pass.as_bytes(), &salt) else {
+        return Ok(json!({ "success": false, "message": "Gagal mengenkripsi password baru." }));
+    };
+    db.execute(
+        "UPDATE users SET password = ?1 WHERE id = ?2",
+        libsql::params![hashed.to_string(), uid],
+    )
+    .await?;
+
+    Ok(json!({ "success": true, "message": "Password berhasil diperbarui. Silakan login." }))
+}
+
 async fn handle_upload_profile_photo(db: &libsql::Connection, req: ApiRequest) -> Result<Value, libsql::Error> {
     let user_name = req.name.or(req.nama).unwrap_or_default().trim().to_string();
     let base64_str = req.photo_base64.unwrap_or_default();
@@ -1348,9 +1695,20 @@ async fn handle_upload_profile_photo(db: &libsql::Connection, req: ApiRequest) -
 // ============================================================================
 // HANDLER KPI DASHBOARD & ANALYTICS BULANAN (GMT+7)
 // ============================================================================
-async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> Result<Value, libsql::Error> {
+async fn handle_get_kpi_dashboard(state: &AppState, db: &libsql::Connection, req: ApiRequest) -> Result<Value, libsql::Error> {
     let now = now_jakarta();
-    perform_monthly_reset_core(db, now).await?;
+    // Pengecekan ganti bulan hanya perlu ke database sekali per bulan per proses (hasilnya diingat di memori),
+    // bukan di setiap dashboard. Bila marker diubah manual di database, cukup restart backend.
+    {
+        let month_key = now.format("%Y-%m").to_string();
+        let confirmed = MONTH_CHECKED.lock().map(|g| *g == month_key).unwrap_or(false);
+        if !confirmed {
+            perform_monthly_reset_core(db, now).await?;
+            if let Ok(mut g) = MONTH_CHECKED.lock() {
+                *g = month_key;
+            }
+        }
+    }
 
     let today_str = now.format("%Y-%m-%d").to_string();
     let current_month_key = now.format("%Y-%m").to_string();
@@ -1358,9 +1716,59 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
     let now_time_str = now.format("%H:%M:%S").to_string();
     let now_dec_hour = (now.hour() as f64) + (now.minute() as f64) / 60.0;
 
-    let mut user_rows = db
-        .query("SELECT nama, username, role, total_xp, photo_url, banner_url FROM users", ())
-        .await?;
+    // Semua query bacaan dashboard saling lepas (hanya bergantung pada tanggal/bulan), jadi dikirim
+    // dalam SATU permintaan HTTP ke Turso: sekitar satu perjalanan jaringan, bukan belasan.
+    let month_like = format!("{}%", current_month_key);
+    let mut batch = select_batch(
+        state,
+        db,
+        vec![
+            ("SELECT nama, username, role, total_xp, photo_url, banner_url FROM users", vec![]),
+            (
+                "SELECT tanggal, nama, audio_output, visual_output, sesi, host, issue, backup_host FROM database_running_live WHERE tanggal LIKE ?1",
+                vec![month_like.clone()],
+            ),
+            ("SELECT tanggal, nama_mod FROM mod_log WHERE tanggal LIKE ?1", vec![month_like.clone()]),
+            ("SELECT tanggal, nama_monitoring FROM monitoring_log WHERE tanggal LIKE ?1", vec![month_like.clone()]),
+            (
+                "SELECT reset_by, top3_json FROM season_archive WHERE reset_by LIKE '%Auto Monthly%' ORDER BY id DESC LIMIT 1",
+                vec![],
+            ),
+            (
+                "SELECT id_jadwal, tanggal, ls_time, start_hour, end_hour, brand, platform, host, studio, checked_in_by FROM jadwal_live WHERE tanggal >= ?1",
+                vec![today_str.clone()],
+            ),
+            (
+                "SELECT id, tanggal, nama, jam_masuk, foto_masuk, jam_keluar, foto_keluar, overtime_status FROM absen ORDER BY id ASC",
+                vec![],
+            ),
+            ("SELECT nama_mod, tanggal_sesi FROM gmv_ownership_log WHERE tanggal_sesi LIKE ?1", vec![month_like.clone()]),
+            (
+                "SELECT id, timestamp_iso, tanggal, nama_monitoring, alerts_json FROM qc_patrol WHERE tanggal LIKE ?1 ORDER BY id ASC",
+                vec![month_like.clone()],
+            ),
+            (SQL_FETCH_GMV_LOGS_CURRENT_MONTH, vec![]),
+            (SQL_FETCH_HANDOVER_ARCHIVES_CURRENT_MONTH, vec![]),
+            (SQL_FETCH_SKU_ARCHIVES_CURRENT_MONTH, vec![]),
+        ],
+    )
+    .await?
+    .into_iter();
+    let mut take = || batch.next().expect("hasil batch kurang");
+    let pre_users = take();
+    let pre_running = take();
+    let pre_mod = take();
+    let pre_mon = take();
+    let pre_arch = take();
+    let pre_jad = take();
+    let pre_abs = take();
+    let pre_gmv = take();
+    let pre_qc = take();
+    let gmv_logs_pre = fetch_gmv_logs_current_month_from_rows(take(), &current_month_key).await?;
+    let handover_pre = fetch_handover_archives_current_month_from_rows(take(), &current_month_key).await?;
+    let sku_pre = fetch_sku_archives_current_month_from_rows(take(), &current_month_key).await?;
+
+    let mut user_rows = pre_users;
     let mut users_all: Vec<(String, String, String, i64, String, String)> = Vec::new();
     while let Some(r) = user_rows.next().await? {
         users_all.push((
@@ -1400,12 +1808,7 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
     let mut mod_map: HashMap<String, i64> = HashMap::new();
     let mut mon_map: HashMap<String, i64> = HashMap::new();
 
-    let mut run_q = db
-        .query(
-            "SELECT tanggal, nama, audio_output, visual_output, sesi, host, issue, backup_host FROM database_running_live WHERE tanggal LIKE ?1",
-            libsql::params![format!("{}%", current_month_key)],
-        )
-        .await?;
+    let mut run_q = pre_running;
     let mut sessions_today = 0_usize;
     let mut clean_sessions_today = 0_usize;
     let mut backup_host_today = 0_usize;
@@ -1460,12 +1863,7 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
         }
     }
 
-    let mut mod_q = db
-        .query(
-            "SELECT tanggal, nama_mod FROM mod_log WHERE tanggal LIKE ?1",
-            libsql::params![format!("{}%", current_month_key)],
-        )
-        .await?;
+    let mut mod_q = pre_mod;
     let mut mod_submitted = false;
     let mut mod_by_date: HashMap<String, i64> = HashMap::new();
     while let Some(r) = mod_q.next().await? {
@@ -1482,12 +1880,7 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
         }
     }
 
-    let mut mon_q = db
-        .query(
-            "SELECT tanggal, nama_monitoring FROM monitoring_log WHERE tanggal LIKE ?1",
-            libsql::params![format!("{}%", current_month_key)],
-        )
-        .await?;
+    let mut mon_q = pre_mon;
     let mut mon_submitted = false;
     let mut mon_by_date: HashMap<String, i64> = HashMap::new();
     while let Some(r) = mon_q.next().await? {
@@ -1556,12 +1949,7 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
     });
 
     let mut monthly_mvp = Value::Null;
-    let mut arch_q = db
-        .query(
-            "SELECT reset_by, top3_json FROM season_archive WHERE reset_by LIKE '%Auto Monthly%' ORDER BY id DESC LIMIT 1",
-            (),
-        )
-        .await?;
+    let mut arch_q = pre_arch;
     if let Some(r) = arch_q.next().await? {
         let top3_raw: String = r.get(1).unwrap_or_default();
         if let Ok(mut parsed) = serde_json::from_str::<Value>(&top3_raw) {
@@ -1581,12 +1969,7 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
         }
     }
 
-    let mut jad_q = db
-        .query(
-            "SELECT id_jadwal, tanggal, ls_time, start_hour, end_hour, brand, platform, host, studio, checked_in_by FROM jadwal_live WHERE tanggal >= ?1",
-            libsql::params![today_str.clone()],
-        )
-        .await?;
+    let mut jad_q = pre_jad;
     let mut today_schedules = Vec::new();
     let mut schedule_start_hours = Vec::new();
     let mut schedule_summary_map: BTreeMap<String, (usize, usize)> = BTreeMap::new();
@@ -1660,12 +2043,7 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
         })
         .collect();
 
-    let mut abs_q = db
-        .query(
-            "SELECT id, tanggal, nama, jam_masuk, foto_masuk, jam_keluar, foto_keluar, overtime_status FROM absen ORDER BY id ASC",
-            (),
-        )
-        .await?;
+    let mut abs_q = pre_abs;
     let mut matched_today_absen: Option<Value> = None;
     let mut latest_user_prev_row: Option<(String, bool, u32, String, Value)> = None;
     let mut pending_overtime: Vec<Value> = Vec::new();
@@ -1833,12 +2211,7 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
 
     let mut gmv_submitted_today = false;
     let mut gmv_by_date: HashMap<String, i64> = HashMap::new();
-    let mut g_q = db
-        .query(
-            "SELECT nama_mod, tanggal_sesi FROM gmv_ownership_log WHERE tanggal_sesi LIKE ?1",
-            libsql::params![format!("{}%", current_month_key)],
-        )
-        .await?;
+    let mut g_q = pre_gmv;
     while let Some(r) = g_q.next().await? {
         let n_mod: String = r.get::<String>(0).unwrap_or_default().trim().to_string();
         let t_sesi = format_date_clean(&r.get::<String>(1).unwrap_or_default());
@@ -1854,12 +2227,7 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
     let mut last_patrol_epoch = 0_i64;
     let mut active_qc_alerts = Vec::new();
     let mut patrol_by_date: HashMap<String, i64> = HashMap::new();
-    let mut p_q = db
-        .query(
-            "SELECT id, timestamp_iso, tanggal, nama_monitoring, alerts_json FROM qc_patrol WHERE tanggal LIKE ?1 ORDER BY id ASC",
-            libsql::params![format!("{}%", current_month_key)],
-        )
-        .await?;
+    let mut p_q = pre_qc;
     while let Some(r) = p_q.next().await? {
         let row_id: usize = r.get::<i64>(0).unwrap_or(0) as usize;
         let ts_iso: String = r.get(1).unwrap_or_default();
@@ -1977,9 +2345,9 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
         }));
     }
 
-    let gmv_ownership_logs = fetch_gmv_logs_current_month(db, &current_month_key).await?;
-    let handover_archives = fetch_handover_archives_current_month(db, &current_month_key).await?;
-    let sku_archives = fetch_sku_archives_current_month(db, &current_month_key).await?;
+    let gmv_ownership_logs = gmv_logs_pre;
+    let handover_archives = handover_pre;
+    let sku_archives = sku_pre;
 
     let daily_analytics_val = json!({
         "daysInMonth": days_in_month,
@@ -2008,6 +2376,121 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
         "monthMonCount": *mon_map.get(&operator_name).unwrap_or(&0)
     });
 
+    // Personal Notes (tanpa batas harian, +10 XP per catatan/aktivitas ekstra)
+    let mut personal_notes = Vec::new();
+    let mut total_personal_notes: i64 = 0;
+    if let Ok(mut nrows) = db
+        .query(
+            "SELECT id, tanggal, nama, role, category, title, note, points_awarded, created_at
+             FROM personal_notes ORDER BY id DESC LIMIT 60",
+            (),
+        )
+        .await
+    {
+        while let Some(r) = nrows.next().await? {
+            let n_nama: String = r.get(2).unwrap_or_default();
+            if is_same_person_name(&n_nama, &operator_name) {
+                total_personal_notes += 1;
+                if personal_notes.len() < 15 {
+                    personal_notes.push(json!({
+                        "id": r.get::<i64>(0).unwrap_or(0),
+                        "tanggal": r.get::<String>(1).unwrap_or_default(),
+                        "nama": n_nama,
+                        "role": r.get::<String>(3).unwrap_or_default(),
+                        "category": r.get::<String>(4).unwrap_or_default(),
+                        "title": r.get::<String>(5).unwrap_or_default(),
+                        "note": r.get::<String>(6).unwrap_or_default(),
+                        "pointsAwarded": r.get::<i64>(7).unwrap_or(10),
+                        "createdAt": r.get::<String>(8).unwrap_or_default()
+                    }));
+                }
+            }
+        }
+    }
+
+    // Milestone Badges (komputasi dari progres nyata kru)
+    let total_absen_user: i64 = absen_dates_for_user.len() as i64;
+    let total_live_user: i64 = *run_map.get(&operator_name).unwrap_or(&0);
+    let earned_badges = vec![
+        json!({ "id": "first_step", "label": "First Step", "desc": "Raih 10+ Poin", "earned": current_xp >= 10 }),
+        json!({ "id": "consistent_crew", "label": "Consistent Crew", "desc": "3+ Hari Presensi", "earned": total_absen_user >= 3 }),
+        json!({ "id": "live_striker", "label": "Live Striker", "desc": "5+ Sesi Running Live", "earned": total_live_user >= 5 }),
+        json!({ "id": "note_keeper", "label": "Note Keeper", "desc": "3+ Catatan/Aktivitas", "earned": total_personal_notes >= 3 }),
+        json!({ "id": "century_club", "label": "Century Club", "desc": "Raih 100+ Poin", "earned": current_xp >= 100 }),
+        json!({ "id": "legend_500", "label": "Legend 500", "desc": "Raih 500+ Poin", "earned": current_xp >= 500 }),
+    ];
+
+    // 1v1 Rival Challenges (auto-announce setiap 3 hari saat end_date tercapai)
+    let mut rival_challenges = Vec::new();
+    let mut xp_lookup: std::collections::HashMap<String, i64> = std::collections::HashMap::new();
+    for u in &all_users {
+        if let (Some(n), Some(x)) = (u.get("name").and_then(|v| v.as_str()), u.get("totalXP").and_then(|v| v.as_i64())) {
+            xp_lookup.insert(normalize_person_name(n), x);
+        }
+    }
+    if let Ok(mut crows) = db
+        .query(
+            "SELECT id, challenger, opponent, metric, start_date, end_date, status, winner, created_by
+             FROM rival_challenges ORDER BY id DESC LIMIT 12",
+            (),
+        )
+        .await
+    {
+        while let Some(r) = crows.next().await? {
+            let cid: i64 = r.get(0).unwrap_or(0);
+            let ch: String = r.get(1).unwrap_or_default();
+            let op: String = r.get(2).unwrap_or_default();
+            let metric: String = r.get(3).unwrap_or_else(|_| "XP".to_string());
+            let start_d: String = r.get(4).unwrap_or_default();
+            let end_d: String = r.get(5).unwrap_or_default();
+            let mut status: String = r.get(6).unwrap_or_else(|_| "ACTIVE".to_string());
+            let mut winner: String = r.get(7).unwrap_or_default();
+            let created_by: String = r.get(8).unwrap_or_default();
+
+            let ch_score = if metric == "LIVE" {
+                *run_map.get(&ch).unwrap_or(&0)
+            } else {
+                *xp_lookup.get(&normalize_person_name(&ch)).unwrap_or(&0)
+            };
+            let op_score = if metric == "LIVE" {
+                *run_map.get(&op).unwrap_or(&0)
+            } else {
+                *xp_lookup.get(&normalize_person_name(&op)).unwrap_or(&0)
+            };
+
+            if status == "ACTIVE" && today_str >= end_d {
+                winner = if ch_score > op_score {
+                    ch.clone()
+                } else if op_score > ch_score {
+                    op.clone()
+                } else {
+                    "SERI".to_string()
+                };
+                status = "ANNOUNCED".to_string();
+                let _ = db
+                    .execute(
+                        "UPDATE rival_challenges SET status = 'ANNOUNCED', winner = ?1 WHERE id = ?2",
+                        libsql::params![winner.clone(), cid],
+                    )
+                    .await;
+            }
+
+            rival_challenges.push(json!({
+                "id": cid,
+                "challenger": ch,
+                "opponent": op,
+                "challengerScore": ch_score,
+                "opponentScore": op_score,
+                "metric": metric,
+                "startDate": start_d,
+                "endDate": end_d,
+                "status": status,
+                "winner": winner,
+                "createdBy": created_by
+            }));
+        }
+    }
+
     Ok(json!({
         "success": true,
         "todayDate": today_str,
@@ -2031,8 +2514,93 @@ async fn handle_get_kpi_dashboard(db: &libsql::Connection, req: ApiRequest) -> R
         "gmvOwnershipLogs": gmv_ownership_logs,
         "handoverArchives": handover_archives,
         "skuArchives": sku_archives,
+        "personalNotes": personal_notes,
+        "earnedBadges": earned_badges,
+        "rivalChallenges": rival_challenges,
         "progress": progress_val,
         "pendingOvertime": pending_overtime
+    }))
+}
+
+async fn handle_save_personal_note(db: &libsql::Connection, req: ApiRequest) -> Result<Value, libsql::Error> {
+    let nama = req.nama.or(req.name).unwrap_or_default().trim().to_string();
+    let role = req.role.unwrap_or_else(|| "OPERATOR".to_string()).trim().to_uppercase();
+    let category = req.category.unwrap_or_else(|| "PERSONAL_NOTE".to_string()).trim().to_uppercase();
+    let title = req.title.unwrap_or_default().trim().to_string();
+    let note = req.note.or(req.catatan).unwrap_or_default().trim().to_string();
+
+    if nama.is_empty() || (title.is_empty() && note.is_empty()) {
+        return Ok(json!({ "success": false, "message": "Judul atau isi catatan/aktivitas wajib diisi." }));
+    }
+
+    let now = now_jakarta();
+    let tanggal = today_jakarta_str();
+    let created_at = now.to_rfc3339();
+    let final_title = if title.is_empty() { category.clone() } else { title };
+    let pts: i64 = 10;
+
+    db.execute(
+        "INSERT INTO personal_notes (tanggal, nama, role, category, title, note, points_awarded, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        libsql::params![tanggal, nama.clone(), role, category, final_title, note, pts, created_at],
+    )
+    .await?;
+
+    let mut urows = db.query("SELECT id, nama FROM users", ()).await?;
+    while let Some(r) = urows.next().await? {
+        let uid: i64 = r.get(0).unwrap_or(0);
+        let unama: String = r.get(1).unwrap_or_default();
+        if is_same_person_name(&unama, &nama) {
+            db.execute(
+                "UPDATE users SET total_xp = total_xp + ?1 WHERE id = ?2",
+                libsql::params![pts, uid],
+            )
+            .await?;
+            break;
+        }
+    }
+
+    Ok(json!({
+        "success": true,
+        "message": "Catatan / aktivitas ekstra tersimpan (+10 POIN).",
+        "pointsAwarded": pts
+    }))
+}
+
+async fn handle_create_rival_challenge(db: &libsql::Connection, req: ApiRequest) -> Result<Value, libsql::Error> {
+    let challenger = req.challenger.unwrap_or_default().trim().to_string();
+    let opponent = req.opponent.unwrap_or_default().trim().to_string();
+    let metric = req.metric.unwrap_or_else(|| "XP".to_string()).trim().to_uppercase();
+    let pic_name = req.pic_name.or(req.nama).unwrap_or_default().trim().to_string();
+
+    if challenger.is_empty() || opponent.is_empty() || is_same_person_name(&challenger, &opponent) {
+        return Ok(json!({ "success": false, "message": "Pilih 2 kru yang berbeda untuk duel 1v1." }));
+    }
+
+    let now = now_jakarta();
+    let start_date = now.format("%Y-%m-%d").to_string();
+    let end_date = (now + chrono::Duration::days(3)).format("%Y-%m-%d").to_string();
+    let created_at = now.to_rfc3339();
+    let clean_metric = if metric == "LIVE" { "LIVE".to_string() } else { "XP".to_string() };
+
+    db.execute(
+        "INSERT INTO rival_challenges (challenger, opponent, metric, start_date, end_date, status, winner, created_by, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, 'ACTIVE', '', ?6, ?7)",
+        libsql::params![
+            challenger.clone(),
+            opponent.clone(),
+            clean_metric,
+            start_date,
+            end_date.clone(),
+            pic_name,
+            created_at
+        ],
+    )
+    .await?;
+
+    Ok(json!({
+        "success": true,
+        "message": format!("Duel 1v1 {} vs {} dimulai! Pengumuman otomatis pada {}.", challenger, opponent, end_date)
     }))
 }
 
@@ -2879,14 +3447,15 @@ async fn handle_save_gmv_ownership_log(db: &libsql::Connection, req: ApiRequest)
     }))
 }
 
+const SQL_FETCH_GMV_LOGS_CURRENT_MONTH: &str = "SELECT id, timestamp_iso, tanggal_sesi, nama_mod, brand, platform, sesi, status_klaim
+             FROM gmv_ownership_log ORDER BY id DESC";
+
 async fn fetch_gmv_logs_current_month(db: &libsql::Connection, active_month: &str) -> Result<Vec<Value>, libsql::Error> {
-    let mut rows = db
-        .query(
-            "SELECT id, timestamp_iso, tanggal_sesi, nama_mod, brand, platform, sesi, status_klaim
-             FROM gmv_ownership_log ORDER BY id DESC",
-            (),
-        )
-        .await?;
+    let rows = mem_query(db, SQL_FETCH_GMV_LOGS_CURRENT_MONTH, vec![]).await?;
+    fetch_gmv_logs_current_month_from_rows(rows, active_month).await
+}
+
+async fn fetch_gmv_logs_current_month_from_rows(mut rows: MemRows, active_month: &str) -> Result<Vec<Value>, libsql::Error> {
     let mut list = Vec::new();
     while let Some(r) = rows.next().await? {
         let rid: i64 = r.get(0).unwrap_or(0);
@@ -2928,14 +3497,15 @@ async fn fetch_gmv_logs_current_month(db: &libsql::Connection, active_month: &st
 // ============================================================================
 // HANDOVER ARCHIVE (RESET BULANAN OTOMATIS)
 // ============================================================================
+const SQL_FETCH_HANDOVER_ARCHIVES_CURRENT_MONTH: &str = "SELECT id, entry_id, timestamp_iso, tanggal, shift, nama_mod, target_penerima, pending_task, status_handover, created_at_ms
+             FROM handover_archive ORDER BY created_at_ms DESC, id DESC";
+
 async fn fetch_handover_archives_current_month(db: &libsql::Connection, active_month: &str) -> Result<Vec<Value>, libsql::Error> {
-    let mut rows = db
-        .query(
-            "SELECT id, entry_id, timestamp_iso, tanggal, shift, nama_mod, target_penerima, pending_task, status_handover, created_at_ms
-             FROM handover_archive ORDER BY created_at_ms DESC, id DESC",
-            (),
-        )
-        .await?;
+    let rows = mem_query(db, SQL_FETCH_HANDOVER_ARCHIVES_CURRENT_MONTH, vec![]).await?;
+    fetch_handover_archives_current_month_from_rows(rows, active_month).await
+}
+
+async fn fetch_handover_archives_current_month_from_rows(mut rows: MemRows, active_month: &str) -> Result<Vec<Value>, libsql::Error> {
     let mut list = Vec::new();
     while let Some(r) = rows.next().await? {
         let rid: i64 = r.get(0).unwrap_or(0);
@@ -3159,14 +3729,15 @@ async fn handle_delete_handover(db: &libsql::Connection, req: ApiRequest) -> Res
 // ============================================================================
 // SKU REPORT (RESET BULANAN OTOMATIS)
 // ============================================================================
+const SQL_FETCH_SKU_ARCHIVES_CURRENT_MONTH: &str = "SELECT id, entry_id, timestamp_iso, tanggal, shift, nama_pelapor, role, brand, status_sku, catatan, status_penyelesaian, created_at_ms
+             FROM sku_report ORDER BY created_at_ms DESC, id DESC";
+
 async fn fetch_sku_archives_current_month(db: &libsql::Connection, active_month: &str) -> Result<Vec<Value>, libsql::Error> {
-    let mut rows = db
-        .query(
-            "SELECT id, entry_id, timestamp_iso, tanggal, shift, nama_pelapor, role, brand, status_sku, catatan, status_penyelesaian, created_at_ms
-             FROM sku_report ORDER BY created_at_ms DESC, id DESC",
-            (),
-        )
-        .await?;
+    let rows = mem_query(db, SQL_FETCH_SKU_ARCHIVES_CURRENT_MONTH, vec![]).await?;
+    fetch_sku_archives_current_month_from_rows(rows, active_month).await
+}
+
+async fn fetch_sku_archives_current_month_from_rows(mut rows: MemRows, active_month: &str) -> Result<Vec<Value>, libsql::Error> {
     let mut list = Vec::new();
     while let Some(r) = rows.next().await? {
         let rid: i64 = r.get(0).unwrap_or(0);
@@ -3907,7 +4478,7 @@ async fn handle_get_logbook(db: &libsql::Connection, req: ApiRequest) -> Result<
 // yang berubah/terhapus ke bridge.gs. Jika bridge gagal, tabel tetap 'dirty'
 // dan dicoba lagi otomatis. Semua tabel juga direkonsiliasi tiap 15 menit.
 // ============================================================================
-const SYNC_TABLES: [&str; 15] = [
+const SYNC_TABLES: [&str; 14] = [
     "users",
     "absen",
     "attendance_correction",
@@ -3922,7 +4493,6 @@ const SYNC_TABLES: [&str; 15] = [
     "qc_patrol",
     "audit_glitch",
     "season_archive",
-    "logbook",
 ];
 
 fn tables_for_action(action: &str) -> &'static [&'static str] {

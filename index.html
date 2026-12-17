@@ -261,91 +261,6 @@
       overflow: visible !important;
     }
 
-    .activity-nav-strip {
-      display: flex;
-      align-items: stretch;
-      justify-content: flex-start;
-      gap: 4px;
-      background: #ffffff;
-      border: 1px solid var(--border-subtle, #e2e8f0);
-      border-radius: 16px;
-      padding: 8px 10px 0;
-      margin-bottom: 16px;
-      overflow-x: auto !important;
-      overflow-y: hidden !important;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
-      overscroll-behavior-x: contain;
-      user-select: none;
-      -webkit-user-select: none;
-      cursor: grab;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-      width: 100%;
-      max-width: 100%;
-    }
-    .activity-nav-strip * {
-      -webkit-user-drag: none;
-      user-select: none;
-    }
-    .activity-nav-tab {
-      position: relative;
-      flex: 0 0 auto;
-      min-width: max-content;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 6px 14px 11px;
-      border: none;
-      background: transparent;
-      color: #475569;
-      font-family: var(--font-sans, inherit);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: color 0.16s ease;
-    }
-    @media (min-width: 900px) {
-      .activity-nav-tab {
-        flex: 1 1 0;
-        min-width: 0;
-        padding: 6px 8px 11px;
-      }
-    }
-    .activity-nav-tab svg {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-      transition: transform 0.16s ease, color 0.16s ease;
-    }
-    .activity-nav-tab:hover {
-      color: #0f172a;
-    }
-    .activity-nav-tab.is-active {
-      color: #3b82f6;
-      font-weight: 700;
-    }
-    .activity-nav-tab.is-active::after {
-      content: "";
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 0;
-      height: 3px;
-      border-radius: 3px 3px 0 0;
-      background: #3b82f6;
-    }
-    .activity-tab-pane {
-      display: none;
-    }
-    .activity-tab-pane.is-active {
-      display: block;
-    }
-
     .handover-section-top {
       display: flex;
       align-items: center;
@@ -826,6 +741,60 @@
         <input type="password" id="passwordInput" placeholder="Masukkan password" autocomplete="current-password" required>
       </div>
       <button type="submit" id="btnLoginSubmit" class="btn btn-vermilion" style="width: 100%; margin-top: 6px;">Masuk ke Konsol</button>
+      <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 12px;">
+        <button type="button" onclick="switchAuthMode('register')" style="background: none; border: none; color: var(--accent-primary); font-weight: 600; cursor: pointer;">Buat Akun Baru</button>
+        <button type="button" onclick="switchAuthMode('recover')" style="background: none; border: none; color: var(--text-muted); font-weight: 600; cursor: pointer;">Lupa Password?</button>
+      </div>
+    </form>
+
+    <form id="registerForm" class="is-hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label for="regNameInput">Nama Lengkap</label>
+        <input type="text" id="regNameInput" placeholder="Nama lengkap kru" required>
+      </div>
+      <div class="form-group">
+        <label for="regUsernameInput">Username</label>
+        <input type="text" id="regUsernameInput" placeholder="Minimal 3 karakter" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="regPasswordInput">Password</label>
+        <input type="password" id="regPasswordInput" placeholder="Minimal 4 karakter" autocomplete="new-password" required>
+      </div>
+      <div class="form-group">
+        <label for="regRecoveryInput">Kode Pemulihan (untuk lupa password)</label>
+        <input type="text" id="regRecoveryInput" placeholder="Kata/PIN rahasia pemulihan" required>
+      </div>
+      <div class="form-group">
+        <label for="regRoleSelect">Role</label>
+        <select id="regRoleSelect">
+          <option value="OPERATOR">OPERATOR</option>
+          <option value="MOD">MOD</option>
+          <option value="MONITORING">MONITORING</option>
+        </select>
+      </div>
+      <button type="submit" id="btnRegisterSubmit" class="btn btn-vermilion" style="width: 100%; margin-top: 6px;">Buat Akun</button>
+      <div style="text-align: center; margin-top: 12px; font-size: 12px;">
+        <button type="button" onclick="switchAuthMode('login')" style="background: none; border: none; color: var(--accent-primary); font-weight: 600; cursor: pointer;">Kembali ke Login</button>
+      </div>
+    </form>
+
+    <form id="recoveryForm" class="is-hidden" onsubmit="handleRecoverPassword(event)">
+      <div class="form-group">
+        <label for="recUsernameInput">Username</label>
+        <input type="text" id="recUsernameInput" placeholder="Masukkan username akun" required>
+      </div>
+      <div class="form-group">
+        <label for="recCodeInput">Kode Pemulihan / Nama Lengkap</label>
+        <input type="text" id="recCodeInput" placeholder="Kode pemulihan atau nama lengkap" required>
+      </div>
+      <div class="form-group">
+        <label for="recNewPasswordInput">Password Baru</label>
+        <input type="password" id="recNewPasswordInput" placeholder="Minimal 4 karakter" autocomplete="new-password" required>
+      </div>
+      <button type="submit" id="btnRecoverSubmit" class="btn btn-vermilion" style="width: 100%; margin-top: 6px;">Reset Password</button>
+      <div style="text-align: center; margin-top: 12px; font-size: 12px;">
+        <button type="button" onclick="switchAuthMode('login')" style="background: none; border: none; color: var(--accent-primary); font-weight: 600; cursor: pointer;">Kembali ke Login</button>
+      </div>
     </form>
     <p id="loginError" style="font-size: 12px; text-align: center; margin-top: 10px;"></p>
   </div>
@@ -977,10 +946,57 @@
             </div>
             <div id="dailyQuestContainer" class="mission-stack"></div>
           </div>
+
+          <div class="bento-grid" style="margin-top: 18px;">
+            <section class="bento-card">
+              <div class="bento-header">
+                <div>
+                  <div class="bento-tag">GAMIFICATION &bull; MILESTONE</div>
+                  <h3>Milestone Badges</h3>
+                </div>
+              </div>
+              <div id="milestoneBadgesContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px;"></div>
+            </section>
+
+            <section class="bento-card">
+              <div class="bento-header">
+                <div>
+                  <div class="bento-tag">PIC CHALLENGE &bull; 3 HARI</div>
+                  <h3>1v1 Rival Challenge</h3>
+                </div>
+              </div>
+              <div id="rivalChallengeContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </section>
+
+            <section class="bento-card bento-span-full">
+              <div class="bento-header">
+                <div>
+                  <div class="bento-tag">TANPA BATAS &bull; +10 POIN</div>
+                  <h3>Catatan Pribadi &amp; Aktivitas Ekstra</h3>
+                  <p class="bento-desc">Tambah catatan pribadi atau aktivitas ekstra (Running Live, Audit SKU, Insert GMV, dll) untuk poin tambahan.</p>
+                </div>
+              </div>
+              <form id="personalNoteForm" onsubmit="submitPersonalNote(event)">
+                <div class="sku-claim-grid" style="margin-bottom: 10px;">
+                  <select id="personalNoteCategory">
+                    <option value="PERSONAL_NOTE">Catatan Pribadi</option>
+                    <option value="RUNNING_LIVE">Running Live</option>
+                    <option value="SKU_AUDIT">Audit SKU</option>
+                    <option value="INSERT_GMV">Insert GMV</option>
+                    <option value="OTHER">Aktivitas Lainnya</option>
+                  </select>
+                  <input type="text" id="personalNoteTitle" placeholder="Judul singkat aktivitas / catatan">
+                  <button type="submit" id="btnSubmitPersonalNote" class="btn btn-vermilion" style="min-height: 40px;">Simpan &amp; Klaim +10 Poin</button>
+                </div>
+                <textarea id="personalNoteBody" rows="2" placeholder="Detail catatan pribadi atau progres aktivitas ekstra..."></textarea>
+              </form>
+              <div id="personalNotesList" style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;"></div>
+            </section>
+          </div>
         </div>
 
         <div id="viewSiaranPanel" class="is-hidden">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
             <div>
               <p class="console-greeting-sub">Eksekusi Activity &amp; Studio</p>
               <h2 class="console-greeting-title" style="font-size: 22px;">Activity &amp; Live</h2>
@@ -1292,6 +1308,21 @@
                     <tbody id="overtimeTableBody"></tbody>
                   </table>
                 </div>
+              </section>
+
+              <section class="bento-card bento-span-full">
+                <div class="logbook-deck-header">
+                  <h3 style="font-size: 16px;">Assign 1v1 Rival Challenge (3 Hari)</h3>
+                </div>
+                <div class="sku-claim-grid" style="margin-top: 8px;">
+                  <select id="picRivalChallengerSelect"></select>
+                  <select id="picRivalOpponentSelect"></select>
+                  <select id="picRivalMetricSelect">
+                    <option value="XP">Metrik: Total XP</option>
+                    <option value="LIVE">Metrik: Running Live</option>
+                  </select>
+                </div>
+                <button type="button" id="btnCreateRivalChallenge" onclick="handleCreateRivalChallenge()" class="btn btn-vermilion" style="margin-top: 8px;">Mulai Duel 1v1</button>
               </section>
 
               <section class="bento-card bento-span-full">
@@ -2917,7 +2948,7 @@
         btn.classList.toggle('is-active', isMatch);
         btn.setAttribute('aria-selected', String(isMatch));
         if (isMatch) {
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          btn.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
         }
       });
 
@@ -3975,7 +4006,7 @@
         analyticsPanel?.classList.add('is-hidden');
         logbookPanel?.classList.add('is-hidden');
         absenPanel?.classList.remove('is-hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo(0, 0);
         return;
       }
 
@@ -3999,7 +4030,7 @@
         if (scrollTargetId) {
           document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo(0, 0);
         }
         return;
       }
@@ -4013,7 +4044,7 @@
         if (scrollTargetId) {
           document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo(0, 0);
         }
         return;
       }
@@ -4026,7 +4057,7 @@
         if (window.currentUser && window.currentUser.name && typeof window.loadOperatorLogbookData === 'function') {
           window.loadOperatorLogbookData(window.currentUser.name);
         }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo(0, 0);
         return;
       }
 
@@ -4034,7 +4065,7 @@
       analyticsPanel?.classList.add('is-hidden');
       logbookPanel?.classList.add('is-hidden');
       homePanel?.classList.remove('is-hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
     }
 
     window.syncLiveKpiToConsole = function ({ json, role, quests, totalToday, xp }) {

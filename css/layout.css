@@ -49,8 +49,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 16px;
-  background: rgba(244, 246, 251, 0.9);
-  backdrop-filter: blur(12px);
+  background: rgba(244, 246, 251, 0.97);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -110,11 +109,27 @@
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.activity-nav-strip * {
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .activity-nav-strip::-webkit-scrollbar {
   display: none;
+}
+
+.activity-tab-pane {
+  display: none;
+}
+
+.activity-tab-pane.is-active {
+  display: block;
 }
 
 .activity-nav-tab {
@@ -167,9 +182,9 @@
 
 @media (min-width: 900px) {
   .activity-nav-tab {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 6px 8px 11px;
+    flex: 1 0 auto;
+    min-width: max-content;
+    padding: 6px 10px 11px;
   }
 }
 
@@ -545,6 +560,22 @@
   gap: 10px;
 }
 
+@media (max-width: 380px) {
+  .kpi-pastel-grid {
+    gap: 8px;
+  }
+  .kpi-pastel-card {
+    padding: 10px 8px;
+  }
+}
+
+@media (max-width: 639px) {
+  .bento-card {
+    padding: 14px;
+    border-radius: 18px;
+  }
+}
+
 @media (max-width: 440px) {
   .btn-row {
     grid-template-columns: minmax(0, 1fr);
@@ -705,6 +736,12 @@
   .app-shell[data-sidebar="collapsed"] .sidebar-nav-label,
   .app-shell[data-sidebar="collapsed"] .sidebar-footer-meta {
     display: none;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-nav-item,
+  .app-shell[data-sidebar="collapsed"] .sidebar-nav-item {
+    justify-content: center;
+    padding: 9px;
   }
 
   .app-main {

@@ -100,7 +100,6 @@ body {
   background-color: var(--canvas);
   background-image: var(--canvas-glow);
   background-repeat: no-repeat;
-  background-attachment: fixed;
   color: var(--text-white);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

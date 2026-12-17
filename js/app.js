@@ -25,6 +25,9 @@ import {
 import {
   registerAuthHooks,
   handleLogin,
+  switchAuthMode,
+  handleRegister,
+  handleRecoverPassword,
   initUserWorkspace,
   handleLogout,
   openProfileModal,
@@ -184,15 +187,35 @@ export function initAllCustomSelects(root = document) {
   root.querySelectorAll("select").forEach((sel) => syncCustomSelect(sel));
 }
 
+const pendingSelectSyncs = new Set();
+let selectSyncRafId = 0;
+
+function scheduleCustomSelectSync(selectEl) {
+  if (!selectEl || selectEl.tagName !== "SELECT") return;
+  pendingSelectSyncs.add(selectEl);
+  if (selectSyncRafId) return;
+  selectSyncRafId = window.requestAnimationFrame(() => {
+    selectSyncRafId = 0;
+    pendingSelectSyncs.forEach((el) => syncCustomSelect(el));
+    pendingSelectSyncs.clear();
+  });
+}
+
 const selectObserver = new MutationObserver((mutations) => {
   mutations.forEach((m) => {
     if (m.target && m.target.tagName === "SELECT") {
-      syncCustomSelect(m.target);
+      scheduleCustomSelectSync(m.target);
+      return;
+    }
+    if (m.target && m.target.closest && m.target.closest(".orbiz-select-menu")) {
+      return;
     }
     m.addedNodes.forEach((node) => {
-      if (node.nodeType === 1) {
-        if (node.tagName === "SELECT") syncCustomSelect(node);
-        else if (node.querySelectorAll) node.querySelectorAll("select").forEach((s) => syncCustomSelect(s));
+      if (node.nodeType !== 1) return;
+      if (node.tagName === "SELECT") {
+        scheduleCustomSelectSync(node);
+      } else if (node.firstElementChild && node.querySelectorAll) {
+        node.querySelectorAll("select").forEach((s) => scheduleCustomSelectSync(s));
       }
     });
   });
@@ -555,7 +578,7 @@ export async function loadKpiDashboard() {
         .join("");
     }
 
-    if (role === "PIC" || role === "MOD") {
+    {
       const schedSumBox = document.getElementById("importedScheduleSummary");
       const schedList = json.scheduleSummary || [];
       const clearBtn = document.getElementById("btnClearJadwal");
@@ -576,11 +599,25 @@ export async function loadKpiDashboard() {
       }
     }
 
+    renderPrdGamificationAndNotes(json);
+
     if (role === "PIC") {
       if (typeof window.loadPendingCorrections === "function") {
         window.loadPendingCorrections();
       }
       const allCrew = json.allUsers && json.allUsers.length ? json.allUsers : leaderboardList;
+      const crewOptsHtml =
+        `<option value="">-- Pilih Kru (${allCrew.length} Akun) --</option>` +
+        allCrew
+          .map(
+            (u) =>
+              `<option value="${u.name}">${u.name} (${u.role || "OPERATOR"} &bull; ${Number(u.totalXP || 0).toLocaleString("id-ID")} XP)</option>`
+          )
+          .join("");
+      const rivalChSel = document.getElementById("picRivalChallengerSelect");
+      const rivalOpSel = document.getElementById("picRivalOpponentSelect");
+      if (rivalChSel) rivalChSel.innerHTML = crewOptsHtml;
+      if (rivalOpSel) rivalOpSel.innerHTML = crewOptsHtml;
       const resetNameSel = document.getElementById("picResetNameSelect");
       if (resetNameSel) {
         resetNameSel.innerHTML =
@@ -764,6 +801,115 @@ export function showCenterConfirm(message, title = "Konfirmasi Tindakan") {
 }
 
 /* ==========================================================================
+   PRD GAMIFICATION (BADGES, 1V1 RIVAL) & PERSONAL NOTES
+   ========================================================================== */
+
+function escapePrdHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderPrdGamificationAndNotes(json) {
+  const badgesBox = document.getElementById("milestoneBadgesContainer");
+  if (badgesBox) {
+    const badges = Array.isArray(json?.earnedBadges) ? json.earnedBadges : [];
+    badgesBox.innerHTML = badges.length
+      ? badges
+          .map(
+            (b) => `
+          <div style="padding: 8px 11px; border-radius: 12px; border: 1px solid ${b.earned ? "#fcd34d" : "var(--border-subtle)"}; background: ${b.earned ? "#fffbeb" : "var(--surface-input)"}; opacity: ${b.earned ? "1" : "0.6"};">
+            <div style="font-size: 12px; font-weight: 700; color: ${b.earned ? "#b45309" : "var(--text-muted)"};">${b.earned ? "★ " : ""}${escapePrdHtml(b.label)}</div>
+            <div style="font-size: 10.5px; color: var(--text-secondary); margin-top: 2px;">${escapePrdHtml(b.desc)}</div>
+          </div>`
+          )
+          .join("")
+      : `<span style="font-size: 12px; color: var(--text-muted);">Belum ada badge.</span>`;
+  }
+
+  const rivalBox = document.getElementById("rivalChallengeContainer");
+  if (rivalBox) {
+    const list = Array.isArray(json?.rivalChallenges) ? json.rivalChallenges : [];
+    rivalBox.innerHTML = list.length
+      ? list
+          .slice(0, 4)
+          .map((c) => {
+            const isDone = c.status === "ANNOUNCED";
+            return `
+            <div style="padding: 10px 12px; border-radius: 12px; border: 1px solid ${isDone ? "#bbf7d0" : "#c7d2fe"}; background: ${isDone ? "#f0fdf4" : "#eef2ff"};">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <strong style="font-size: 12.5px; color: var(--text-white);">${escapePrdHtml(c.challenger)} (${c.challengerScore}) vs ${escapePrdHtml(c.opponent)} (${c.opponentScore})</strong>
+                <span style="font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: ${isDone ? "#15803d" : "#4338ca"};">${isDone ? "HASIL: " + escapePrdHtml(c.winner) : "DUEL " + escapePrdHtml(c.metric) + " &bull; s/d " + escapePrdHtml(c.endDate)}</span>
+              </div>
+            </div>`;
+          })
+          .join("")
+      : `<span style="font-size: 12px; color: var(--text-muted);">Belum ada duel 1v1 aktif dari PIC.</span>`;
+  }
+
+  const notesBox = document.getElementById("personalNotesList");
+  if (notesBox) {
+    const notes = Array.isArray(json?.personalNotes) ? json.personalNotes : [];
+    notesBox.innerHTML = notes.length
+      ? notes
+          .map(
+            (n) => `
+          <div style="padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border-subtle); background: #ffffff;">
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+              <span>${escapePrdHtml(n.category)} &bull; ${escapePrdHtml(n.tanggal)}</span>
+              <span style="color: #16a34a; font-weight: 700;">+${Number(n.pointsAwarded || 10)} POIN</span>
+            </div>
+            <div style="font-size: 12.5px; font-weight: 700; color: var(--text-white); margin-top: 2px;">${escapePrdHtml(n.title)}</div>
+            ${n.note ? `<div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">${escapePrdHtml(n.note)}</div>` : ""}
+          </div>`
+          )
+          .join("")
+      : `<span style="font-size: 12px; color: var(--text-muted);">Belum ada catatan pribadi atau aktivitas ekstra.</span>`;
+  }
+}
+
+export async function submitPersonalNote(event) {
+  if (event) event.preventDefault();
+  if (!store.currentUser) return;
+  const category = document.getElementById("personalNoteCategory")?.value || "PERSONAL_NOTE";
+  const title = document.getElementById("personalNoteTitle")?.value.trim() || "";
+  const note = document.getElementById("personalNoteBody")?.value.trim() || "";
+  const btn = document.getElementById("btnSubmitPersonalNote");
+
+  if (!title && !note) {
+    return showCenterToast("Isi judul atau catatan aktivitas terlebih dahulu.", "Catatan Kosong", "error");
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Menyimpan...";
+  }
+  try {
+    const res = await postApi("savePersonalNote", {
+      nama: store.currentUser.name,
+      role: store.currentUser.role,
+      category,
+      title,
+      note
+    });
+    await showCenterToast(res.message, res.success ? "Poin Ditambahkan" : "Gagal", res.success ? "success" : "error");
+    if (res.success) {
+      document.getElementById("personalNoteForm")?.reset();
+      loadKpiDashboard();
+    }
+  } catch (err) {
+    await showCenterToast("Gagal terhubung: " + (err?.message || "Error"), "Error", "error");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "Simpan & Klaim +10 Poin";
+    }
+  }
+}
+
+/* ==========================================================================
    OPERATE SHELL NAVIGATION & COLLAPSIBLE SIDEBAR
    ========================================================================== */
 
@@ -837,6 +983,10 @@ Object.assign(window, {
   showCenterToast,
   showCenterConfirm,
   handleLogin,
+  switchAuthMode,
+  handleRegister,
+  handleRecoverPassword,
+  submitPersonalNote,
   initUserWorkspace: () => {
     setKpiCache(null);
     if (typeof window.syncAbsenCardForUser === "function") {

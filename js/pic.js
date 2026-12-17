@@ -188,3 +188,41 @@ async function handleApproveOT(rowIdx, decision) {
   await showCenterToast(out.message, "Overtime Approval", out.success ? "success" : "error");
   if (typeof loadKpiDashboard === "function") loadKpiDashboard();
 }
+
+async function handleCreateRivalChallenge() {
+  const challenger = document.getElementById("picRivalChallengerSelect")?.value || "";
+  const opponent = document.getElementById("picRivalOpponentSelect")?.value || "";
+  const metric = document.getElementById("picRivalMetricSelect")?.value || "XP";
+  const btn = document.getElementById("btnCreateRivalChallenge");
+
+  if (!challenger || !opponent || challenger === opponent) {
+    return showCenterToast("Pilih 2 kru yang berbeda untuk duel 1v1.", "Pilihan Tidak Valid", "error");
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerText = "Membuat Duel...";
+  }
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "createRivalChallenge",
+        challenger,
+        opponent,
+        metric,
+        picName: currentUser.name
+      })
+    });
+    const out = await res.json();
+    await showCenterToast(out.message, out.success ? "Duel 1v1 Dimulai" : "Gagal", out.success ? "success" : "error");
+    if (out.success && typeof loadKpiDashboard === "function") loadKpiDashboard();
+  } catch (err) {
+    await showCenterToast("Gagal terhubung: " + err.message, "Error", "error");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "Mulai Duel 1v1";
+    }
+  }
+}

@@ -1,3 +1,9 @@
 
 backend/target/
 **/target/
+
+.env
+backend/.env
+backend/turso.env
+
+*.db
